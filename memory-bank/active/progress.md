@@ -29,7 +29,8 @@ Clarify the role declarations of `projectbrief.md`, `tasks.md`, and `creative-[f
 
 * Work completed
     - Semantic review of the three rule edits against the project brief; `make test` re-run and passing.
+    - Addressed PR #142 review feedback (`discussion_r4919733736`) by updating the `projectbrief.md` and `tasks.md` role summaries in `rulesets/niko/README.md` and `rulesets/niko/skills/niko/references/core/memory-bank-init.md`.
 * Decisions made
-    - PASS. README table staleness recorded as a non-blocking advisory since the brief restricted scope to three files.
+    - PASS. Aligned `rulesets/niko/README.md` and `memory-bank-init.md` with `memory-bank-paths.mdc`.
 * Insights
-    - `rulesets/niko/README.md` duplicates the ephemeral-file role table and can drift from `memory-bank-paths.mdc`.
+    - `rulesets/niko/README.md` and `memory-bank-init.md` duplicate the ephemeral-file role summaries and should be updated alongside `memory-bank-paths.mdc`.

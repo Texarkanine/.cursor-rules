@@ -10,10 +10,13 @@
   - Updated `rulesets/niko/niko/core/memory-bank-paths.mdc` under `## Ephemeral Files` to declare `projectbrief.md` as the canonical task specification, `tasks.md` as the agent-authored implementation plan and execution checklist (not the requirements specification), and `creative-[feature_name].md` as settled design decisions and scope tradeoffs resolved during planning.
   - Updated `rulesets/niko/niko/memory-bank/active/projectbrief.mdc` opening summary to state it is the canonical specification for the current task and the authoritative statement of intent when verifying or reviewing the change.
   - Updated `rulesets/niko/niko/memory-bank/active/tasks.mdc` opening summary to state it is the agent-authored implementation plan and active checklist, pointing to `memory-bank/active/projectbrief.md` as holding the specification.
+  - Updated `rulesets/niko/README.md` (`### Ephemeral Files` table) and `rulesets/niko/skills/niko/references/core/memory-bank-init.md` (`## Partially Initialized - Ready for New Work`) to use the same canonical-specification and implementation-plan role descriptions.
 - **Files affected:**
   - `rulesets/niko/niko/core/memory-bank-paths.mdc`
   - `rulesets/niko/niko/memory-bank/active/projectbrief.mdc`
   - `rulesets/niko/niko/memory-bank/active/tasks.mdc`
+  - `rulesets/niko/README.md`
+  - `rulesets/niko/skills/niko/references/core/memory-bank-init.md`
 
 ## QA Review Results
 

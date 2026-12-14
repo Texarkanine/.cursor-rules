@@ -50,10 +50,10 @@ Other memory-bank files are ephemeral, created to track a task and its progress.
 
 | File                     | Kind      | Purpose                                                                                                       |
 |--------------------------|-----------|---------------------------------------------------------------------------------------------------------------|
-| `projectbrief.md`        | Ephemeral | Current session deliverable: user story & requirements. This guides all development.                          |
+| `projectbrief.md`        | Ephemeral | Canonical task specification: operator-approved user story, requirements, constraints, and acceptance criteria. |
 | `activeContext.md`       | Ephemeral | Current session focus: what's being worked on now, recent decisions, immediate next steps.                    |
 | `progress.md`            | Ephemeral | Implementation progress: history of completed work and phase transitions.                                     |
-| `tasks.md`               | Ephemeral | Active task tracking: current task details, checklists, component lists. The work to do in the current phase. |
+| `tasks.md`               | Ephemeral | Agent-authored implementation plan and execution checklist: component analysis, TDD steps, and phase results. |
 | `reflection/*.md`        | Ephemeral | Insights from work performed during the current task                                                          |
 | `creative/*.md`          | Ephemeral | Records of exploring & deciding on thorny or ambiguous design decisions for the current task.                 |
 | `.preflight-status`      | Ephemeral | First line is the Preflight result (gates Build); the rest is this run's findings                             |
