@@ -1,3 +1,0 @@
-PASS
-Level 1 QA of niko-clarify. All three requirements implemented exactly as briefed in rulesets/niko/ canonical sources; no .cursor/.claude edits; make test passes (132 tests, layout + link checks OK).
-Advisory (non-blocking): rulesets/niko/README.md "Ephemeral Files" table (lines 53, 56) still carries the old "Current session deliverable" / "Active task tracking" wording. It was outside the brief's three-file constraint, so not a failure; consider aligning it in a follow-up.
