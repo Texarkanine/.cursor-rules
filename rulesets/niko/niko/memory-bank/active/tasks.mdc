@@ -4,8 +4,8 @@ globs: memory-bank/active/tasks.md
 
 # Tasks
 
-The "Tasks" file is the active task tracking: current task details, checklists, component lists.
-It contains an exhaustive checklist of all the necessary steps to do, in order, to complete the current task.
+The "Tasks" file is the agent-authored implementation plan and active checklist: component analysis, invariants, test plan, and step-by-step build tasks.
+It records how the agent plans to build and verify the task, rather than the upstream specification of what was requested; `memory-bank/active/projectbrief.md` holds the specification.
 
 ## File
 

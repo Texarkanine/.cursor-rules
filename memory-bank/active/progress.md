@@ -13,3 +13,14 @@ Clarify the role declarations of `projectbrief.md`, `tasks.md`, and `creative-[f
     - Scoped strictly to the three canonical `.mdc` files under `rulesets/niko/` per the vetted report.
 * Insights
     - Rule and skill wording changes are prose/policy outside TDD scope per `always-tdd.mdc`; verification uses `make test`.
+
+## 2026-12-14 - BUILD - COMPLETE
+
+* Work completed
+    - Updated `rulesets/niko/niko/core/memory-bank-paths.mdc` ephemeral file descriptions for `projectbrief.md`, `tasks.md`, and `creative-[feature_name].md`.
+    - Updated opening role definitions in `rulesets/niko/niko/memory-bank/active/projectbrief.mdc` and `rulesets/niko/niko/memory-bank/active/tasks.mdc`.
+    - Ran `make test` to verify layout, link checks, and unit tests pass.
+* Decisions made
+    - Kept changes strictly surgical to the three canonical `.mdc` files in `rulesets/niko/`.
+* Insights
+    - Explicitly naming `projectbrief.md` as the canonical specification and `tasks.md` as the agent-authored implementation plan prevents circular verification and self-certification anchoring in downstream review tools.

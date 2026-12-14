@@ -1,10 +1,11 @@
 # Active Context
 
 ## Current Task: niko-clarify
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Clarified intent with operator and classified `niko-clarify` as Level 1 (surgical wording fix across three memory-bank role declaration `.mdc` files in `rulesets/niko/`).
+- Updated role declarations for `projectbrief.md`, `tasks.md`, and `creative-[feature_name].md` in `rulesets/niko/niko/core/memory-bank-paths.mdc`, `rulesets/niko/niko/memory-bank/active/projectbrief.mdc`, and `rulesets/niko/niko/memory-bank/active/tasks.mdc`.
+- Verified `make test` passes with zero regressions.
 
 ## Next Step
-- Load the Level 1 workflow and execute the Build phase.
+- Transition to Level 1 QA Phase by committing progress and spawning a subagent to run `/niko-qa`.
