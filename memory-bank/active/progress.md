@@ -24,3 +24,12 @@ Clarify the role declarations of `projectbrief.md`, `tasks.md`, and `creative-[f
     - Kept changes strictly surgical to the three canonical `.mdc` files in `rulesets/niko/`.
 * Insights
     - Explicitly naming `projectbrief.md` as the canonical specification and `tasks.md` as the agent-authored implementation plan prevents circular verification and self-certification anchoring in downstream review tools.
+
+## 2026-12-14 - QA - COMPLETE
+
+* Work completed
+    - Semantic review of the three rule edits against the project brief; `make test` re-run and passing.
+* Decisions made
+    - PASS. README table staleness recorded as a non-blocking advisory since the brief restricted scope to three files.
+* Insights
+    - `rulesets/niko/README.md` duplicates the ephemeral-file role table and can drift from `memory-bank-paths.mdc`.
