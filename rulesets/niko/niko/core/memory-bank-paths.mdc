@@ -21,11 +21,11 @@ These files contain relatively stable information and persist across tasks to gu
 
 These files are scoped to the current task, will be updated as the task progresses, and will be cleaned up (usually by an `archive` phase) when the operator judges they are no longer needed. They serve as an execution trace for the current task's work.
 
-* **Project Brief File:** `memory-bank/active/projectbrief.md` - Current session deliverable: user story & requirements. This guides all development.
+* **Project Brief File:** `memory-bank/active/projectbrief.md` - Canonical task specification: operator-approved user story, requirements, constraints, and acceptance criteria. Use this file whenever a tool or reviewer asks for the spec or intent of the change.
 * **Active Context File:** `memory-bank/active/activeContext.md` - Current session focus: what's being worked on now, recent decisions, immediate next steps. A pointer to the current phase.
-* **Tasks File:** `memory-bank/active/tasks.md` - Active task tracking: current task details, checklists, component lists. The work to do in the current phase.
+* **Tasks File:** `memory-bank/active/tasks.md` - Agent-authored implementation plan and execution checklist: component analysis, TDD steps, and phase results. This is the working plan, not the requirements specification.
 * **Progress File:** `memory-bank/active/progress.md` - Implementation progress: history of completed work and phase transitions.
-* **Creative Phase Docs:** `memory-bank/active/creative/creative-[feature_name].md`
+* **Creative Phase Docs:** `memory-bank/active/creative/creative-[feature_name].md` - Settled design decisions and scope tradeoffs for individual design questions resolved during planning.
 * **Reflection Docs:** `memory-bank/active/reflection/reflection-<task-id>.md`
 * **Preflight Status:** `memory-bank/active/.preflight-status` - First line is this Preflight's result (gates Build); the rest is this run's findings. Deleted at archive.
 * **QA Validation Status:** `memory-bank/active/.qa-validation-status` - Task-specific QA validation status file (created by `/niko-qa`, gates `/niko-reflect` for L2+ tasks)

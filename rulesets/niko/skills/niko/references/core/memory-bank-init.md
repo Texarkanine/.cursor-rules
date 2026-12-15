@@ -74,13 +74,13 @@ Once the persistent files (and, when applicable, the root `AGENTS.md`) have been
 Once the memory bank has been partially initialized with the persistent files and is ready for new work, the following ephemeral files must be created or updated for that work. These files will normally be created during complexity analysis and/or planning phases. In case you need to create or update one these files out-of-band, here's how:
 
 1. `memory-bank/active/projectbrief.md`
-    * The "Project Brief File" is the current session deliverable: user story & requirements.
+    * The "Project Brief File" is the canonical task specification: operator-approved user story, requirements, constraints, and acceptance criteria.
     * Load: `.cursor/rules/shared/niko/memory-bank/active/projectbrief.mdc` and create the file by following the instructions in the rule.
 2. `memory-bank/active/activeContext.md`
     * The "Active Context File" is the current session focus: what's being worked on now, recent decisions, immediate next steps.
     * Load: `.cursor/rules/shared/niko/memory-bank/active/activeContext.mdc` and create the file by following the instructions in the rule.
 3. `memory-bank/active/tasks.md`
-    * The "Tasks File" is the active task tracking: current task details, checklists, component lists.
+    * The "Tasks File" is the agent-authored implementation plan and execution checklist: component analysis, TDD steps, and phase results.
     * Load: `.cursor/rules/shared/niko/memory-bank/active/tasks.mdc` and create the file by following the instructions in the rule.
 4. `memory-bank/active/progress.md`
     * The "Progress File" is the implementation progress: history of completed work and phase transitions.
