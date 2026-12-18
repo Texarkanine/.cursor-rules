@@ -2,110 +2,126 @@
 
 ## Context
 
-- **What**: Lock down:
-  1. The three-tier role hierarchy (`Manager` → `Operator` (`/nk-operator`) → `Worker` (`/niko`)).
-  2. How the constraint *"the plug-in mechanism is an Agent Skill, without Niko namespacing on plug-ins"* shapes **Slot 1 (Post-Reflect / Pre-PR Quality Gate)** and **Slot 2 (Definition of Done)** — specifically resolving the tension between shipping built-in DoD presets vs. requiring every plug-in to be a standalone skill without ugly prefixes like `/nkdod` or `/nkfinish`.
+- **What**: Refine and lock down:
+  1. The role name above `Operator` (`Director` vs. `Manager`, evaluated through the decompression-key lens).
+  2. Modeling **Definition of Done (DoD) as Curated Workflows** (`nk-operator/references/dod-*.md`) that contain **Skill Plug-In Slots** (rather than forcing users to author fragile end-to-end DoD state machines or inventing ugly `/nkdod-*` skill names).
+  3. The exact names of the three curated DoD workflows and the plug-in slots inside them.
 - **Why it matters**:
-  - Within Niko, the agent running `/nk-operator` **is** the `🧑‍💻 Operator` that every worker skill already refers to. Naming the caller above `/nk-operator` (e.g., `Manager`) means zero worker prompts ever need to change.
-  - External skills like Claude Code's `/code-review`, Superpowers' review skills, `/slobac-audit`, `/ponytail-review`, `/github-open-a-pull-request-gh`, and `/pr-feedback-judge` do not use Niko namespacing and do not know about `/niko rework` or `/niko-archive`.
+  - In multi-agent pretraining corpora (CrewAI, AutoGen, LangGraph), `"Manager"` is the standard noun for the orchestrator agent itself — meaning an LLM acting as `/nk-operator` can easily confuse `"the Manager"` with *itself*. **`"Director"`** (or `"Principal"`) sits unambiguously above the Operator, matches the verb *"direct"*, and aligns with Niko's existing phrase *"when the operator provides direction"*.
+  - Post-Reflect completion (especially waiting on asynchronous CI checks and review bots, running a triage skill, judging whether findings require `/niko rework`, capping rework loops, and running `/niko-archive` on the PR branch before merge) is a **state machine workflow**, not an atomic tool call. Curating those workflows inside `/nk-operator/references/` while exposing **Skill Plug-In Slots** at the action points gives users rock-solid state machines *and* arbitrary skill pluggability without ugly `/nkdod` prefixes.
 
 ---
 
-## What Is Now Locked
+## 1. Decompression Key Analysis: Why `Director` Beats `Manager`
 
-1. **Timing (Path M1 Locked):** Workers run standard Niko to their natural terminal stop (`REFLECT COMPLETE` for L2/L3, `QA PASS` for L1). Post-Reflect / Pre-PR quality gates ("Polish") run at that natural stop and feed any surviving findings into `/niko rework to fix ...`.
-2. **Entrypoint Name Locked:** `/nk-operator` (`rulesets/niko/skills/nk-operator/SKILL.md`).
-3. **Three-Tier Role Hierarchy:**
-   - **Manager** (or `Director` / `Principal` — the caller who invokes `/nk-operator`, sets the wave goals and Definition of Done, and receives escalations when the Operator is genuinely blocked).
-   - **Operator** (`you` inside `/nk-operator/SKILL.md` — the coordinator session that acts as the `🧑‍💻 operator` to every worker).
-   - **Worker** (the subagent session running standard `/niko*` in an isolated git worktree; answers to its Operator without knowing or caring that its Operator is `/nk-operator`).
-4. **Default Definition of Done Locked:** **Draft PR in Reflect state** (leave `memory-bank/active/` in `REFLECT COMPLETE` on the branch, push, open a Draft PR, and stop).
+| Term for Caller of `/nk-operator` | Decompression in LLM Weights | Collision Risk with `/nk-operator` | Fit with Existing Niko Prose |
+|---|---|---|---|
+| **`Director`** | Sets high-level objectives, constraints, and policy; delegates execution to the Operator; receives escalations only when a strategic decision or circuit-breaker is hit (`Director` → `Operator` → `Worker`) | **None:** No major agent framework calls the mid-tier tool loop "Director" | **High:** Existing Niko rules already say *"provides direction"* when escalating |
+| **`Manager`** | Often decompresses to line-manager / task-dispatcher; in CrewAI/AutoGen, `Manager` *is* the orchestrator agent | **Moderate:** Model may read "Manager" as its own role | Good, but less distinct from what `/nk-operator` is actually doing |
+
+**Conclusion:** **`Director` → `Operator` (`/nk-operator`) → `Worker` (`/niko`)** is both more verb-accurate (*the Director directs; the Operator operates; the Worker works*) and a cleaner decompression key.
 
 ---
 
-## Rethinking the Plug-In Landscape: "Plugins Are Skills, Without Niko Namespacing"
+## 2. Architecture Refinement: Curated DoD Workflows with Skill Plug-In Slots
 
-When we enforce the constraint **"every plug-in is an Agent Skill, with its own natural name (never `nk-` or `dod-` namespaced)"**, look at what happens to the post-Reflect pipeline:
+Instead of pretending a Definition of Done is a single external skill with an `/nkdod` prefix, **Definitions of Done are curated workflows shipped inside `rulesets/niko/skills/nk-operator/references/`**, and **Plug-In Slots are the hooks inside those workflows where arbitrary Agent Skills slot in**.
 
 ```mermaid
 flowchart LR
-    classDef state fill:#e1f5fe,stroke:#01579b;
-    classDef skill fill:#fff3e0,stroke:#ef6c00;
-    classDef niko fill:#e8f5e9,stroke:#2e7d32;
+    classDef core fill:#e1f5fe,stroke:#01579b;
+    classDef slot fill:#fff3e0,stroke:#ef6c00;
+    classDef wf fill:#f3e5f5,stroke:#7b1fa2;
 
-    Reflect(["REFLECT COMPLETE<br>(or L1 QA PASS)"]) -->Slot1
+    Build["Worker: /niko<br>through REFLECT COMPLETE<br>(or L1 QA PASS)"]:::core --> J1
 
-    subgraph PolishLoop["1. Pre-PR Quality Gate Loop (0..N Skills)"]
-        Slot1[["🔌 Polish Skill<br>e.g. /code-review<br>/txrk9-basic-pr-review<br>/slobac-audit<br>/ponytail-review"]]:::skill
-        Judge1{"Optional Filter/Judge<br>Skill or Operator Check"}
-        Rework1["/niko rework to fix ..."]:::niko
-
-        Slot1 --> Judge1
-        Judge1 -->|"Actionable findings"| Rework1 --> Slot1
+    subgraph J1["🔌 Slot 1: Pre-PR Polish Skill (0..N)"]
+        P1["Default: none<br>Option A: /txrk9-basic-pr-review<br>Option B: /code-review<br>Option C: /slobac-audit<br>(Actionable findings → /niko rework)"]:::slot
     end
 
-    Judge1 -->|"Clean"| DoDRouter
+    J1 --> J2
 
-    subgraph DoDFlow["2. Definition of Done (PR, Review Loop, Archive, Landing)"]
-        DoDRouter{"DoD Selection"}
-        ArchPre["/niko-archive<br>(if Archive-before-PR)"]:::niko
-        OpenPR[["🔌 PR-Opening Skill<br>e.g. /github-open-a-pull-request-gh<br>(draft or ready)"]]:::skill
-        ReviewWait{"Wait for CI &<br>Review Bots?"}
-        PRJudge[["🔌 PR Feedback Skill<br>default: /pr-feedback-judge"]]:::skill
-        Rework2["/niko rework + push"]:::niko
-        ArchPost["/niko-archive + push"]:::niko
-        Land["Serial squash-merge<br>+ rebase sibling worktrees"]
-
-        DoDRouter -->|"Archived first"| ArchPre --> OpenPR
-        DoDRouter -->|"Reflect state"| OpenPR
-        OpenPR --> ReviewWait
-        ReviewWait -->|"No (stop at PR)"| Done(["Done"])
-        ReviewWait -->|"Yes"| PRJudge
-        PRJudge -->|"Critical issues"| Rework2 --> PRJudge
-        PRJudge -->|"Clean"| ArchPost
-        ArchPost -->|"Leave open"| Done
-        ArchPost -->|"Merge to main"| Land --> Done
+    subgraph J2["Curated DoD Workflows (nk-operator/references/)"]
+        W1["1. Draft-in-Reflect (Default)<br>Keep active/ in Reflect,<br>🔌 PR-Opening Skill (--draft),<br>STOP"]:::wf
+        W2["2. Archive-and-Open (Bare-Bones)<br>Run /niko-archive,<br>🔌 PR-Opening Skill (ready),<br>STOP"]:::wf
+        W3["3. Software-Factory<br>🔌 PR-Opening Skill (ready, in Reflect) →<br>Wait for configured CI / review checks →<br>🔌 Review Triage Skill (default: /pr-feedback-judge) →<br>Operator LLM Judgment →<br>/niko rework loop OR /niko-archive + push"]:::wf
     end
+
+    W1 --> Done1(["STOP: Draft PR Open"])
+    W2 --> J3
+    W3 --> J3
+
+    subgraph J3["Landing Disposition"]
+        L1["Default: Leave Open for Director"]:::slot
+        L2["Option: Serial Merge & Rebase<br>(squash-merge 1-by-1, rebase siblings)"]:::slot
+    end
+
+    J3 --> Done2(["Milestone Complete"])
 ```
 
-### The Key Insight: Why "Polish" Is Effortlessly a Skill, While "DoD" Has Two Distinct Layers
+### Inside Workflow 3: The `Software-Factory` DoD State Machine
 
-1. **At the Pre-PR Quality Gate ("Polish") Juncture:**
-   - Every candidate plug-in is **already a standalone, non-Niko-namespaced Agent Skill**:
-     - `/txrk9-basic-pr-review` (already in `rules/txrk9-basic-pr-review/SKILL.md` — we can symlink it into `rulesets/niko/skills/`!)
-     - `/code-review` (Claude Code / Cursor built-in)
-     - `/slobac-audit` (external test-smell audit skill)
-     - `/ponytail-review` (external over-engineering review skill)
-     - Any skill from `superpowers` or a user's repo!
-   - None of those skills know about `/niko rework`. **`/nk-operator` owns the rework glue:** it invokes the skill in a worker window, optionally runs a filter/judge skill on the output, and if actionable findings survive, `/nk-operator` dispatches `/niko rework to fix ...`!
-   - Result: **Zero wrapper skills needed for Polish.** We already have ≥2 real skills (`none`, `/txrk9-basic-pr-review`, `/code-review`, `/slobac-audit`).
+```mermaid
+flowchart TD
+    classDef niko fill:#e8f5e9,stroke:#2e7d32;
+    classDef slot fill:#fff3e0,stroke:#ef6c00;
+    classDef judge fill:#e1f5fe,stroke:#01579b;
+    classDef halt fill:#ffebee,stroke:#c62828;
 
-2. **At the Definition of Done (DoD) Juncture — Three Ways to Model the Plug-In:**
-   Why did `/nkdod-...` and `/nkfinish-...` feel wrong? Because a DoD combines **atomic skills** (`/niko-archive`, `/github-open-a-pull-request-gh`, `/pr-feedback-judge`, `/niko rework`) with **control-flow policy** (Draft vs. Ready? Archive before PR or after review loop? Stop at PR open, stop after bot review loop, or merge to main?).
+    Start(["Worker at REFLECT COMPLETE<br>(Pre-PR Polish clean)"]) --> OpenPR
+    OpenPR[["🔌 PR-Opening Skill<br>(Open / Non-Draft PR,<br>active/ remains on branch)"]]:::slot --> WaitChecks
 
-   That gives us three clean options for how DoD is configured and packaged:
+    subgraph Loop["Automated Review & CI Loop (1 initial + up to 2 rework rounds)"]
+        WaitChecks["Await Configured Checks / Bots<br>(Parameter: check names, or all PR checks<br>+ 60-180s review-bot registration window)"]:::judge
+        WaitChecks --> CheckRed{"CI Checks<br>Failed?"}:::judge
+        CheckRed -->|"Yes (<=2 tries)"| FixCI["Worker Window:<br>/niko rework to fix failing CI<br>+ push"]:::niko
+        FixCI --> WaitChecks
+        CheckRed -->|"Yes (>2 tries)"| EscalateCI(["🚨 BLOCKED:<br>Escalate CI failure + recommendation to Director"]):::halt
 
-   - **Option D-1 — Composable Atomic Skills + Built-In `/nk-operator` Presets (No Fake DoD Wrapper Skills):**
-     - The *skills* inside the DoD flow are real, standalone, non-Niko-namespaced skills that already exist and are useful on their own:
-       - **PR-Opening Skill slot:** defaults to `/github-open-a-pull-request-gh` (or ambient PR skill), which can be swapped for any custom PR-opening skill (e.g. `/open-ui-pr`).
-       - **PR-Feedback Judge Skill slot:** defaults to `/pr-feedback-judge` (symlinked into `rulesets/niko/skills/`), which can be swapped for any custom PR-review skill (e.g. `/wiggum-niko-coderabbit-pr`).
-     - Meanwhile, **when to stop / whether to archive / whether to merge** (`draft-reflect` [default], `open-reflect`, `open-archived`, `pr-stabilized`, `merge-main`, or a custom `/my-dod-skill` override) is a **built-in preset/reference inside `/nk-operator/references/`**, *not* a fake top-level `/nkdod-*` skill!
-     - If a user *does* package their own end-to-end DoD as a skill (e.g., `/deploy-to-staging`), `/nk-operator` accepts `DoD: /deploy-to-staging` and invokes that skill at the DoD juncture.
+        CheckRed -->|"Green"| RunTriage[["🔌 Review Triage Skill<br>(Default: /pr-feedback-judge <pr-url>)"]]:::slot
+        RunTriage --> Classify{"Operator LLM Judgment:<br>Did triage find actionable<br>issues for this PR?"}:::judge
+        Classify -->|"Yes (<=2 rework rounds)"| ReworkPR["Worker Window:<br>/niko rework to fix surviving items<br>(+ /niko-reflect if L1 rework)<br>+ push"]:::niko
+        ReworkPR --> WaitChecks
+        Classify -->|"Yes (>2 rework rounds)"| EscalateRev(["🚨 BLOCKED:<br>Escalate unresolved review to Director"]):::halt
+    end
 
-   - **Option D-2 — Standalone General-Purpose PR Lifecycle Skills (No `nk-` or `dod-` Prefix):**
-     - Package the shipped DoD flows as standalone skills in `rules/` (symlinked into `rulesets/niko/skills/`) with `disable-model-invocation: true` (so they never clutter model auto-selection) and name them as general-purpose PR/shipping skills that anyone can also invoke at the end of a solo session:
-       - e.g., `/open-draft-pr` (or `/github-open-a-pull-request-gh` as-is!), `/archive-and-open-pr`, `/stabilize-pr-and-archive`, `/merge-pr-serially`.
+    Classify -->|"No (Clean / All addressed)"| Archive["Worker Window:<br>Run /niko-archive<br>+ push clean commit"]:::niko
+    Archive --> Done(["✅ Ready for Landing Disposition<br>(Leave Open or Serial Merge)"])
+```
 
-   - **Option D-3 — Parameterized Single Skill or Sub-Argument on `/nk-operator`:**
-     - Keep all DoD orchestration inside `/nk-operator` (`SKILL.md` + `references/dod/*.md`), where the Manager simply states the desired end state in plain words or shorthand (`draft pr` [default], `open pr in reflect`, `archive and open pr`, `wait for reviews and archive`, `merge to main`), and any step inside it can call a named skill.
+### How Operator LLM Judgment Works After the Review Triage Skill
+
+When the Worker window runs the slotted **Review Triage Skill** (default `/pr-feedback-judge <pr-url>`, or an alternate skill like `/txrk9-basic-pr-review` or `/wiggum-niko-coderabbit-pr`), the Operator reads the skill's output and classifies the outcome into one of two states:
+
+1. **All Clear (Advance to `/niko-archive`):**
+   - The triage skill reported no actionable findings requiring code/test/doc changes on this branch (e.g., `/pr-feedback-judge` emitted `0 to fix in this PR`, or all items were `already addressed`, `defer to follow-up`, or `dismiss`).
+   - *Standing In-Flight Memory-Bank Rule:* Because the PR is deliberately held in `REFLECT COMPLETE` during the review loop so reworks fold into one final archive, any bot comment whose sole complaint is the presence of `memory-bank/active/` files or unchecked items in `memory-bank/active/` is dismissed by policy (`memory-bank/active/ is in-flight state; /niko-archive removes it once review stabilizes`).
+2. **Rework Required (Loop to `/niko rework`):**
+   - One or more valid, in-scope items require changes on this branch (`fix in this PR` or Critical/blocking defects), and fewer than 2 rework rounds have run.
+   - The Operator spawns a fresh Worker window in that worktree:
+     `Run /niko — rework to fix: <concise list of approved items and file/line anchors>`
+   - Once the rework reaches `REFLECT COMPLETE` (running `/niko-reflect` if the rework classified as L1 on an L2+ task) and pushes to the PR branch, the loop returns to `Await Configured Checks / Bots`.
 
 ---
 
-## Remaining Decisions for the Manager
+## 3. Naming the Curated DoD Workflows and the Skill Slots
 
-1. **Role Name Above `Operator`:** Does **`Manager`** (`Manager` → `Operator` [`/nk-operator`] → `Worker` [`/niko`]) lock in for you, or do you prefer `Director` / `Principal`?
-2. **DoD Packaging (`Option D-1` vs. `Option D-2`):**
-   - Do you prefer **Option D-1 / D-3** (where the *skills* are the real standalone tools — `/txrk9-basic-pr-review`, `/code-review`, `/slobac-audit`, `/github-open-a-pull-request-gh`, `/pr-feedback-judge`, or any custom `/skill` — while the DoD state-machine presets like "Draft PR in Reflect" vs. "Archived + Open PR" vs. "Stabilize Reviews + Archive" live as `references/` inside `/nk-operator` instead of polluting the skill namespace with `/nkdod-*`),
-   - **OR** do you prefer **Option D-2** (where each DoD preset is *itself* a standalone skill in `rules/`, and if so, what naming style feels right)?
-3. **Bundling Existing Repo Skills into `rulesets/niko/skills/`:**
-   Should we symlink `rules/pr-feedback-judge`, `rules/txrk9-basic-pr-review`, and/or `rules/github-open-a-pull-request-gh` into `rulesets/niko/skills/` so anyone who installs the `niko` ruleset has those default/example plug-in skills out of the box?
+### Candidate Names for the Three Curated DoD Workflows
+
+| Workflow Archetype | Set A (Descriptive State/Action) | Set B (Archetype Names) | Set C (Short Slug Names) |
+|---|---|---|---|
+| **1. Reflect → Draft PR → Stop (Default)** | **`Draft-in-Reflect`** (`dod-draft-in-reflect.md`) | **`Handoff`** (`dod-handoff.md`) | **`draft`** (`dod-draft.md`) |
+| **2. Reflect → Archive → Open PR → Stop** | **`Archive-and-Open`** (`dod-archive-and-open.md`) | **`Bare-Bones`** / **`Direct`** (`dod-direct.md`) | **`open`** (`dod-open.md`) |
+| **3. Reflect → Open PR → Wait Checks → Review Triage Skill Loop → Archive** | **`Review-Loop-and-Archive`** | **`Software-Factory`** (`dod-software-factory.md`) | **`factory`** (`dod-factory.md`) |
+
+*(And **Serial Merge & Rebase** can either be a 4th workflow `dod-serial-merge.md` that extends `Software-Factory` / `Archive-and-Open`, or a composable `Landing: leave-open (default) | serial-merge` section so it works with both `#2` and `#3`!)*
+
+### Candidate Names for the Plug-In Slots
+
+| Slot Location | Recommended Slot Name | Default | Built-In / Supported Options (≥2 per slot) |
+|---|---|---|---|
+| **Post-Reflect, Pre-PR** | **Pre-PR Polish Skill** (or **Local Review Skill**) | `none` | 1. `none`<br>2. `/txrk9-basic-pr-review` (bundled)<br>3. `/code-review` (external single-window)<br>4. `/slobac-audit` (external 2-window report + rework) |
+| **Inside DoD Workflows 1, 2, 3** | **PR-Opening Skill** | `/github-open-a-pull-request-gh` (bundled) | 1. `/github-open-a-pull-request-gh` (`--draft` for WF1; non-draft for WF2/WF3)<br>2. Any custom PR-opening skill (or `gh pr create` with `references/default-pr-template.md`) |
+| **Inside DoD Workflow 3 (`Software-Factory`)** | **PR Review Triage Skill** (or **Review Iteration Skill**) | `/pr-feedback-judge` (bundled) | 1. `/pr-feedback-judge` (bundled)<br>2. `/txrk9-basic-pr-review` (bundled)<br>3. `/wiggum-niko-coderabbit-pr` or any custom PR review skill |
+| **Inside DoD Workflow 3 (`Software-Factory`)** | **Required PR Checks** *(parameter)* | All registered PR status checks + 60–180s bot registration wait | Any Director-specified check/bot names (e.g. `CodeRabbit`, `cursor[bot]`, `build-and-test`) |
+| **Post-Archive (Workflows 2 & 3)** | **Landing Mode** | `Leave Open` | 1. `Leave Open` (Director reviews & merges)<br>2. `Serial Merge to Base` (squash-merge 1-by-1 + rebase sibling worktrees)<br>3. `Merge to Coordinator Branch` (for single-PR L4 epics) |

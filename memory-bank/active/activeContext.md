@@ -1,14 +1,16 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** CREATIVE - LOW CONFIDENCE (AWAITING MANAGER CONFIRMATION ON DOD PACKAGING & BUNDLED SKILLS)
+**Phase:** CREATIVE - REFINED (AWAITING DIRECTOR CONFIRMATION ON WORKFLOW & SLOT NAMES)
 
 ## What Was Done
-- Locked Path M1 (workers run to natural `REFLECT COMPLETE` / L1 `QA PASS` stop; Polish gate runs there and feeds findings into `/niko rework`), `/nk-operator` entrypoint name, and Default DoD (`Draft PR in Reflect state`).
-- Adopted the three-tier role hierarchy (`Manager` → `Operator` [`/nk-operator`] → `Worker` [`/niko`]), preserving the invariant that workers always answer to an "Operator" without ever using the word "human".
-- Updated `memory-bank/active/creative/creative-naming-and-plugin-packaging.md` to analyze how the constraint *"plug-ins are Agent Skills without Niko namespacing"* reshapes the landscape:
-  - At **Slot 1 (Polish)**, every option is already a real non-Niko-namespaced skill (`/code-review`, `/txrk9-basic-pr-review`, `/slobac-audit`, `/ponytail-review`), and `/nk-operator` provides the `/niko rework` glue.
-  - At **Slot 2 (DoD)**, compared **Option D-1** (real standalone skills for PR opening and PR feedback judging + `nk-operator/references/` for the DoD presets + custom `/skill` override) vs. **Option D-2** (shipping every DoD preset as its own top-level skill without `nk-`/`dod-` prefixes).
+- Analyzed `Director` vs. `Manager` as a decompression key: `Director` wins because in multi-agent training corpora (CrewAI, AutoGen), `"Manager"` is the standard name for the orchestrator agent itself (risking role confusion inside `/nk-operator`), whereas `"Director"` sits unambiguously above the `Operator` and matches Niko's existing phrase *"provides direction"*.
+- Refined the DoD architecture in `memory-bank/active/creative/creative-naming-and-plugin-packaging.md` around the insight that **Definitions of Done are curated Niko workflows (`nk-operator/references/dod-*.md`) that contain Skill Plug-In Slots**:
+  - **Pre-PR Polish Slot (Skill):** `none` (default), `/txrk9-basic-pr-review`, `/code-review`, `/slobac-audit` → Operator LLM judgment → `/niko rework`.
+  - **Curated DoD Workflow 1 (Default — Draft-in-Reflect / Handoff):** Keep `memory-bank/active/` in `REFLECT COMPLETE`, open Draft PR via **PR-Opening Skill Slot** (`/github-open-a-pull-request-gh`), stop.
+  - **Curated DoD Workflow 2 (Archive-and-Open / Bare-Bones):** Run `/niko-archive`, open Ready PR via **PR-Opening Skill Slot**, stop (or proceed to Landing Mode).
+  - **Curated DoD Workflow 3 (Software-Factory):** Open Ready PR in `REFLECT COMPLETE`, wait for **Required PR Checks**, run **PR Review Triage Skill Slot** (default `/pr-feedback-judge`), apply Operator LLM judgment (dismissing `memory-bank/active/` bot complaints by policy; looping `/niko rework` up to 2 times on actionable defects), then run `/niko-archive` and push.
+  - **Landing Mode:** `Leave Open` (default) vs. `Serial Merge to Base` (squash-merge 1-by-1 + rebase sibling worktrees) vs. `Merge to Coordinator Branch`.
 
 ## Next Step
-- Manager confirms: (1) `Manager` role term, (2) **Option D-1** vs. **Option D-2** for DoD packaging, and (3) which existing `rules/` skills (`pr-feedback-judge`, `txrk9-basic-pr-review`, `github-open-a-pull-request-gh`) to symlink into `rulesets/niko/skills/`.
+- Director confirms (or adjusts) the workflow names, slot names, and symlink bundling into `rulesets/niko/skills/`, after which we lock the Creative phase, complete the Level 3 Implementation Plan, and spawn `/niko-preflight`.
