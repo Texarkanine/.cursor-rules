@@ -1,16 +1,14 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** CREATIVE - REFINED (AWAITING DIRECTOR CONFIRMATION ON WORKFLOW & SLOT NAMES)
+**Phase:** CREATIVE - TWO-DIMENSIONAL DOD ARCHITECTURE MAPPED (AWAITING DIRECTOR CONFIRMATION)
 
 ## What Was Done
-- Analyzed `Director` vs. `Manager` as a decompression key: `Director` wins because in multi-agent training corpora (CrewAI, AutoGen), `"Manager"` is the standard name for the orchestrator agent itself (risking role confusion inside `/nk-operator`), whereas `"Director"` sits unambiguously above the `Operator` and matches Niko's existing phrase *"provides direction"*.
-- Refined the DoD architecture in `memory-bank/active/creative/creative-naming-and-plugin-packaging.md` around the insight that **Definitions of Done are curated Niko workflows (`nk-operator/references/dod-*.md`) that contain Skill Plug-In Slots**:
-  - **Pre-PR Polish Slot (Skill):** `none` (default), `/txrk9-basic-pr-review`, `/code-review`, `/slobac-audit` → Operator LLM judgment → `/niko rework`.
-  - **Curated DoD Workflow 1 (Default — Draft-in-Reflect / Handoff):** Keep `memory-bank/active/` in `REFLECT COMPLETE`, open Draft PR via **PR-Opening Skill Slot** (`/github-open-a-pull-request-gh`), stop.
-  - **Curated DoD Workflow 2 (Archive-and-Open / Bare-Bones):** Run `/niko-archive`, open Ready PR via **PR-Opening Skill Slot**, stop (or proceed to Landing Mode).
-  - **Curated DoD Workflow 3 (Software-Factory):** Open Ready PR in `REFLECT COMPLETE`, wait for **Required PR Checks**, run **PR Review Triage Skill Slot** (default `/pr-feedback-judge`), apply Operator LLM judgment (dismissing `memory-bank/active/` bot complaints by policy; looping `/niko rework` up to 2 times on actionable defects), then run `/niko-archive` and push.
-  - **Landing Mode:** `Leave Open` (default) vs. `Serial Merge to Base` (squash-merge 1-by-1 + rebase sibling worktrees) vs. `Merge to Coordinator Branch`.
+- Locked **`Director`** as the role above **`Operator` (`/nk-operator`)** → **`Worker` (`/niko`)**.
+- Crystallized the two-dimensional Definition of Done architecture in `memory-bank/active/creative/creative-naming-and-plugin-packaging.md`:
+  1. **Curated DoD Workflows (`rulesets/niko/skills/nk-operator/references/dod/*-workflow.md`):** Fixed state-machine workflows (`draft` [default], `bare-bones`, `software-factory`, `autoland`), each declaring its Mermaid graph and **Default Slot Mappings** (`LocalCodeReview: none`, `OpenPR: /github-open-a-pull-request-gh`, `RequiredChecks: all PR checks + bot registration wait`, `PRReviewTriage: /pr-feedback-judge`).
+  2. **User DoD Skills / Overrides (e.g., `/txrk9-shop-dod`):** A ~10-line `disable-model-invocation: true` skill that names the canonical `Workflow` slug (resolved deterministically by `nk-operator/SKILL.md` relative to its own skill directory across Cursor and Claude Code) and supplies non-strict `Slot Overrides` for any subset of slots.
+- Verified via repo-wide `Grep` that `rules/github-open-a-pull-request-gh` has zero active ruleset symlinks today, so it can be cleanly renamed (or kept) and bundled into `rulesets/niko/skills/` alongside `rules/pr-feedback-judge`.
 
 ## Next Step
-- Director confirms (or adjusts) the workflow names, slot names, and symlink bundling into `rulesets/niko/skills/`, after which we lock the Creative phase, complete the Level 3 Implementation Plan, and spawn `/niko-preflight`.
+- Director confirms: (1) the 4 canonical DoD workflow slugs (`draft`, `bare-bones`, `software-factory`, `autoland`), (2) the term for the `Workflow + Slot Overrides` pairing (`DoD Profile` vs. `DoD Loadout` vs. `DoD Playbook` vs. plain `Definition of Done`), and (3) whether to rename `github-open-a-pull-request-gh` (e.g. to `gh-open-pr` or `open-pull-request`). Then we finalize the Level 3 Implementation Plan and run `/niko-preflight`.
