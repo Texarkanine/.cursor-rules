@@ -2,91 +2,43 @@
 
 ## Context
 
-- **What**: Finalize:
-  1. The name for the `Workflow + Slot Overrides` artifact (`Playbill` vs. `Playbook`).
-  2. The four canonical DoD workflows (`draft`, `bare-bones`, `review-loop`, `software-factory`) and their exact slot maps.
-  3. Whether making **Landing / Auto-Merge** a plug-in slot at the end of the PR workflows lets us punt on baking serial-merge into the core DoD workflows.
-  4. Leaving `rules/github-open-a-pull-request-gh/SKILL.md` completely untouched and symlinking it as-is into `rulesets/niko/skills/`.
+- **What**: Lock down:
+  1. The three-tier role hierarchy (`Director` → `Operator` (`/nk-operator`) → `Worker` (`/niko`)).
+  2. The term for the pairing of a curated DoD workflow with slot overrides (**`Playbill`**).
+  3. The four canonical DoD workflows (`draft`, `bare-bones`, `review-loop`, `software-factory`), their explicit prerequisites, their slot mappings (including `Landing`), and the worker/operator branch-hygiene & merge-conflict reconciliation rules.
+  4. Symlinking `rules/github-open-a-pull-request-gh` (untouched) and `rules/pr-feedback-judge` into `rulesets/niko/skills/`, and keeping `rulesets/niko/README.md` concise and human-oriented.
+- **Why it matters**:
+  - Establishes a complete, self-contained operational contract for `/nk-operator` out of the gate without requiring ad-hoc tweaks or polluting `<available_skills>` with fake skill wrappers.
 
 ---
 
-## 1. `Playbill` vs. `Playbook`: Why `Playbill` Is Exact
+## Options Evaluated
 
-| Term | Literal Meaning | Mapping to `/nk-operator` | Collision Risk |
-|---|---|---|---|
-| **`Playbill`** | The theater program that names **which Play** is being performed tonight and **the Cast List** (`Role → Actor`), including any *"At this performance, the role of X will be played by Y"* overrides | **Play** = DoD Workflow (`draft`, `bare-bones`, `review-loop`, `software-factory`)<br>**Role** = Plug-In Slot (`LocalReview`, `OpenPR`, `PRReviewTriage`, `Landing`)<br>**Actor** = Agent Skill (`/code-review`, `/pr-feedback-judge`, etc.) | **Zero:** Never confused with a step-by-step workflow or runbook |
-| **`Playbook`** | A book of plays / standard operating procedures | Good general ops word, though in engineering "playbook" often means the step-by-step workflow itself | Mild overlap with "Workflow" |
+- **Option A — `Playbill` (Selected):** Pairs a canonical **DoD Workflow** (`draft`, `bare-bones`, `review-loop`, `software-factory`) with **Slot Overrides** (`Role/Slot → Skill/Value`), resolved deterministically via `/nk-operator`'s internal routing table.
+- **Option B — Monolithic Top-Level DoD Skills (`/nkdod-*`):** Rejected; creates ugly prefixes, conflates workflow state machines with atomic skills, and bloats `<available_skills>`.
 
-Both work well; **`Playbill`** has the advantage that its literal English meaning is *"a workflow name + a mapping of roles/slots to the actors/skills playing them for this run"*.
+## Analysis
 
----
+Key insights:
+- **`Director` → `Operator` → `Worker`** preserves every existing Niko worker prompt unchanged (workers answer to their `Operator`, who is now `/nk-operator`), while `Director` avoids the LLM pretraining collision where `"Manager"` refers to the orchestrator agent itself.
+- **`Playbill`** is an exact structural metaphor: the **Workflow** is the play (`references/dod/*-workflow.md`), the **Slots** are the roles (`LocalReview`, `OpenPR`, `RequiredChecks`, `PRReviewTriage`, `Landing`), the **Skills** are the actors, and a user's custom DoD skill (e.g. `/txrk9-shop-dod`) is a **Playbill** naming the workflow and any role/slot overrides.
+- **Baking in branch hygiene & conflict resolution:** Both before opening/updating a PR and whenever a sibling PR merges into the base branch, workers are responsible for keeping their worktree branch rebased onto `origin/<base>` and resolving shared-file conflicts (`techContext.md`, `systemPatterns.md`, lockfiles, etc.) under TDD.
+- **Concise README:** Agents read `nk-operator/SKILL.md` and its `references/`; humans read `rulesets/niko/README.md` to understand *why* to use `/nk-operator` and how a Playbill works.
 
-## 2. The Four Curated DoD Workflows (`draft`, `bare-bones`, `review-loop`, `software-factory`)
+## Decision
 
-Separating **`review-loop`** (remote PR checks/bots driving `/niko rework` before archive) from **`software-factory`** (local adversarial QA skills driving `/niko rework` before archive and PR creation) makes every workflow's state machine clean and single-purpose:
+### Choice Pre-Mortem
 
-```mermaid
-flowchart LR
-    classDef start fill:#e1f5fe,stroke:#01579b;
-    classDef slot fill:#fff3e0,stroke:#ef6c00;
-    classDef niko fill:#e8f5e9,stroke:#2e7d32;
-    classDef done fill:#f3e5f5,stroke:#7b1fa2;
+- **Premise risk 1 — Parallel PRs go `DIRTY` or `BEHIND` after a sibling merges:** *Checked.* Baked into both the worker PR-preparation instructions (fetch and rebase onto `origin/<base>` before opening/pushing) and the Operator's wave landing/reconciliation protocol (when a sibling PR becomes `DIRTY` or `BEHIND` after another PR merges, dispatch a worker window in that worktree to rebase, resolve conflicts under TDD, verify tests, and `--force-with-lease`).
+- **Premise risk 2 — Users pick an advanced workflow (`review-loop`, `software-factory`, or `Landing: auto-merge`) on a repo lacking its prerequisites:** *Checked.* Every DoD workflow declares its explicit **Prerequisites** at the top of the workflow file.
 
-    subgraph WF1["1. draft (Default)"]
-        D0(["REFLECT COMPLETE"]) --> D1[["🔌 OpenPR<br>(draft)"]]:::slot --> D2(["Done"])
-    end
+**Selected**: **Option A — Two-Dimensional `Playbill` Architecture (`Curated DoD Workflows` × `Slot Overrides`) with `Director` → `Operator` (`/nk-operator`) → `Worker` (`/niko`) Hierarchy**
+**Rationale**: Separates the curated state machines (`draft`, `bare-bones`, `review-loop`, `software-factory` under `rulesets/niko/skills/nk-operator/references/dod/`) from the pluggable skills in their slots (`LocalReview`, `OpenPR`, `RequiredChecks`, `PRReviewTriage`, `Landing`), shipping sensible defaults and ≥2 options at every juncture while keeping `rules/github-open-a-pull-request-gh/SKILL.md` untouched.
+**Tradeoff**: Adds 4 curated DoD workflow reference files under `rulesets/niko/skills/nk-operator/references/dod/` (loaded on demand only when that workflow is selected).
 
-    subgraph WF2["2. bare-bones"]
-        B0(["REFLECT COMPLETE"]) --> B1["/niko-archive"]:::niko --> B2[["🔌 OpenPR<br>(non-draft)"]]:::slot --> B3[["🔌 Landing<br>(default: none)"]]:::slot --> B4(["Done"])
-    end
-
-    subgraph WF3["3. review-loop (Remote PR Checks Drive Rework)"]
-        R0(["REFLECT COMPLETE"]) --> R1[["🔌 OpenPR<br>(non-draft, in Reflect)"]]:::slot
-        R1 --> R2["Wait RequiredChecks"]:::slot
-        R2 --> R3[["🔌 PRReviewTriage<br>(default: /pr-feedback-judge)"]]:::slot
-        R3 -->|"Issues"| R4["/niko rework + push"]:::niko --> R2
-        R3 -->|"Clean"| R5["/niko-archive + push"]:::niko --> R6[["🔌 Landing<br>(default: none)"]]:::slot --> R7(["Done"])
-    end
-
-    subgraph WF4["4. software-factory (Local Adversarial QA Drives Rework)"]
-        S0(["REFLECT COMPLETE"]) --> S1[["🔌 LocalReview<br>(e.g. /code-review, /slobac-audit)"]]:::slot
-        S1 --> S2[["🔌 LocalReviewJudge<br>(default: Operator judgment)"]]:::slot
-        S2 -->|"Issues"| S3["/niko rework"]:::niko --> S1
-        S2 -->|"Clean"| S4["/niko-archive"]:::niko --> S5[["🔌 OpenPR<br>(non-draft)"]]:::slot --> S6[["🔌 Landing<br>(default: none)"]]:::slot --> S7(["Done"])
-    end
-```
-
----
-
-## 3. Analysis: Does a Pluggable `Landing` / Auto-Merge Slot Let Us Punt on Serial Merge?
-
-### When `gh pr merge --auto` Works by Itself
-If a repository has branch protection with at least one required check and GitHub Auto-Merge enabled:
-- For a **single-worker run**, or **parallel workers that touch completely disjoint files** (and where the repo does not enforce *"Require branches to be up to date before merging"* without a Merge Queue), a `Landing` skill that runs `gh pr merge --auto --squash` works hands-free: GitHub waits for the green check and merges each PR automatically.
-
-### Where `gh pr merge --auto` Alone Falls Short in Parallel Waves
-1. **Shared-file conflicts after the first PR lands (`DIRTY` state):**
-   In Niko waves, parallel workers frequently touch `memory-bank/techContext.md`, `memory-bank/systemPatterns.md`, lockfiles, or shared test fixtures. As soon as PR #1 auto-merges into `main`, PR #2's GitHub merge state flips to `CONFLICTING` (`DIRTY`). **GitHub Auto-Merge halts on a `DIRTY` PR** — it will sit open forever until something rebases PR #2's branch onto the new `main` tip and resolves the conflict.
-2. **Strict "Require branches to be up to date" branch protection (`BEHIND` state):**
-   Without GitHub Merge Queue enabled, PR #1 merging makes PR #2 `BEHIND`, stalling auto-merge until the branch is updated.
-3. **Sequenced DAG milestones (Milestone B depends on Milestone A):**
-   Milestone B cannot branch its worktree from `main` until Milestone A is actually `MERGED`, not merely `--auto` queued.
-
-### Why Making `Landing` a Plug-In Slot *Still* Lets the DoD Workflows Punt on Serial Merge!
-Even though `gh pr merge --auto` doesn't handle rebase conflicts by itself, **turning `Landing` into a plug-in slot at the end of `bare-bones`, `review-loop`, and `software-factory` DOES let the DoD workflows punt on serial-merge complexity**:
-
-1. **Default `Landing: none` (Leave PR Open):**
-   When `Landing` is `none`, no PR merges while siblings are in flight, so sibling PRs never go `DIRTY` mid-wave. The Director merges them (or asks the Operator to rebase one if needed).
-2. **Pluggable `Landing` Skills:**
-   - A lightweight **`auto-merge`** skill simply enables `gh pr merge --auto --squash` (or merges once checks pass).
-   - A heavier **`serial-merge`** skill (now or later!) can encapsulate the `"merge PR → check if any open sibling PR went DIRTY/BEHIND → rebase"` logic inside that slot without polluting `bare-bones`, `review-loop`, or `software-factory`!
-3. **For Sequenced Milestones in the Coordinator's DAG (`Milestone B` depends on `Milestone A`):**
-   `/nk-operator` only needs one simple rule in its coordinator loop: *"Do not start a dependent milestone until its predecessor milestone's DoD has completed AND its changes are present on the base branch (either merged by the Landing slot or confirmed merged by the Director)."*
-
----
-
-## 4. `github-open-a-pull-request-gh` Stays Untouched
-
-- We will **not** edit `rules/github-open-a-pull-request-gh/SKILL.md`.
-- We will symlink `../../../rules/github-open-a-pull-request-gh` and `../../../rules/pr-feedback-judge` into `rulesets/niko/skills/`.
-- In `bare-bones`, `review-loop`, and `software-factory`, the default `OpenPR` mapping simply invokes `/github-open-a-pull-request-gh` with `"open a non-draft pull request (do not pass --draft)"`, which already works in production runs.
+## Implementation Notes
+- Create `rulesets/niko/skills/nk-operator/SKILL.md`.
+- Create `rulesets/niko/skills/nk-operator/references/dod/{draft,bare-bones,review-loop,software-factory}-workflow.md`.
+- Create `rulesets/niko/skills/nk-operator/references/landing-modes.md` (or inline the `Landing` slot options: `none` [default], `auto-merge`, `serial-merge`, and `wave-branch` with conflict-reconciliation rules).
+- Symlink `../../../rules/github-open-a-pull-request-gh` and `../../../rules/pr-feedback-judge` into `rulesets/niko/skills/`.
+- Add a concise, human-focused `/nk-operator` & Playbill section to `rulesets/niko/README.md` (linking canonical `rules/` paths per `check-ruleset-readme-links.sh`).

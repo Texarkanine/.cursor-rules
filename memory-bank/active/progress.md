@@ -8,32 +8,23 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 
 * Work completed
     - Ingested GitHub issue #119 and all six comments (Tachi, Niko, Operator, Ox Alpha, reflection, Brave).
-    - Confirmed intent restatement with operator, explicitly capturing the anti-overprompting principle ("never compete with the skill's own instructions when launching a subagent"), post-QA quality gate slot, and pluggable Definition of Done.
+    - Confirmed intent restatement with Director, explicitly capturing the anti-overprompting principle ("never compete with the skill's own instructions when launching a subagent"), post-QA quality gate slot, and pluggable Definition of Done.
     - Classified task as Level 3 and initialized ephemeral memory bank files.
 * Decisions made
     - Classified as Level 3 rather than Level 4 because the deliverable is a cohesive ruleset/skill architecture within `rulesets/niko/` and `rules/` that requires deep `/niko-creative` design exploration and visualization before authoring.
 * Insights
     - Level 3's Plan -> Creative loop is the exact mechanism needed to explore and visualize the plug-in junctures, L4/operator unification, and DoD options before locking the implementation plan.
 
-## 2026-12-18 - CREATIVE (PASS 1: ARCHITECTURE) - COMPLETE
+## 2026-12-18 - CREATIVE - COMPLETE
 
 * Work completed
-    - Researched git history, archives, and Stockroom transcripts for `#119`, `nk-operator`, `verification-subagents`, `preflight-analyze-and-report`, `slobac-audit`, `pr-feedback-judge`, and writing-style decompression keys.
-    - Authored `memory-bank/active/creative/creative-pluggable-parallel-operator.md` and incorporated operator decisions on D1–D4.
+    - Researched git history, archives, and Stockroom transcripts (`a16n` oxlint wave `267db437`, `SumMem` waves `12d98f81` and `a1ca43db`, earlier `/nk-operator` exploration `afff9337`, and `/slobac-audit` build runs).
+    - Authored and finalized `memory-bank/active/creative/creative-pluggable-parallel-operator.md` and `memory-bank/active/creative/creative-naming-and-plugin-packaging.md`.
 * Decisions made
-    - Entrypoint lives in the `nk-*` namespace (`/nk-operator`), keeping `niko-*` strictly for the single-task core loop and allowing L4 tasks inside worker worktrees to run standard L4 without recursion.
-    - Do not modify `level{1,2,3,4}-workflow.md`; trust natural Niko breakpoints and start a fresh context window at each stop.
-    - Slot 1 (Quality Gate / Polish) feeds findings (directly or through a judge filter) into `/niko rework to fix ...`.
-    - Default DoD is Draft PR in Reflect state (`draft-reflect`).
+    - **Entrypoint & Hierarchy:** `/nk-operator` (`rulesets/niko/skills/nk-operator/SKILL.md`), with the three-tier hierarchy **`Director` → `Operator` (`/nk-operator`) → `Worker` (`/niko`)**.
+    - **Natural Breakpoints (Path M1):** Leave `level{1,2,3,4}-workflow.md` untouched. Workers run to their natural terminal stop (`REFLECT COMPLETE` for L2/L3, `QA PASS` for L1), starting a fresh context window at each stop. Rework loops invoke `/niko rework ...` from `REFLECT COMPLETE` (or L1 `QA PASS`), which `/niko` Step 3a/3b natively supports.
+    - **Two-Dimensional `Playbill` Architecture:** A **Playbill** pairs one of four curated **DoD Workflows** (`draft` [default], `bare-bones`, `review-loop`, `software-factory` under `rulesets/niko/skills/nk-operator/references/dod/`) with non-strict **Slot Overrides** (`LocalReview`, `LocalReviewJudge`, `OpenPR`, `RequiredChecks`, `PRReviewTriage`, `Landing`).
+    - **Landing & Conflict Discipline:** `Landing` is a plug-in slot at the end of the non-draft DoD workflows (defaulting to `none` / leave open, with pluggable `auto-merge`, `serial-merge`, and `wave-branch` options), and workers/operators bake in base-branch rebasing and TDD conflict resolution.
+    - **Skill Bundling:** Symlink `rules/github-open-a-pull-request-gh` (untouched) and `rules/pr-feedback-judge` into `rulesets/niko/skills/`. Keep `rulesets/niko/README.md` concise and human-oriented.
 * Insights
-    - In `rulesets/niko/skills/niko/SKILL.md` Step 3, `/niko rework` requires `activeContext.md` to show `REFLECT COMPLETE` (or L1 `QA PASS`). Letting L2/L3 workers run to their natural `REFLECT COMPLETE` stop before running Slot 1 (Path M1) avoids fighting the solid `QA -> Reflect` edge AND lets `/niko rework` work out of the box without hitting `Step 3c (Work in-progress)`.
-
-## 2026-12-18 - CREATIVE (PASS 2: NAMING, PACKAGING & POLISH TIMING) - IN-PROGRESS
-
-* Work completed
-    - Inspected Stockroom wave transcripts (`a16n` oxlint wave `267db437`, `SumMem` waves `12d98f81` and `a1ca43db`) to verify how `/niko rework` and pre-archive stops behave in live runs.
-    - Authored `memory-bank/active/creative/creative-naming-and-plugin-packaging.md` evaluating entrypoint naming (`/nk-operator`), role vocabulary (`the operator` / `you` / `the worker`), plug-in packaging (on-demand `nk-operator/references/` vs. top-level `/nk-*` skills), and Polish timing (`M1` natural `REFLECT COMPLETE` stop vs. `M2` pre-Reflect stop + `/niko/SKILL.md` Step 3 widening).
-* Decisions made
-    - Surfaced `creative-naming-and-plugin-packaging.md` for operator confirmation on Packaging (P1 vs P2) and Polish Timing (M1 vs M2).
-* Insights
-    - Packaging built-in Polish and DoD profiles as on-demand reference files under `rulesets/niko/skills/nk-operator/references/` while allowing any external `/skill-name` at either slot avoids polluting `<available_skills>` and `/` autocomplete during ordinary solo `/niko` sessions.
+    - Modeling DoD as a curated workflow with named skill slots (and user customizations as a `Playbill` that selects a workflow slug and overrides a subset of slots) gives users battle-tested state machines plus arbitrary third-party skill pluggability without ugly `/nkdod` prefixes.
