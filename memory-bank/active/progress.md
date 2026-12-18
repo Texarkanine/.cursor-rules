@@ -37,3 +37,23 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Structured `Landing` slot definitions in `rulesets/niko/skills/nk-operator/references/landing-modes.md` so `bare-bones`, `review-loop`, and `software-factory` share one canonical specification of `none`, `auto-merge`, `serial-merge`, and `wave-branch` without duplicating prose.
 * Insights
     - Keeping `rules/github-open-a-pull-request-gh/SKILL.md` untouched and symlinking it alongside `rules/pr-feedback-judge/SKILL.md` into `rulesets/niko/skills/` provides out-of-the-box defaults for `OpenPR` and `PRReviewTriage` with zero breaking changes.
+
+## 2026-12-18 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Validated the Level 3 plan against codebase reality (TDD encoding, conventions, dependency impact, conflicts, completeness).
+* Decisions made
+    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (no TDD swap or strike needed; all units are prose/policy).
+* Insights
+    - Main blocker: `github-open-a-pull-request-gh` hard-codes `--draft`, so the planned "non-draft" OpenPR invocation contradicts the untouched skill. Also: dispatch contract omits rework payload, capstone archive lacks a worker-outcome harvest, and `milestones.mdc` lifecycle exception is unrecorded.
+
+## 2026-12-18 - PLAN (REVISION 2) - COMPLETE
+
+* Work completed
+    - Revised `memory-bank/active/tasks.md` and `memory-bank/active/projectbrief.md` to resolve all four `FAIL (fixable)` findings and incorporate the preflight advisories.
+* Decisions made
+    - Model non-draft PR creation as invoking `/github-open-a-pull-request-gh` as-is (opening a draft PR without competing with the skill's instructions) followed by `gh pr ready <pr>`.
+    - Harvest each worker's reflection into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` before worker archive/teardown so `level4-archive.md` has all milestone reflections to inline.
+    - Add `/nk-operator` to the Lifecycle table in `rulesets/niko/niko/memory-bank/active/milestones.mdc`.
+* Insights
+    - Separating `OpenPR` (draft creation via `/github-open-a-pull-request-gh`) from `gh pr ready <pr>` honors the "never compete with a skill's own instructions" invariant 100% literally while leaving `rules/github-open-a-pull-request-gh/SKILL.md` untouched.
