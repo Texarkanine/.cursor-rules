@@ -2,93 +2,91 @@
 
 ## Context
 
-- **What**: Crystallize the two-dimensional Definition of Done architecture:
-  1. **Dimension 1 — Curated DoD Workflows (`nk-operator/references/dod/*-workflow.md`):** A fixed set of state-machine workflows shipped with `/nk-operator` that take a task from `REFLECT COMPLETE` (or L1 `QA PASS`) out into the world, defining the control flow, rework loops, circuit breakers, and **Default Slot Mappings**.
-  2. **Dimension 2 — User DoD Skills / Profiles / Loadouts (e.g., `/txrk9-shop-dod`):** A lightweight `disable-model-invocation: true` skill that names which curated **DoD Workflow** to use and supplies **non-strict overrides for any subset of its slots**.
-- **Why it matters**:
-  - In Niko's build phase (`level1..4-workflow.md`), the workflow and its phase actions are an inextricable unit because TDD/Preflight/QA is invariant.
-  - After code complete (`REFLECT COMPLETE`), teams vary along **two independent axes**: (a) the **state machine** (Draft & stop vs. Archive & open PR vs. Open PR + wait for checks + triage feedback + rework loop + archive vs. Serial auto-merge) and (b) the **business-end skills** slotted into that state machine (`LocalCodeReview: /code-review` or `/slobac-audit`, `OpenPR: /github-open-a-pull-request-gh`, `PRReviewTriage: /pr-feedback-judge`, etc.).
+- **What**: Finalize:
+  1. The name for the `Workflow + Slot Overrides` artifact (`Playbill` vs. `Playbook`).
+  2. The four canonical DoD workflows (`draft`, `bare-bones`, `review-loop`, `software-factory`) and their exact slot maps.
+  3. Whether making **Landing / Auto-Merge** a plug-in slot at the end of the PR workflows lets us punt on baking serial-merge into the core DoD workflows.
+  4. Leaving `rules/github-open-a-pull-request-gh/SKILL.md` completely untouched and symlinking it as-is into `rulesets/niko/skills/`.
 
 ---
 
-## Locked Decisions
+## 1. `Playbill` vs. `Playbook`: Why `Playbill` Is Exact
 
-1. **Role Hierarchy Locked:** **`Director` → `Operator` (`/nk-operator`) → `Worker` (`/niko`)**.
-2. **Entrypoint Locked:** `/nk-operator` (`rulesets/niko/skills/nk-operator/SKILL.md`).
-3. **Timing Locked (Path M1):** Workers run standard Niko to their natural terminal stop (`REFLECT COMPLETE` for L2/L3, `QA PASS` for L1), where the DoD workflow begins.
+| Term | Literal Meaning | Mapping to `/nk-operator` | Collision Risk |
+|---|---|---|---|
+| **`Playbill`** | The theater program that names **which Play** is being performed tonight and **the Cast List** (`Role → Actor`), including any *"At this performance, the role of X will be played by Y"* overrides | **Play** = DoD Workflow (`draft`, `bare-bones`, `review-loop`, `software-factory`)<br>**Role** = Plug-In Slot (`LocalReview`, `OpenPR`, `PRReviewTriage`, `Landing`)<br>**Actor** = Agent Skill (`/code-review`, `/pr-feedback-judge`, etc.) | **Zero:** Never confused with a step-by-step workflow or runbook |
+| **`Playbook`** | A book of plays / standard operating procedures | Good general ops word, though in engineering "playbook" often means the step-by-step workflow itself | Mild overlap with "Workflow" |
+
+Both work well; **`Playbill`** has the advantage that its literal English meaning is *"a workflow name + a mapping of roles/slots to the actors/skills playing them for this run"*.
 
 ---
 
-## The Two-Dimensional DoD Architecture: `DoD Workflow` × `Slot Overrides`
+## 2. The Four Curated DoD Workflows (`draft`, `bare-bones`, `review-loop`, `software-factory`)
+
+Separating **`review-loop`** (remote PR checks/bots driving `/niko rework` before archive) from **`software-factory`** (local adversarial QA skills driving `/niko rework` before archive and PR creation) makes every workflow's state machine clean and single-purpose:
 
 ```mermaid
-flowchart TD
-    classDef dir fill:#fce4ec,stroke:#c2185b;
-    classDef op fill:#e1f5fe,stroke:#01579b;
-    classDef wf fill:#f3e5f5,stroke:#7b1fa2;
+flowchart LR
+    classDef start fill:#e1f5fe,stroke:#01579b;
     classDef slot fill:#fff3e0,stroke:#ef6c00;
+    classDef niko fill:#e8f5e9,stroke:#2e7d32;
+    classDef done fill:#f3e5f5,stroke:#7b1fa2;
 
-    UserSkill["Director's DoD Skill (e.g. /txrk9-shop-dod)<br>or inline /nk-operator args<br>(or omitted → Default DoD)"]:::dir --> Resolve
+    subgraph WF1["1. draft (Default)"]
+        D0(["REFLECT COMPLETE"]) --> D1[["🔌 OpenPR<br>(draft)"]]:::slot --> D2(["Done"])
+    end
 
-    Resolve["/nk-operator Resolves DoD:<br>1. Lookup canonical Workflow slug in routing table<br>2. Load references/dod/<slug>-workflow.md<br>3. Merge Slot Overrides over Default Slot Mappings"]:::op
+    subgraph WF2["2. bare-bones"]
+        B0(["REFLECT COMPLETE"]) --> B1["/niko-archive"]:::niko --> B2[["🔌 OpenPR<br>(non-draft)"]]:::slot --> B3[["🔌 Landing<br>(default: none)"]]:::slot --> B4(["Done"])
+    end
 
-    Resolve --> WF1["draft-workflow.md<br>(Default when nothing specified)"]:::wf
-    Resolve --> WF2["bare-bones-workflow.md<br>(Archive → Open Ready PR)"]:::wf
-    Resolve --> WF3["software-factory-workflow.md<br>(Open PR in Reflect → Checks → Triage → Rework/Archive)"]:::wf
-    Resolve --> WF4["autoland-workflow.md<br>(Software-Factory + Serial Squash-Merge & Rebase)"]:::wf
+    subgraph WF3["3. review-loop (Remote PR Checks Drive Rework)"]
+        R0(["REFLECT COMPLETE"]) --> R1[["🔌 OpenPR<br>(non-draft, in Reflect)"]]:::slot
+        R1 --> R2["Wait RequiredChecks"]:::slot
+        R2 --> R3[["🔌 PRReviewTriage<br>(default: /pr-feedback-judge)"]]:::slot
+        R3 -->|"Issues"| R4["/niko rework + push"]:::niko --> R2
+        R3 -->|"Clean"| R5["/niko-archive + push"]:::niko --> R6[["🔌 Landing<br>(default: none)"]]:::slot --> R7(["Done"])
+    end
 
-    WF3 --> Slots["Active Slot Bindings for This Wave:<br>• LocalCodeReview: /code-review (overridden)<br>• OpenPR: /github-open-a-pull-request-gh (default)<br>• RequiredChecks: CodeRabbit, test (overridden)<br>• PRReviewTriage: /pr-feedback-judge (default)"]:::slot
+    subgraph WF4["4. software-factory (Local Adversarial QA Drives Rework)"]
+        S0(["REFLECT COMPLETE"]) --> S1[["🔌 LocalReview<br>(e.g. /code-review, /slobac-audit)"]]:::slot
+        S1 --> S2[["🔌 LocalReviewJudge<br>(default: Operator judgment)"]]:::slot
+        S2 -->|"Issues"| S3["/niko rework"]:::niko --> S1
+        S2 -->|"Clean"| S4["/niko-archive"]:::niko --> S5[["🔌 OpenPR<br>(non-draft)"]]:::slot --> S6[["🔌 Landing<br>(default: none)"]]:::slot --> S7(["Done"])
+    end
 ```
 
-### 1. How a User's DoD Skill References a Curated DoD Workflow
-
-A user's custom DoD skill (e.g., `~/.cursor/skills/txrk9-shop-dod/SKILL.md`) must work across Cursor (`shared/` vs. `local/`) and Claude Code (`.claude/skills/`) without fragile hardcoded filesystem paths or `find` searches.
-
-Because the Operator agent **already has `nk-operator/SKILL.md` loaded in context** (including its own skill directory path), `nk-operator/SKILL.md` owns a deterministic **DoD Workflow Routing Table**:
-
-| Canonical Workflow Slug | File Path (relative to `nk-operator/SKILL.md`) | Summary |
-|---|---|---|
-| `draft` *(Default)* | `references/dod/draft-workflow.md` | Optional `LocalCodeReview` → keep `active/` in Reflect → open Draft PR → stop |
-| `bare-bones` | `references/dod/bare-bones-workflow.md` | Optional `LocalCodeReview` → `/niko-archive` → open Ready PR → stop |
-| `software-factory` | `references/dod/software-factory-workflow.md` | Optional `LocalCodeReview` → open Ready PR in Reflect → await `RequiredChecks` → run `PRReviewTriage` skill → LLM judgment (`/niko rework` loop vs. `/niko-archive` & push) → stop |
-| `autoland` | `references/dod/autoland-workflow.md` | Runs `software-factory` through clean `/niko-archive` & push, then serially squash-merges one PR at a time into base and rebases remaining sibling worktrees |
-
-Because `nk-operator/SKILL.md` resolves those canonical slugs relative to itself, a user's `~/.cursor/skills/txrk9-shop-dod/SKILL.md` is ~10 lines and 100% harness-portable:
-
-~~~markdown
----
-name: txrk9-shop-dod
-description: Invoke with /txrk9-shop-dod
-disable-model-invocation: true
 ---
 
-# Definition of Done: TXRK9 Shop
+## 3. Analysis: Does a Pluggable `Landing` / Auto-Merge Slot Let Us Punt on Serial Merge?
 
-- **Workflow**: `software-factory`
+### When `gh pr merge --auto` Works by Itself
+If a repository has branch protection with at least one required check and GitHub Auto-Merge enabled:
+- For a **single-worker run**, or **parallel workers that touch completely disjoint files** (and where the repo does not enforce *"Require branches to be up to date before merging"* without a Merge Queue), a `Landing` skill that runs `gh pr merge --auto --squash` works hands-free: GitHub waits for the green check and merges each PR automatically.
 
-## Slot Overrides
+### Where `gh pr merge --auto` Alone Falls Short in Parallel Waves
+1. **Shared-file conflicts after the first PR lands (`DIRTY` state):**
+   In Niko waves, parallel workers frequently touch `memory-bank/techContext.md`, `memory-bank/systemPatterns.md`, lockfiles, or shared test fixtures. As soon as PR #1 auto-merges into `main`, PR #2's GitHub merge state flips to `CONFLICTING` (`DIRTY`). **GitHub Auto-Merge halts on a `DIRTY` PR** — it will sit open forever until something rebases PR #2's branch onto the new `main` tip and resolves the conflict.
+2. **Strict "Require branches to be up to date" branch protection (`BEHIND` state):**
+   Without GitHub Merge Queue enabled, PR #1 merging makes PR #2 `BEHIND`, stalling auto-merge until the branch is updated.
+3. **Sequenced DAG milestones (Milestone B depends on Milestone A):**
+   Milestone B cannot branch its worktree from `main` until Milestone A is actually `MERGED`, not merely `--auto` queued.
 
-- **LocalCodeReview**: `/code-review`
-- **RequiredChecks**: `CodeRabbit`, `test`
-~~~
+### Why Making `Landing` a Plug-In Slot *Still* Lets the DoD Workflows Punt on Serial Merge!
+Even though `gh pr merge --auto` doesn't handle rebase conflicts by itself, **turning `Landing` into a plug-in slot at the end of `bare-bones`, `review-loop`, and `software-factory` DOES let the DoD workflows punt on serial-merge complexity**:
 
-Any slot not listed under `## Slot Overrides` (`OpenPR`, `PRReviewTriage`, etc.) automatically retains the `Default Slot Mapping` declared in `software-factory-workflow.md`.
+1. **Default `Landing: none` (Leave PR Open):**
+   When `Landing` is `none`, no PR merges while siblings are in flight, so sibling PRs never go `DIRTY` mid-wave. The Director merges them (or asks the Operator to rebase one if needed).
+2. **Pluggable `Landing` Skills:**
+   - A lightweight **`auto-merge`** skill simply enables `gh pr merge --auto --squash` (or merges once checks pass).
+   - A heavier **`serial-merge`** skill (now or later!) can encapsulate the `"merge PR → check if any open sibling PR went DIRTY/BEHIND → rebase"` logic inside that slot without polluting `bare-bones`, `review-loop`, or `software-factory`!
+3. **For Sequenced Milestones in the Coordinator's DAG (`Milestone B` depends on `Milestone A`):**
+   `/nk-operator` only needs one simple rule in its coordinator loop: *"Do not start a dependent milestone until its predecessor milestone's DoD has completed AND its changes are present on the base branch (either merged by the Landing slot or confirmed merged by the Director)."*
 
-### 2. Every Curated DoD Workflow and Its Slots + Defaults
+---
 
-| Slot Name | Used In Workflows | Default Mapping | Example Overrides (3rd-Party or Custom Skills) |
-|---|---|---|---|
-| **`LocalCodeReview`** *(or list of pre-PR quality skills)* | `draft`, `bare-bones`, `software-factory`, `autoland` | `none` | `/code-review` (Claude/Cursor built-in), `/superpowers:code-review`, `/ponytail-review`, `/slobac-audit` |
-| **`OpenPR`** | `draft` (`--draft` mode), `bare-bones`, `software-factory`, `autoland` (ready mode) | `/github-open-a-pull-request-gh` *(or rename to `/gh-open-pr` — see below)* | Any custom PR-opening skill (e.g., `/open-pr-with-screenshots`, `/gitlab-open-mr`) |
-| **`RequiredChecks`** | `software-factory`, `autoland` | All registered PR status checks (`gh pr checks`) + 60–180s review-bot registration window | Specific check/bot names, e.g. `CodeRabbit`, `cursor[bot]`, `build-and-test` |
-| **`PRReviewTriage`** | `software-factory`, `autoland` | `/pr-feedback-judge` *(bundled in `rulesets/niko/skills/`)* | `/wiggum-niko-coderabbit-pr`, `/code-review`, or any custom PR feedback skill |
+## 4. `github-open-a-pull-request-gh` Stays Untouched
 
-### 3. Naming Choices to Finalize
-
-1. **What to call the `Workflow + Slot Overrides` artifact (or section):**
-   - **Option T1 — `DoD Profile` (or simply `Definition of Done` with `Workflow` + `Slot Overrides`):** Plain, immediately understood (`"Pass a DoD skill or inline Slot Overrides"`).
-   - **Option T2 — `DoD Loadout`:** Vivid hardware/ops metaphor (`"chassis = Workflow; hardpoints = Slots; Loadout = Workflow + mounted skills"`).
-   - **Option T3 — `DoD Playbook`:** Operations metaphor (`"the play + who runs each position"`).
-2. **Renaming `rules/github-open-a-pull-request-gh`?**
-   - Nothing in `rulesets/` currently links to `rules/github-open-a-pull-request-gh` (we verified via `Grep` — only historical archive prose mentions it).
-   - If you dislike the name `github-open-a-pull-request-gh`, we can either keep it or rename it cleanly (e.g. `gh-open-pr` or `open-pull-request` or `github-open-pr`) and symlink it into `rulesets/niko/skills/`, adding a 1-line parameter note so callers can request **non-draft (ready)** mode as well as its default **`--draft`** mode!
+- We will **not** edit `rules/github-open-a-pull-request-gh/SKILL.md`.
+- We will symlink `../../../rules/github-open-a-pull-request-gh` and `../../../rules/pr-feedback-judge` into `rulesets/niko/skills/`.
+- In `bare-bones`, `review-loop`, and `software-factory`, the default `OpenPR` mapping simply invokes `/github-open-a-pull-request-gh` with `"open a non-draft pull request (do not pass --draft)"`, which already works in production runs.
