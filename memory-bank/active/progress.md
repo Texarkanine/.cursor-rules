@@ -28,3 +28,12 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - **Skill Bundling:** Symlink `rules/github-open-a-pull-request-gh` (untouched) and `rules/pr-feedback-judge` into `rulesets/niko/skills/`. Keep `rulesets/niko/README.md` concise and human-oriented.
 * Insights
     - Modeling DoD as a curated workflow with named skill slots (and user customizations as a `Playbill` that selects a workflow slug and overrides a subset of slots) gives users battle-tested state machines plus arbitrary third-party skill pluggability without ugly `/nkdod` prefixes.
+
+## 2026-12-18 - PLAN - COMPLETE
+
+* Work completed
+    - Completed Level 3 Implementation Plan in `memory-bank/active/tasks.md` with 5 ordered prose/policy implementation units, pinned Mermaid architecture diagrams, component & boundary analysis, challenges & mitigations, and pre-mortem.
+* Decisions made
+    - Structured `Landing` slot definitions in `rulesets/niko/skills/nk-operator/references/landing-modes.md` so `bare-bones`, `review-loop`, and `software-factory` share one canonical specification of `none`, `auto-merge`, `serial-merge`, and `wave-branch` without duplicating prose.
+* Insights
+    - Keeping `rules/github-open-a-pull-request-gh/SKILL.md` untouched and symlinking it alongside `rules/pr-feedback-judge/SKILL.md` into `rulesets/niko/skills/` provides out-of-the-box defaults for `OpenPR` and `PRReviewTriage` with zero breaking changes.
