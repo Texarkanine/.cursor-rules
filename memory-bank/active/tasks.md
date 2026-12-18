@@ -10,7 +10,7 @@ Design and build `/nk-operator` — the pluggable parallel operation system for 
 
 ### 1. Three-Tier Role Hierarchy & Coordinator Loop
 
-`/nk-operator` establishes a three-tier hierarchy (`Director` → `Operator` → `Worker`), reuses `memory-bank/active/milestones.md` in the coordinator checkout for durable wave state (distinguished from a solo L4 run by the `**Playbill:**` header in `projectbrief.md`), and drives isolated worker git worktrees across natural Niko breakpoints within the depth-2 subagent ceiling (`Operator [depth 0] → Worker window [depth 1] → Preflight/QA [depth 2]`).
+`/nk-operator` establishes a three-tier hierarchy (`Director` → `Operator` → `Worker`), reuses `memory-bank/active/milestones.md` in the coordinator checkout for durable wave state (recording `**Complexity:** Level 4` in `progress.md` for capstone archive routing and `**Playbill:** <workflow>` in `projectbrief.md` to distinguish a wave from a solo L4 run), and drives isolated worker git worktrees across natural Niko breakpoints within the depth-2 subagent ceiling (`Operator [depth 0] → Worker window [depth 1] → Preflight/QA [depth 2]`).
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,7 @@ flowchart TD
 
     Director(["Director invokes /nk-operator<br>(with tasks + optional Playbill)"]) --> Reentry{"Coordinator active/<br>milestones.md + Playbill?"}:::op
     Reentry -->|"Yes"| Resume["Resume Wave from milestones.md<br>+ reconcile worktrees & PRs"]:::op
-    Reentry -->|"No"| Init["Resolve Playbill (Workflow + Slot Overrides),<br>write projectbrief.md & milestones.md,<br>confirm restatement with Director"]:::op
+    Reentry -->|"No"| Init["Resolve Playbill (Workflow + Slot Overrides),<br>write projectbrief.md, milestones.md,<br>& progress.md (Level 4),<br>confirm restatement with Director"]:::op
 
     Init --> DAG{"Ready unchecked<br>milestones in DAG?"}:::op
     Resume --> DAG
@@ -32,7 +32,7 @@ flowchart TD
     Stopped -->|"L3 Preflight PASS /<br>L4 Milestone next"| NextWin["Spawn fresh Worker Window:<br>Run next /niko* command"]:::win
     NextWin --> Stopped
     Stopped -->|"Complete<br>(REFLECT COMPLETE / L1 QA PASS)"| RunDoD[["Execute Resolved DoD Workflow<br>(draft | bare-bones | review-loop | software-factory)"]]:::dod
-    RunDoD --> Harvest["Harvest worker reflection/archive summary<br>into coordinator memory-bank/active/reflection/<br>+ mark milestone [x] in milestones.md"]:::op
+    RunDoD --> Harvest["Harvest worker reflection (or L1 progress/tasks summary)<br>into coordinator memory-bank/active/reflection/<br>+ mark milestone [x] in milestones.md"]:::op
     Harvest --> DAG
 
     DAG -->|"All [x]"| Capstone(["Remove worker worktrees (keep branches)<br>+ run /niko-archive (capstone) in coordinator"])
@@ -40,7 +40,7 @@ flowchart TD
 
 ### 2. Two-Dimensional Playbill & Four Curated DoD Workflows
 
-A **Playbill** names one of four curated **DoD Workflows** (`draft`, `bare-bones`, `review-loop`, `software-factory`) and supplies non-strict **Slot Overrides** for any subset of its plug-in slots. Because `/github-open-a-pull-request-gh` opens a draft PR by design and must not have its instructions contradicted, workflows that require a ready (non-draft) PR run the `OpenPR` skill and then promote the PR with `gh pr ready`.
+A **Playbill** names one of four curated **DoD Workflows** (`draft`, `bare-bones`, `review-loop`, `software-factory`) and supplies non-strict **Slot Overrides** for any subset of its plug-in slots. When `OpenPR` uses `/github-open-a-pull-request-gh` (which opens a draft PR by design and remains untouched), workflows that require a ready (non-draft) PR run `/github-open-a-pull-request-gh` as-is and then promote the PR with `gh pr ready <pr>`.
 
 ```mermaid
 flowchart LR
@@ -51,20 +51,23 @@ flowchart LR
 
     subgraph WF1["1. draft (Default)"]
         D0(["REFLECT COMPLETE"]) --> D_LR[["🔌 LocalReview<br>(default: none)"]]:::slot
-        D_LR -->|"Issues"| D_RW["/niko rework"]:::niko --> D_LR
-        D_LR -->|"Clean / none"| D1[["🔌 OpenPR<br>(draft)"]]:::slot --> D2(["Done"])
+        D_LR --> D_LRJ[["🔌 LocalReviewJudge<br>(default: operator)"]]:::slot
+        D_LRJ -->|"Issues"| D_RW["/niko rework"]:::niko --> D_LR
+        D_LRJ -->|"Clean / none"| D1[["🔌 OpenPR<br>(draft)"]]:::slot --> D2(["Done"])
     end
 
     subgraph WF2["2. bare-bones"]
         B0(["REFLECT COMPLETE"]) --> B_LR[["🔌 LocalReview<br>(default: none)"]]:::slot
-        B_LR -->|"Issues"| B_RW["/niko rework"]:::niko --> B_LR
-        B_LR -->|"Clean / none"| B1["/niko-archive"]:::niko --> B2[["🔌 OpenPR<br>+ gh pr ready"]]:::slot --> B3[["🔌 Landing<br>(default: none)"]]:::slot --> B4(["Done"])
+        B_LR --> B_LRJ[["🔌 LocalReviewJudge<br>(default: operator)"]]:::slot
+        B_LRJ -->|"Issues"| B_RW["/niko rework"]:::niko --> B_LR
+        B_LRJ -->|"Clean / none"| B1["/niko-archive"]:::niko --> B2[["🔌 OpenPR<br>+ gh pr ready"]]:::slot --> B3[["🔌 Landing<br>(default: none)"]]:::slot --> B4(["Done"])
     end
 
     subgraph WF3["3. review-loop (Remote PR Checks Drive Rework)"]
         R0(["REFLECT COMPLETE"]) --> R_LR[["🔌 LocalReview<br>(default: none)"]]:::slot
-        R_LR -->|"Issues"| R_RW0["/niko rework"]:::niko --> R_LR
-        R_LR -->|"Clean / none"| R1[["🔌 OpenPR<br>+ gh pr ready (in Reflect)"]]:::slot
+        R_LR --> R_LRJ[["🔌 LocalReviewJudge<br>(default: operator)"]]:::slot
+        R_LRJ -->|"Issues"| R_RW0["/niko rework"]:::niko --> R_LR
+        R_LRJ -->|"Clean / none"| R1[["🔌 OpenPR<br>+ gh pr ready (in Reflect)"]]:::slot
         R1 --> R2[["🔌 RequiredChecks<br>(default: all-registered)"]]:::slot
         R2 --> R3[["🔌 PRReviewTriage<br>(default: /pr-feedback-judge)"]]:::slot
         R3 -->|"Issues"| R4["/niko rework + push"]:::niko --> R2
@@ -79,21 +82,32 @@ flowchart LR
     end
 ```
 
+### 3. Complete Slot Catalog & Concrete Options (≥2 Concrete Options at Every Slot)
+
+| Slot Name | Workflows Using Slot | Default Option | Concrete Shipped / Supported Options (≥2 per slot) |
+|---|---|---|---|
+| **`LocalReview`** | `draft`, `bare-bones`, `review-loop`, `software-factory` | `none` *(in `draft`, `bare-bones`, `review-loop`)*;<br>`/code-review` *(in `software-factory`)* | 1. `none` *(skip pre-PR local review)*<br>2. `/code-review` *(single-window adversarial code review)*<br>3. `/slobac-audit` *(two-window test suite smell audit writing `.slobac/<run-id>/audit.md`)*<br>4. `/ponytail-review` *(over-engineering review)* or any custom review skill |
+| **`LocalReviewJudge`** | `draft`, `bare-bones`, `review-loop`, `software-factory` | `operator` | 1. `operator` *(Filtered Operator LLM Judgment: evaluates `LocalReview` findings against Valid? Worth fixing? In scope? and passes only surviving defects to `/niko` rework)*<br>2. `pass-through` *(Direct Rework: sends all `LocalReview` findings or report path directly into `/niko` rework without filtering)*<br>3. Any custom local-findings judge skill |
+| **`OpenPR`** | `draft`, `bare-bones`, `review-loop`, `software-factory` | `/github-open-a-pull-request-gh` | 1. `/github-open-a-pull-request-gh` *(bundled skill: resolves repo/owner/fallback PR template and opens draft PR via `gh pr create --draft`; non-draft workflows then run `gh pr ready <pr>`)*<br>2. `gh-cli-direct` *(built-in direct CLI mode: pushes branch and runs `gh pr create` — with `--draft` in `draft`, or without `--draft` in ready workflows — using `.github/pull_request_template.md` if present or a concise `Fixes #<id>` body)*<br>3. Any custom PR-opening skill |
+| **`RequiredChecks`** | `review-loop`, `software-factory` | `all-registered` | 1. `all-registered` *(waits for all status checks registered on the PR via `gh pr checks`, plus a 60–180s settle window for review bots in `review-loop`)*<br>2. `named: <check1, check2, ...>` *(waits specifically for the Director-listed CI check and review bot names to register and finish)*<br>3. `none` *(do not wait on remote status checks)* |
+| **`PRReviewTriage`** | `review-loop` | `/pr-feedback-judge` | 1. `/pr-feedback-judge` *(bundled skill: fetches PR reviews and inline diff comments with anchor-state resolution and outputs per-item Valid/Worth-fixing/In-scope dispositions)*<br>2. `/wiggum-niko-coderabbit-pr` *(CodeRabbit PR review loop skill in `rules/`)* or `/txrk9-basic-pr-review` *(PR review skill in `rules/`)*<br>3. Any custom PR review triage skill |
+| **`Landing`** | `bare-bones`, `review-loop`, `software-factory` | `none` | 1. `none` *(leave the verified, archived PR open for the Director to merge)*<br>2. `auto-merge` *(enable `gh pr merge <pr> --auto --squash --delete-branch=false` and rebase on sibling conflict)*<br>3. `serial-merge` *(serially squash-merge one ready PR at a time into `<base>` and rebase remaining active worktrees)*<br>4. `wave-branch` *(merge completed worker branches into the coordinator's wave branch for one aggregate PR)* |
+
 ## Component Analysis
 
 ### Affected Components
 - `rulesets/niko/skills/github-open-a-pull-request-gh` & `rulesets/niko/skills/pr-feedback-judge`: Symlinks to `../../../rules/github-open-a-pull-request-gh` and `../../../rules/pr-feedback-judge` so the default `OpenPR` and `PRReviewTriage` slot skills ship with the `niko` ruleset.
 - `rulesets/niko/niko/memory-bank/active/milestones.mdc`: Adds `/nk-operator` wave initialization and milestone check-off to the `milestones.md` Lifecycle table so coordinator usage of `milestones.md` is an explicit part of the contract.
-- `rulesets/niko/skills/nk-operator/SKILL.md`: The `/nk-operator` wave coordinator skill — defines the `Director` → `Operator` → `Worker` hierarchy, the 4-item anti-overprompting subagent dispatch contract, Playbill resolution and DoD workflow routing table (using installed `.cursor/skills/shared/nk-operator/references/...` paths), durable wave state in `memory-bank/active/milestones.md` + `projectbrief.md`, natural-breakpoint window dispatch, worker reflection harvesting, and wave capstone archive/teardown.
-- `rulesets/niko/skills/nk-operator/references/dod/{draft,bare-bones,review-loop,software-factory}-workflow.md`: Curated DoD workflow state machines with explicit prerequisites, Mermaid diagrams, default slot mappings (with ≥2 concrete options per slot), and execution procedures.
+- `rulesets/niko/skills/nk-operator/SKILL.md`: The `/nk-operator` wave coordinator skill — defines the `Director` → `Operator` → `Worker` hierarchy, the 4-item anti-overprompting subagent dispatch contract, Playbill resolution and DoD workflow routing table (using installed `.cursor/skills/shared/nk-operator/references/...` paths), durable wave state in `memory-bank/active/milestones.md` + `projectbrief.md` + `progress.md` (`**Complexity:** Level 4`), natural-breakpoint window dispatch, worker reflection harvesting (including standalone L1 synthesis from `tasks.md`/`progress.md`), and wave capstone archive/teardown.
+- `rulesets/niko/skills/nk-operator/references/dod/{draft,bare-bones,review-loop,software-factory}-workflow.md`: Curated DoD workflow state machines with explicit prerequisites, Mermaid diagrams, default slot mappings (with ≥2 concrete options per slot), missing-skill halt guard, and execution procedures.
 - `rulesets/niko/skills/nk-operator/references/landing-modes.md`: Pluggable `Landing` slot modes (`none` [default], `auto-merge`, `serial-merge`, `wave-branch`) and branch rebase / conflict-reconciliation procedures.
 - `rulesets/niko/README.md`: Updates the `nk-*` namespace description and adds a concise, human-oriented overview of `/nk-operator` and Playbills, plus links to the newly bundled skills.
 
 ### Cross-Module Dependencies
-- `nk-operator/SKILL.md` → `memory-bank/active/milestones.md` (`milestones.mdc` & `level4-preflight.md`): Coordinator wave state uses `milestones.md` on the coordinator's orchestration branch (never on `<base>` before workers branch). Only `## Execution Order` may contain `- [ ]` / `- [x]` checkboxes so `level4-preflight.md` Check 2 remains satisfied. `projectbrief.md` records `**Playbill:** <workflow>` so Step 0 distinguishes an active `/nk-operator` wave from a solo L4 task.
-- `nk-operator/SKILL.md` → `level4-archive.md`: Before removing worker worktrees, `/nk-operator` harvests each worker's reflection (or archive summary) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` so `level4-archive.md` Step 1 has all milestone outcomes ready to inline into `memory-bank/archive/systems/YYYYMMDD-<wave-id>.md`.
+- `nk-operator/SKILL.md` → `memory-bank/active/milestones.md` & `progress.md` (`milestones.mdc`, `level4-preflight.md`, `niko-archive/SKILL.md`): Coordinator wave state uses `milestones.md` on the coordinator's orchestration branch (never on `<base>` before workers branch). Only `## Execution Order` may contain `- [ ]` / `- [x]` checkboxes so `level4-preflight.md` Check 2 remains satisfied. `progress.md` records `**Complexity:** Level 4` at initialization so `niko-archive/SKILL.md` Step 2 routes capstone archiving to `level4-archive.md`. `activeContext.md` in the coordinator checkout uses `**Phase:** OPERATOR WAVE - <STAGE>` (never `REFLECT COMPLETE` or an L1–L3 sub-run phase), and `nk-operator/SKILL.md` states that the coordinator checkout runs only `/nk-operator` and capstone `/niko-archive`.
+- `nk-operator/SKILL.md` → `level4-archive.md`: Before worker archive/teardown, `/nk-operator` harvests each worker's reflection (`memory-bank/active/reflection/reflection-<task-id>.md`, or for a standalone Level 1 worker that has no reflection file, synthesizes a brief reflection summary from the worker's `tasks.md`, `progress.md`, and `.qa-validation-status`) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` so `level4-archive.md` Step 1 has all milestone outcomes ready to inline into `memory-bank/archive/systems/YYYYMMDD-<wave-id>.md`.
 - `nk-operator/SKILL.md` & DoD workflows → `rulesets/niko/skills/niko/SKILL.md` Step 3 (`Rework`): Rework loops (`LocalReview` findings or `PRReviewTriage` findings) invoke `/niko` with the `rework` disposition and the findings/pointer when the worker is at `REFLECT COMPLETE` (or L1 `QA PASS`). If an L1 rework runs on an L2+ task, the worker runs `/niko-reflect` after QA passes so `reflection-<task-id>.md` stays current and `activeContext.md` returns to `REFLECT COMPLETE`.
-- `bare-bones`, `review-loop`, and `software-factory` → `rules/github-open-a-pull-request-gh/SKILL.md`: Because `github-open-a-pull-request-gh` opens a `--draft` PR by design and must remain untouched, non-draft workflows run the `OpenPR` skill as-is (without contradicting its `--draft` instruction) and then run `gh pr ready <pr>` as a separate step to mark the PR ready for review.
+- `bare-bones`, `review-loop`, and `software-factory` → `rules/github-open-a-pull-request-gh/SKILL.md`: Because `github-open-a-pull-request-gh` opens a `--draft` PR by design and must remain untouched, non-draft workflows using `/github-open-a-pull-request-gh` run the skill as-is (without contradicting its `--draft` instruction) and then run `gh pr ready <pr>` as a separate step to mark the PR ready for review.
 - `rulesets/niko/README.md` → `scripts/check-ruleset-readme-links.sh`: Links in `rulesets/niko/README.md` to symlinked skills (`github-open-a-pull-request-gh`, `pr-feedback-judge`) must target `../../rules/<name>/SKILL.md`, while links to native files under `rulesets/niko/skills/nk-operator/` target `./skills/nk-operator/...`.
 
 ### Boundary Changes
@@ -167,7 +181,7 @@ No new executable behavior.
    - **`wave-branch` (Aggregate Wave Branch Merge):**
      - *When to use:* Milestones are tightly coupled internal stages of a single epic that must ship as one combined PR from the coordinator's wave branch.
      - *Procedure:* Instead of opening per-milestone PRs to `<base>`, merge each completed worker branch into the coordinator's wave branch, verify tests, and open one PR from the wave branch when all milestones complete.
-   - **Custom Skill Override:** If `Landing` is set to any `/skill-name`, spawn a worker window in the worktree to invoke that skill, while preserving the Operator's sibling conflict-reconciliation check whenever a PR merges into `<base>`.
+   - **Custom Skill Override:** If `Landing` is set to any `/skill-name`, spawn a worker window in the worktree to invoke that skill (halting to ask the Director if the named skill is not installed), while preserving the Operator's sibling conflict-reconciliation check whenever a PR merges into `<base>`.
 
 ### 3. Author the Four Curated DoD Workflows (`references/dod/*-workflow.md`) — prose/policy
 
@@ -179,41 +193,42 @@ No new executable behavior.
 - No tests: prose/policy artifact
 - Creative ref: `memory-bank/active/creative/creative-pluggable-parallel-operator.md`, `memory-bank/active/creative/creative-naming-and-plugin-packaging.md`
 
-1. Author `rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md` (`draft` — Default DoD Workflow):
-   - Include operator consent header, `## Prerequisites` (worker at `REFLECT COMPLETE` or L1 `QA PASS`), `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (enumerating ≥2 concrete options per slot: `LocalReview`: `none` [default], `/code-review`, `/slobac-audit`, `/txrk9-basic-pr-review`; `LocalReviewJudge`: `operator` [default LLM judgment], `/pr-feedback-judge`, or custom judge skill; `OpenPR`: `/github-open-a-pull-request-gh` [default], or custom PR-opening skill), and `## Phase Execution`:
-     1. If `LocalReview` is not `none`, run the `LocalReview` loop (spawn worker window to run the skill; evaluate with `LocalReviewJudge`; if actionable defects survive within the 2-round cap, spawn worker window with `/niko` + `rework` disposition and findings, and run `/niko-reflect` if an L1 rework ran on an L2+ task).
-     2. Keep `memory-bank/active/` intact in `REFLECT COMPLETE` on the branch.
-     3. Spawn worker window in the worktree to fetch `origin/<base>`, rebase onto `origin/<base>` (resolving any conflicts under TDD and verifying tests), and invoke the `OpenPR` skill (`Run /github-open-a-pull-request-gh` or overridden skill) to open a **Draft PR** linking the ticket.
+1. In each of the four DoD workflow files, include a `## Default Slot Mappings` table that lists every slot used by that workflow, its default value, and at least two concrete options (matching Pinned Info Table 3: `LocalReview`: `none` | `/code-review` | `/slobac-audit` | `/ponytail-review`; `LocalReviewJudge`: `operator` [filtered LLM judgment] | `pass-through` [direct rework without filtering]; `OpenPR`: `/github-open-a-pull-request-gh` | `gh-cli-direct`; `RequiredChecks`: `all-registered` | `named: <list>` | `none`; `PRReviewTriage`: `/pr-feedback-judge` | `/wiggum-niko-coderabbit-pr` | `/txrk9-basic-pr-review`; `Landing`: `none` | `auto-merge` | `serial-merge` | `wave-branch`), plus a rule that if any configured skill is not installed in the harness environment, the Operator halts and asks the Director rather than silently skipping the slot.
+2. Author `rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md` (`draft` — Default DoD Workflow):
+   - Include operator consent header, `## Prerequisites` (worker at `REFLECT COMPLETE` or L1 `QA PASS`), `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview: none`, `LocalReviewJudge: operator`, `OpenPR: /github-open-a-pull-request-gh`), and `## Phase Execution`:
+     1. If `LocalReview` is not `none`, run the `LocalReview` loop (spawn worker window to run the skill; evaluate with `LocalReviewJudge` — `operator` filters to valid, worth-fixing, in-scope defects, while `pass-through` forwards all findings directly; if actionable defects survive within the 2-round cap, spawn worker window with `/niko` + `rework` disposition and findings, and run `/niko-reflect` if an L1 rework ran on an L2+ task).
+     2. Harvest the worker's reflection (`memory-bank/active/reflection/reflection-<task-id>.md`, or for a standalone L1 task, synthesize a short summary from the worker's `tasks.md`, `progress.md`, and `.qa-validation-status`) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`, while keeping `memory-bank/active/` intact on the worker branch.
+     3. Spawn worker window in the worktree to fetch `origin/<base>`, rebase onto `origin/<base>` (resolving any conflicts under TDD and verifying tests), and execute `OpenPR` in draft mode (`/github-open-a-pull-request-gh` or `gh-cli-direct` with `--draft`).
      4. Record the Draft PR URL and stop.
-2. Author `rulesets/niko/skills/nk-operator/references/dod/bare-bones-workflow.md` (`bare-bones` — Archive & Open Ready PR):
-   - Include operator consent header, `## Prerequisites`, `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview`: `none` [default] or `/code-review` / `/slobac-audit`; `LocalReviewJudge`: `operator` [default] or custom judge skill; `OpenPR`: `/github-open-a-pull-request-gh` [default] or custom PR skill; `Landing`: `none` [default], `auto-merge`, `serial-merge`, `wave-branch` — Load `.cursor/skills/shared/nk-operator/references/landing-modes.md`), and `## Phase Execution`:
+3. Author `rulesets/niko/skills/nk-operator/references/dod/bare-bones-workflow.md` (`bare-bones` — Archive & Open Ready PR):
+   - Include operator consent header, `## Prerequisites`, `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview: none`, `LocalReviewJudge: operator`, `OpenPR: /github-open-a-pull-request-gh`, `Landing: none` — Load `.cursor/skills/shared/nk-operator/references/landing-modes.md`), and `## Phase Execution`:
      1. Optional `LocalReview` loop (if overridden from `none`).
-     2. **Harvest & Archive:** Copy or extract the worker's reflection into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`, then spawn a worker window in the worktree to run `/niko-archive` (or for a standalone Level 1 task with no prior L2+ cycle, delete `memory-bank/active/` and commit `chore: clean up memory-bank/active after <task-id>` per `level1-workflow.md`).
-     3. **Rebase, Open PR & Mark Ready:** Spawn a worker window to fetch `origin/<base>`, rebase onto `origin/<base>` (resolving any conflicts under TDD and verifying tests), invoke the `OpenPR` skill (`Run /github-open-a-pull-request-gh` without contradicting its `--draft` instruction), and then run `gh pr ready <pr>` to mark the PR ready for review (if still in draft state).
+     2. **Harvest & Archive:** Copy the worker's `memory-bank/active/reflection/reflection-<task-id>.md` (or for a standalone L1 worker with no reflection file, synthesize a short reflection summary from the worker's `tasks.md`, `progress.md`, and `.qa-validation-status`) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`. Then spawn a worker window in the worktree to run `/niko-archive` (or for a standalone L1 task with no prior L2+ cycle, delete `memory-bank/active/` and commit `chore: clean up memory-bank/active after <task-id>` per `level1-workflow.md`).
+     3. **Rebase, Open PR & Mark Ready:** Spawn a worker window to fetch `origin/<base>`, rebase onto `origin/<base>` (resolving any conflicts under TDD and verifying tests), execute `OpenPR` (if `/github-open-a-pull-request-gh`, run it as-is and then run `gh pr ready <pr>`; if `gh-cli-direct`, run `gh pr create` without `--draft`), and record the PR URL.
      4. **Landing:** Load `.cursor/skills/shared/nk-operator/references/landing-modes.md` and execute the configured `Landing` mode (default `none`: leave PR open).
-3. Author `rulesets/niko/skills/nk-operator/references/dod/review-loop-workflow.md` (`review-loop` — Remote PR Checks & Review Bot Loop):
-   - Include operator consent header, `## Prerequisites` (repository triggers CI and/or automated review bots on non-draft PRs; `gh` CLI or GitHub MCP authenticated), `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview`: `none` [default] or `/code-review` / `/slobac-audit`; `LocalReviewJudge`: `operator` [default] or custom judge skill; `OpenPR`: `/github-open-a-pull-request-gh` [default] or custom PR skill; `RequiredChecks`: `all-registered` [default: all registered PR checks + 60–180s review-bot registration window], named check/bot list e.g. `CodeRabbit, test`, or `none`; `PRReviewTriage`: `/pr-feedback-judge` [default], `/txrk9-basic-pr-review`, `/wiggum-niko-coderabbit-pr`, or custom triage skill; `Landing`: `none` [default], `auto-merge`, `serial-merge`, `wave-branch` — Load `.cursor/skills/shared/nk-operator/references/landing-modes.md`), and `## Phase Execution`:
+4. Author `rulesets/niko/skills/nk-operator/references/dod/review-loop-workflow.md` (`review-loop` — Remote PR Checks & Review Bot Loop):
+   - Include operator consent header, `## Prerequisites` (repository triggers CI and/or automated review bots on non-draft PRs; `gh` CLI or GitHub MCP authenticated), `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview: none`, `LocalReviewJudge: operator`, `OpenPR: /github-open-a-pull-request-gh`, `RequiredChecks: all-registered`, `PRReviewTriage: /pr-feedback-judge`, `Landing: none` — Load `.cursor/skills/shared/nk-operator/references/landing-modes.md`), and `## Phase Execution`:
      1. Optional `LocalReview` loop (if overridden from `none`).
-     2. **Rebase, Open PR & Mark Ready (in Reflect State):** Keep `memory-bank/active/` in `REFLECT COMPLETE` on the branch so review rework folds into one final archive. Spawn a worker window to rebase onto `origin/<base>`, invoke `OpenPR` (`Run /github-open-a-pull-request-gh`), and run `gh pr ready <pr>` so non-draft CI and review bots trigger.
+     2. **Rebase, Open PR & Mark Ready (in Reflect State):** Keep `memory-bank/active/` in `REFLECT COMPLETE` on the branch so review rework folds into one final archive. Spawn a worker window to rebase onto `origin/<base>`, execute `OpenPR` (if `/github-open-a-pull-request-gh`, run it as-is and then run `gh pr ready <pr>`; if `gh-cli-direct`, run `gh pr create` without `--draft`) so non-draft CI and review bots trigger.
      3. **Check & Review Loop** (`1 mandatory initial round + up to 2 rework rounds`; max 2 CI fix attempts):
-        - Wait for `RequiredChecks` to register and complete (allowing 60–180s after push for async review bots to register).
+        - Wait for `RequiredChecks` (`all-registered` waits for all PR checks + 60–180s review-bot registration window; `named: <list>` waits for the specified check/bot names; `none` skips waiting).
         - If CI checks fail (and `< 2` CI fix attempts have run): spawn worker window in the worktree with `/niko` (`rework` disposition + failing check details) to fix under TDD, push, and re-enter the wait. If CI fails after 2 attempts, halt and escalate `BLOCKED` to the Director with diagnosis and recommendation.
-        - Once CI is green, run the `PRReviewTriage` skill (default: `Run /pr-feedback-judge <pr-url>`) in a fresh window.
+        - Once CI is green, run the `PRReviewTriage` skill (default: `Run /pr-feedback-judge <pr-url>`, or `/wiggum-niko-coderabbit-pr` / `/txrk9-basic-pr-review`) in a fresh window.
         - **Operator LLM Judgment:** Evaluate the triage output. Dismiss any comment whose sole critique is the presence or checkbox state of `memory-bank/active/` files (in-flight state removed at Archive). If actionable, in-scope defects remain (e.g., `fix in this PR` or critical/blocking issues):
           - If 2 review rework rounds have already run, halt and escalate `BLOCKED` to the Director.
           - Otherwise, spawn a worker window in the worktree with `/niko` (`rework` disposition + the approved items/links; if the rework classifies as L1 on an L2+ task, run `/niko-reflect` after QA passes), push to the PR branch, and repeat Step 3.
-     4. **Harvest, Archive & Push:** Once CI is green and zero actionable review defects remain, harvest the worker's reflection into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`, then spawn a worker window in the worktree to run `/niko-archive` (or L1 `active/` cleanup), rebase onto `origin/<base>` if `<base>` advanced, verify tests, and push the clean commit.
+     4. **Harvest, Archive & Push:** Once CI is green and zero actionable review defects remain, harvest the worker's reflection (or standalone L1 summary from `tasks.md`/`progress.md`) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`, then spawn a worker window in the worktree to run `/niko-archive` (or L1 `active/` cleanup), rebase onto `origin/<base>` if `<base>` advanced, verify tests, and push the clean commit.
      5. **Landing:** Load `.cursor/skills/shared/nk-operator/references/landing-modes.md` and execute the configured `Landing` mode (default `none`).
-4. Author `rulesets/niko/skills/nk-operator/references/dod/software-factory-workflow.md` (`software-factory` — Local Adversarial QA Loop, Archive & Open PR):
-   - Include operator consent header, `## Prerequisites` (at least one local adversarial review or audit skill available for `LocalReview`, e.g. `/code-review`, `/slobac-audit`, `/ponytail-review`, `/txrk9-basic-pr-review`), `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview`: `/code-review` [default], `/slobac-audit`, `/txrk9-basic-pr-review`, `/ponytail-review`; `LocalReviewJudge`: `operator` [default LLM judgment], `/pr-feedback-judge`, or custom judge skill; `OpenPR`: `/github-open-a-pull-request-gh` [default] or custom PR skill; `RequiredChecks`: `all-registered` [default], named check list, or `none`; `Landing`: `none` [default], `auto-merge`, `serial-merge`, `wave-branch` — Load `.cursor/skills/shared/nk-operator/references/landing-modes.md`), and `## Phase Execution`:
+5. Author `rulesets/niko/skills/nk-operator/references/dod/software-factory-workflow.md` (`software-factory` — Local Adversarial QA Loop, Archive & Open PR):
+   - Include operator consent header, `## Prerequisites` (at least one local adversarial review or audit skill installed and configured in `LocalReview`, e.g. `/code-review`, `/slobac-audit`, `/ponytail-review`; halt and ask Director if the configured skill is absent), `## Workflow Phases` Mermaid diagram + Legend, `## Default Slot Mappings` (`LocalReview: /code-review`, `LocalReviewJudge: operator`, `OpenPR: /github-open-a-pull-request-gh`, `RequiredChecks: all-registered`, `Landing: none` — Load `.cursor/skills/shared/nk-operator/references/landing-modes.md`), and `## Phase Execution`:
      1. **Local Adversarial QA Loop** (`1 mandatory initial audit + up to 2 rework rounds`):
         - For each skill in `LocalReview`:
           - Spawn a fresh window in the worktree to run the skill (`Run /<skill>`).
           - *Multi-window / context-budget awareness (e.g. `/slobac-audit`):* When invoking a suite-sharding audit skill like `/slobac-audit` that writes its report to disk (`.slobac/<run-id>/audit.md`) and requires model/context-window sizing, select an appropriate model and pass its context window budget and target test directory in the skill invocation (or run its pointer-only orchestrator at depth 0 pointed at the worktree's test directory and `--workdir`), keeping discovery in its own window separate from remediation.
-          - Evaluate findings via `LocalReviewJudge` (default `operator`: Operator LLM judgment filtering to valid, worth-fixing, in-scope defects; or invoke the skill bound to `LocalReviewJudge`).
+          - Evaluate findings via `LocalReviewJudge`: under `operator` (default), filter to valid, worth-fixing, in-scope defects; under `pass-through`, forward all reported findings (or the report path) directly; under a custom judge skill, invoke that skill.
           - If actionable defects survive: if 2 local rework rounds have already run, halt and escalate `BLOCKED` to the Director; otherwise spawn a fresh worker window in the worktree with `/niko` (`rework` disposition + the surviving defects or report path, and running `/niko-reflect` if an L1 rework ran on an L2+ task), then re-run the `LocalReview` check.
-     2. **Harvest & Archive:** Once `LocalReview` passes with zero actionable defects, harvest the worker's reflection into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`, then spawn a worker window in the worktree to run `/niko-archive` (or L1 `active/` cleanup).
-     3. **Rebase, Open PR & Mark Ready:** In the worker worktree, fetch `origin/<base>`, rebase onto `origin/<base>` (resolving any conflicts under TDD and verifying tests), invoke `OpenPR` (`Run /github-open-a-pull-request-gh`), and run `gh pr ready <pr>`.
+     2. **Harvest & Archive:** Once `LocalReview` passes with zero actionable defects, harvest the worker's reflection (or standalone L1 summary from `tasks.md`/`progress.md`) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md`, then spawn a worker window in the worktree to run `/niko-archive` (or L1 `active/` cleanup).
+     3. **Rebase, Open PR & Mark Ready:** In the worker worktree, fetch `origin/<base>`, rebase onto `origin/<base>` (resolving any conflicts under TDD and verifying tests), execute `OpenPR` (if `/github-open-a-pull-request-gh`, run it as-is and then run `gh pr ready <pr>`; if `gh-cli-direct`, run `gh pr create` without `--draft`).
      4. **Verify Checks & Land:** Confirm `RequiredChecks` pass on the opened PR (up to 2 TDD fix attempts if CI fails), then load `.cursor/skills/shared/nk-operator/references/landing-modes.md` and execute `Landing` (default `none`).
 
 ### 4. Author `/nk-operator` Core Skill (`rulesets/niko/skills/nk-operator/SKILL.md`) — prose/policy
@@ -228,7 +243,7 @@ No new executable behavior.
    - **Operator consent header:** Standard verbatim Niko consent paragraph.
    - **Role Hierarchy & Hard Boundaries:**
      - `Director` (caller of `/nk-operator`: sets tasks, Playbill, and constraints; receives escalations with problem + recommendation only when genuinely blocked).
-     - `Operator` (`you`: the `/nk-operator` session acting as the `🧑‍💻 operator` to every worker; never writes product code or fixes tests in the coordinator checkout; never deletes local or remote git branches).
+     - `Operator` (`you`: the `/nk-operator` session acting as the `🧑‍💻 operator` to every worker; never writes product code or fixes tests in the coordinator checkout; never deletes local or remote git branches; the coordinator checkout runs only `/nk-operator` and the final capstone `/niko-archive`, never a sub-run `/niko`).
      - `Worker` (subagent window running `/niko*` in an isolated git worktree within the depth-2 ceiling `Operator [depth 0] → Worker [depth 1] → Preflight/QA [depth 2]`; answers to its Operator without knowing or caring that its Operator is an agent; owns keeping its branch rebased onto `origin/<base>` and resolving merge conflicts under TDD).
    - **Subagent Dispatch Contract (Anti-Overprompting):**
      - State the rule succinctly: **Never compete with a skill's own instructions when launching a subagent.**
@@ -239,25 +254,31 @@ No new executable behavior.
        3. **Rework disposition & payload:** When invoking `/niko` for rework (at `REFLECT COMPLETE` or L1 `QA PASS`), explicitly state `rework` and pass the concise findings, report file path, or PR comment URLs so `/niko` Step 3a proceeds directly to Step 3b without stalling.
        4. **Branch hygiene & conflict duty:** When preparing or updating a PR, fetch `origin/<base>`, keep the worktree branch rebased onto `origin/<base>`, and resolve any conflicts under TDD.
      - Do not paste ticket bodies, file lists, TDD tutorials, or machine-local memory commands (`optmem` / `summem` are governed by workspace rules).
-     - **Think before delegating:** Choose each subagent's model deliberately (respecting verification model selection rules for Preflight/QA and context-window budgets for heavy audit skills like `/slobac-audit`).
-   - **Playbill Resolution & DoD Workflow Routing Table:**
+     - **Think before delegating:** Choose each subagent's model deliberately (respecting verification model selection rules for Preflight/QA and context-window budgets for heavy audit skills like `/slobac-audit`). If a Playbill names a skill that is not installed in the harness environment, halt and ask the Director rather than silently skipping it.
+   - **Playbill Resolution, Slot Catalog & DoD Workflow Routing Table:**
      - Define a **Playbill** (`Workflow` slug + optional `Slot Overrides`).
-     - Embed the 4-row routing table using the installed path convention:
+     - Embed the 4-row DoD Workflow routing table using the installed path convention:
        - `draft` *(Default)* → `.cursor/skills/shared/nk-operator/references/dod/draft-workflow.md`
        - `bare-bones` → `.cursor/skills/shared/nk-operator/references/dod/bare-bones-workflow.md`
        - `review-loop` → `.cursor/skills/shared/nk-operator/references/dod/review-loop-workflow.md`
        - `software-factory` → `.cursor/skills/shared/nk-operator/references/dod/software-factory-workflow.md`
-     - Show the canonical ~10-line Playbill skill format so Directors can pass a custom Playbill skill (e.g. `/txrk9-shop-dod` with `disable-model-invocation: true`) or inline overrides.
+     - Include the Complete Slot Catalog table (with ≥2 concrete options per slot) and show the canonical ~10-line Playbill skill format so Directors can pass a custom Playbill skill (e.g. `/txrk9-shop-dod` with `disable-model-invocation: true`) or inline overrides.
    - **State Machine Diagram & Step Definitions (`Step 0` through `Step 6`):**
      - **Step 0: Ensure Memory Bank & Detect Active Wave:** Ensure persistent memory-bank files exist in the coordinator checkout. Check `memory-bank/active/milestones.md` and `memory-bank/active/projectbrief.md`:
        - If `milestones.md` exists and `projectbrief.md` records a `**Playbill:**`, resume the active wave (reconciling `milestones.md` against `git worktree list` and `gh pr list` without re-asking the Director for the Playbill).
        - If `milestones.md` exists without a `**Playbill:**` in `projectbrief.md` (a solo Level 4 project is in flight), warn the Director and ask whether to convert it into an `/nk-operator` wave or stop.
      - **Step 1: Clarify Wave Intent & Playbill:** Parse tasks, identify independent vs. sequenced dependencies (grouping two issues into one worker only when they modify the exact same files inseparably), resolve the Playbill (`Workflow` + effective `Slot Mappings`), verify any workflow prerequisites, and present a concise Wave Preview (Tasks, Execution DAG/order, Playbill Workflow, and effective Slot Mappings) to the Director for confirmation.
-     - **Step 2: Initialize Coordinator Memory Bank (`milestones.md`):** Ensure the coordinator is on an orchestration branch or worktree (so `milestones.md` is not committed to `<base>` before workers branch). Write `projectbrief.md` (recording `**Playbill:** <workflow>` and the effective Slot Mappings), `milestones.md` (following `milestones.mdc` and `level4-preflight.md` — `- [ ]` checkboxes only under `## Execution Order`, shared-artifact handoff rules under `## Cross-milestone invariants & constraints`, and `### <checkbox text>` with `Done:` and `Risks:` under `## Per-milestone done and risks`), `tasks.md`, `activeContext.md`, and `progress.md`, then commit.
+     - **Step 2: Initialize Coordinator Memory Bank (`milestones.md` & `progress.md`):** Ensure the coordinator is on an orchestration branch or worktree (so `milestones.md` is not committed to `<base>` before workers branch). Write:
+       - `projectbrief.md` (recording `**Playbill:** <workflow>` and the effective Slot Mappings)
+       - `milestones.md` (following `milestones.mdc` and `level4-preflight.md` — `- [ ]` checkboxes only under `## Execution Order`, shared-artifact handoff rules under `## Cross-milestone invariants & constraints`, and `### <checkbox text>` with `Done:` and `Risks:` under `## Per-milestone done and risks`)
+       - `tasks.md` (stub with wave task ID)
+       - `activeContext.md` (`**Phase:** OPERATOR WAVE - IN-PROGRESS` — never `REFLECT COMPLETE` or an L1–L3 sub-run phase)
+       - `progress.md` (recording `**Complexity:** Level 4` so capstone `/niko-archive` routes to `level4-archive.md`)
+       Then commit.
      - **Step 3: Provision Worker Worktrees:** For each ready milestone in the `Execution Order` DAG (whose predecessors are complete and, if required, merged into `<base>`), create an isolated git worktree (`git worktree add -b <branch> <worktree-path> <base>`) and run any environment bootstrap specified in `memory-bank/techContext.md`.
      - **Step 4: Drive Worker Windows Across Natural Niko Breakpoints:** Launch background worker windows (`run_in_background: true` when parallel). Whenever a worker stops at a natural Niko breakpoint (e.g., L3 `PREFLIGHT - COMPLETE (PASS)` waiting for `/niko-build`, L4 milestone transition inside a worker's own worktree, or a context limit/crash), inspect the worker's `memory-bank/active/activeContext.md` and launch a **fresh context window** in that worktree with the next `/niko*` skill. If a worker reports `CLOSE_CANDIDATE`, `DEFERRED`, or `BLOCKED`, verify the claim (ensuring unused shipped production symbols are moved to test files rather than closed without a PR) and escalate genuine forks to the Director with a recommendation.
-     - **Step 5: Execute the Playbill's DoD Workflow & Harvest Outcome:** Once a worker reaches its natural completion stop (`REFLECT COMPLETE` for L2+, `QA PASS` for L1), load the Playbill's DoD workflow file from `.cursor/skills/shared/nk-operator/references/dod/<slug>-workflow.md` and execute it using the effective Slot Mappings. Ensure the worker's reflection (or outcome summary for standalone L1) is harvested into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` before archive/teardown deletes the worker's `active/` directory. Mark the milestone `- [x]` in the coordinator's `milestones.md` and loop back to Step 3 for any newly unblocked milestones.
-     - **Step 6: Wave Capstone Archive & Teardown:** When all milestones in the coordinator's `milestones.md` are `- [x]`, remove completed worker worktrees (`git worktree remove <path>`, never deleting branches), run `/niko-archive` in the coordinator checkout (`level4-archive.md`) to inline the harvested `memory-bank/active/reflection/` files into `memory-bank/archive/systems/YYYYMMDD-<wave-id>.md` and clear the coordinator's `memory-bank/active/`, and report final wave outcomes (plus a recommendation on whether to open a PR for or discard the coordinator orchestration branch based on `git diff <base>..HEAD`).
+     - **Step 5: Execute the Playbill's DoD Workflow & Harvest Outcome:** Once a worker reaches its natural completion stop (`REFLECT COMPLETE` for L2+, `QA PASS` for L1), load the Playbill's DoD workflow file from `.cursor/skills/shared/nk-operator/references/dod/<slug>-workflow.md` and execute it using the effective Slot Mappings. Ensure the worker's reflection (or synthesized summary from `tasks.md`, `progress.md`, and `.qa-validation-status` for standalone L1) is harvested into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` before archive/teardown deletes the worker's `active/` directory. Mark the milestone `- [x]` in the coordinator's `milestones.md` and loop back to Step 3 for any newly unblocked milestones.
+     - **Step 6: Wave Capstone Archive & Teardown:** When all milestones in the coordinator's `milestones.md` are `- [x]`, remove completed worker worktrees (`git worktree remove <path>`, never deleting branches), verify `progress.md` has `**Complexity:** Level 4`, and run `/niko-archive` in the coordinator checkout (`level4-archive.md`) to inline the harvested `memory-bank/active/reflection/` files into `memory-bank/archive/systems/YYYYMMDD-<wave-id>.md` and clear the coordinator's `memory-bank/active/`. Report final wave outcomes (plus a recommendation on whether to open a PR for or discard the coordinator orchestration branch based on `git diff <base>..HEAD`).
 
 ### 5. Update `rulesets/niko/README.md` — prose/policy
 
@@ -286,14 +307,16 @@ No new technology - validation not required.
 - **Challenge 4 — Multi-agent audit skills like `/slobac-audit` exhaust context if discovery and remediation share a window, or stall if invoked without a context-window budget:**
   - *Mitigation:* Document in `software-factory-workflow.md` (and `nk-operator/SKILL.md`'s "Think before delegating" rule) that report-writing audit skills like `/slobac-audit` run discovery in a dedicated window with an explicit model and context-window size argument, writing their report to disk, before `/niko` rework runs in a fresh window against that saved report.
 - **Challenge 5 — `rules/github-open-a-pull-request-gh/SKILL.md` hard-codes `--draft`:**
-  - *Mitigation:* Rather than telling the subagent "do not pass `--draft`" (which would compete with the skill's own text), non-draft DoD workflows (`bare-bones`, `review-loop`, `software-factory`) invoke `/github-open-a-pull-request-gh` as-is and then promote the PR with `gh pr ready <pr>`.
+  - *Mitigation:* Rather than telling the subagent "do not pass `--draft`" (which would compete with the skill's own text), non-draft DoD workflows (`bare-bones`, `review-loop`, `software-factory`) invoke `/github-open-a-pull-request-gh` as-is and then promote the PR with `gh pr ready <pr>` (or use the second concrete `OpenPR` option `gh-cli-direct`).
+- **Challenge 6 — `/pr-feedback-judge` requires GitHub PR URLs and cannot judge pre-PR `LocalReview` findings:**
+  - *Mitigation:* `/pr-feedback-judge` is scoped exclusively to `PRReviewTriage` (post-PR). Pre-PR `LocalReviewJudge` ships with `operator` (filtered LLM judgment using the Valid/Worth-fixing/In-scope rubric) and `pass-through` (direct forwarding into `/niko` rework).
 
 ## Pre-Mortem
 
 - **Likely cause 1 — Operator over-prompts worker subagents, causing workers to skip discovery or fight their own phase rules:**
   - *Plan response:* Addressed in Unit 4 by making the 4-item Subagent Dispatch Contract (`"Never compete with a skill's own instructions when launching a subagent"`) a prominent section in `nk-operator/SKILL.md` and using `gh pr ready <pr>` after `/github-open-a-pull-request-gh` instead of overriding `--draft` in the prompt.
-- **Likely cause 2 — Wave capstone archive (`level4-archive.md`) has no worker reflections to inline because worker worktrees archived/deleted `active/` or were torn down:**
-  - *Plan response:* Addressed in Units 3 and 4 by harvesting each worker's reflection into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` before the worker runs `/niko-archive` and before `git worktree remove`.
+- **Likely cause 2 — Wave capstone archive (`level4-archive.md`) fails to route or has no worker reflections to inline:**
+  - *Plan response:* Addressed in Units 3 and 4 by recording `**Complexity:** Level 4` in the coordinator's `progress.md` at wave initialization and harvesting each worker's reflection (or synthesized L1 summary from `tasks.md`/`progress.md`) into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` before the worker runs `/niko-archive` and before `git worktree remove`.
 - **Likely cause 3 — Sibling PRs go `DIRTY` (`CONFLICTING`) after the first PR in a wave merges to `<base>`:**
   - *Plan response:* Addressed in Units 2, 3, and 4 by baking base-branch fetch/rebase into worker PR preparation *and* into `landing-modes.md` whenever any wave PR lands on `<base>`.
 - **Likely cause 4 — In-flight `memory-bank/active/` files on a `review-loop` PR cause automated review bots to post checkbox complaints that trigger pointless rework loops:**

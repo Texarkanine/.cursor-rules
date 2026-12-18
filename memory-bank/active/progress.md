@@ -57,3 +57,23 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Add `/nk-operator` to the Lifecycle table in `rulesets/niko/niko/memory-bank/active/milestones.mdc`.
 * Insights
     - Separating `OpenPR` (draft creation via `/github-open-a-pull-request-gh`) from `gh pr ready <pr>` honors the "never compete with a skill's own instructions" invariant 100% literally while leaving `rules/github-open-a-pull-request-gh/SKILL.md` untouched.
+
+## 2026-12-18 - PREFLIGHT (RUN 2) - COMPLETE
+
+* Work completed
+    - Re-validated the revised Level 3 plan against codebase reality. Confirmed all four run 1 findings are resolved.
+* Decisions made
+    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (all units are prose/policy).
+* Insights
+    - Three remaining fixable items: `/pr-feedback-judge` is URL-driven and cannot judge pre-PR `LocalReview` findings (`LocalReviewJudge`); `OpenPR` and `LocalReviewJudge` each need a second concrete option (not just "custom skill"); and coordinator `progress.md` needs `**Complexity:** Level 4` so the capstone `/niko-archive` can route.
+
+## 2026-12-18 - PLAN (REVISION 3) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/tasks.md` to resolve all three Run 2 `FAIL (fixable)` findings and advisories.
+* Decisions made
+    - Scoped `/pr-feedback-judge` strictly to post-PR `PRReviewTriage` and defined two concrete pre-PR `LocalReviewJudge` options: `operator` (filtered LLM judgment) and `pass-through` (direct forwarding to `/niko` rework).
+    - Added `gh-cli-direct` as the second concrete `OpenPR` option alongside `/github-open-a-pull-request-gh` and added the Complete Slot Catalog table to Pinned Info.
+    - Specified `**Complexity:** Level 4` in the coordinator's `progress.md` at wave initialization so capstone `/niko-archive` routes to `level4-archive.md`.
+* Insights
+    - `operator` (filtered) vs. `pass-through` (unfiltered) in `LocalReviewJudge` directly encodes the two local-review feedback modes discussed with the Director during Creative exploration.
