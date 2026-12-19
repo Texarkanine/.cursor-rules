@@ -95,3 +95,21 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Align wave milestone scoping strictly with `milestones.mdc` (`L1/L2/L3 scoped — not itself L4`) so every worker reaches `REFLECT COMPLETE` or L1 `QA PASS`.
 * Insights
     - Enforcing L1–L3 milestone scoping at the worker boundary closes the last state-machine gap between `/niko` Step 3 (`Assess Standalone Task`) and the DoD workflows.
+
+## 2026-12-18 - PREFLIGHT (RUN 4) - COMPLETE
+
+* Work completed
+    - Re-validated the revision 4 plan against codebase reality. Confirmed all four run 3 items are resolved.
+* Decisions made
+    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (all units are prose/policy).
+* Insights
+    - Remaining fixable item: `niko-reflect` routes by the latest `**Complexity:**` in `progress.md` and `level1-workflow.md` has no Reflect phase mapping, so running `/niko-reflect` after an L1 rework of an L2+ task would fail to route (and is unnecessary because `/niko` Step 3 and `niko-archive` Step 2 already handle L1 reworks of L2+ tasks natively).
+
+## 2026-12-18 - PLAN (REVISION 5) - COMPLETE
+
+* Work completed
+    - Removed the `/niko-reflect` step after L1 rework in `memory-bank/active/tasks.md` and integrated the Run 4 advisories (`* Task ID: <wave-id>` in the coordinator's `tasks.md` stub, and coordinator-only note in `milestones.mdc`).
+* Decisions made
+    - Rely on `/niko` Step 3 (`Level 1` + `.qa-validation-status` `PASS` = `Complete`) and `niko-archive` Step 2 (routes by highest complexity across `progress.md`) for L1 reworks of L2+ tasks.
+* Insights
+    - Commit `c59cdc1` (#134) already built whole-task archive routing after a lower-level rework into `niko-archive/SKILL.md` and `level1-workflow.md`, so `/nk-operator` needs zero extra `/niko-reflect` glue after an L1 rework.
