@@ -1,14 +1,14 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** PLAN - COMPLETE (REVISION 3)
+**Phase:** PLAN - COMPLETE (REVISION 4)
 
 ## What Was Done
-- Updated `memory-bank/active/tasks.md` to resolve all three `FAIL (fixable)` findings and incorporate the advisories from Preflight Run 2 (`786fc4da-dc2e-4cc5-9cc2-34e2afc20b72`):
-  1. **`LocalReviewJudge` options (`operator` vs. `pass-through`):** Removed `/pr-feedback-judge` from pre-PR `LocalReviewJudge` (keeping it strictly in post-PR `PRReviewTriage`) and defined the two concrete `LocalReviewJudge` options: `operator` (filtered LLM judgment) and `pass-through` (direct forwarding to `/niko` rework).
-  2. **≥2 Concrete Options at Every Slot (`OpenPR` + Complete Slot Catalog Table):** Added `gh-cli-direct` as the second concrete built-in option for `OpenPR` alongside `/github-open-a-pull-request-gh`, and embedded the Complete Slot Catalog table in Pinned Info (and Unit 3 / Unit 4) so every slot has ≥2 concrete options.
-  3. **Coordinator `progress.md` records `**Complexity:** Level 4`:** Specified in Unit 4 Step 2 and Step 6 that the coordinator's `progress.md` records `**Complexity:** Level 4` at initialization (so `/niko-archive` routes to `level4-archive.md`) while `activeContext.md` uses `**Phase:** OPERATOR WAVE - <STAGE>` and the coordinator checkout runs only `/nk-operator` and capstone `/niko-archive`.
-  4. **Advisories integrated:** Specified standalone L1 harvest synthesis from `tasks.md`, `progress.md`, and `.qa-validation-status` across all workflow files, and added the missing-skill halt guard when an external skill is not installed.
+- Updated `memory-bank/active/projectbrief.md` and `memory-bank/active/tasks.md` to resolve the single `FAIL (fixable)` finding and integrate the advisories from Preflight Run 3 (`d6442763-104e-42b3-81b5-b5aa790d7407`):
+  1. **L1–L3 Milestone Scoping & Level 4 Worker Guard:** Enforced that wave milestones are L1–L3 scoped (matching `milestones.mdc`). If a worker classifies its task as Level 4, the Operator halts that worker before DoD and escalates to the Director to split it into L1–L3 wave milestones. Added the same guard to each DoD workflow's `## Prerequisites`.
+  2. **`wave-branch` Landing & Aggregate PR Ordering:** Specified that `wave-branch` merges archived worker branches (with no `memory-bank/active/` files) into the coordinator's orchestration branch, and opens the single aggregate PR *after* Step 6's capstone `/niko-archive` deletes the coordinator's `memory-bank/active/`.
+  3. **`software-factory` Diagram & Durable Round Counters:** Added `RequiredChecks` to the `WF4` Mermaid diagram and specified logging DoD stage transitions and rework/CI round counters to the coordinator's `progress.md` so round caps survive context exhaustion.
+  4. **Acceptance Criterion 2 Wording:** Clarified "at least two concrete shipped or supported options at every plug-in slot" in `projectbrief.md`.
 
 ## Next Step
 - Commit changes (`chore: saving work before preflight phase`) and spawn a verification subagent to run `/niko-preflight`.

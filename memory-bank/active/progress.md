@@ -77,3 +77,21 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Specified `**Complexity:** Level 4` in the coordinator's `progress.md` at wave initialization so capstone `/niko-archive` routes to `level4-archive.md`.
 * Insights
     - `operator` (filtered) vs. `pass-through` (unfiltered) in `LocalReviewJudge` directly encodes the two local-review feedback modes discussed with the Director during Creative exploration.
+
+## 2026-12-18 - PREFLIGHT (RUN 3) - COMPLETE
+
+* Work completed
+    - Re-validated the revision 3 plan against codebase reality. Confirmed all three run 2 findings are resolved.
+* Decisions made
+    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (all units are prose/policy).
+* Insights
+    - Remaining fixable item: allowing a worker task to classify as Level 4 inside its worktree leaves it without `REFLECT COMPLETE`, a single reflection file to harvest, or a Step 3a `rework` route. Milestones must be L1–L3 scoped, escalating to the Director to split if a worker classifies as L4.
+
+## 2026-12-18 - PLAN (REVISION 4) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/projectbrief.md` and `memory-bank/active/tasks.md` to enforce L1–L3 milestone scoping (escalating to the Director to split if a worker classifies a milestone as L4) and integrate the Run 3 advisories (`wave-branch` post-capstone aggregate PR ordering, `RequiredChecks` in `WF4` diagram, and durable round counters in `progress.md`).
+* Decisions made
+    - Align wave milestone scoping strictly with `milestones.mdc` (`L1/L2/L3 scoped — not itself L4`) so every worker reaches `REFLECT COMPLETE` or L1 `QA PASS`.
+* Insights
+    - Enforcing L1–L3 milestone scoping at the worker boundary closes the last state-machine gap between `/niko` Step 3 (`Assess Standalone Task`) and the DoD workflows.
