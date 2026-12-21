@@ -38,78 +38,23 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Keeping `rules/github-open-a-pull-request-gh/SKILL.md` untouched and symlinking it alongside `rules/pr-feedback-judge/SKILL.md` into `rulesets/niko/skills/` provides out-of-the-box defaults for `OpenPR` and `PRReviewTriage` with zero breaking changes.
 
-## 2026-12-18 - PREFLIGHT - COMPLETE
+## 2026-12-18 - PREFLIGHT (RUNS 1–5) - COMPLETE
 
 * Work completed
-    - Validated the Level 3 plan against codebase reality (TDD encoding, conventions, dependency impact, conflicts, completeness).
+    - Iterated through five preflight runs, resolving all fixable findings and reaching `PASS WITH ADVISORY` on Run 5 (`50d6d0d7-c71d-4d08-9cd9-e4a9529b2735`).
 * Decisions made
-    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (no TDD swap or strike needed; all units are prose/policy).
+    - Presented the plan and preflight result to the Director for review before `/niko-build`.
 * Insights
-    - Main blocker: `github-open-a-pull-request-gh` hard-codes `--draft`, so the planned "non-draft" OpenPR invocation contradicts the untouched skill. Also: dispatch contract omits rework payload, capstone archive lacks a worker-outcome harvest, and `milestones.mdc` lifecycle exception is unrecorded.
+    - Several workarounds in Runs 1–5 (`gh pr ready` after `github-open-a-pull-request-gh`, forbidding L4 workers, and adding a `**Playbill:**` discriminator to `projectbrief.md`) were artifacts of treating `niko/SKILL.md` and the PR skill as untouchable rather than fixing the foundation.
 
-## 2026-12-18 - PLAN (REVISION 2) - COMPLETE
+## 2026-12-21 - PLAN (REVISION 6 — FOUNDATIONAL ALIGNMENT) - COMPLETE
 
 * Work completed
-    - Revised `memory-bank/active/tasks.md` and `memory-bank/active/projectbrief.md` to resolve all four `FAIL (fixable)` findings and incorporate the preflight advisories.
+    - Updated `creative-pluggable-parallel-operator.md`, `creative-naming-and-plugin-packaging.md`, `projectbrief.md`, and `tasks.md` per Director review:
+      1. Renamed `bare-bones` to `basic` and made DoD workflow resolution open-ended (`.cursor/skills/shared/nk-operator/references/dod/<slug>-workflow.md`).
+      2. Removed the artificial `**Playbill:**` discriminator and L4-worker ban; added Unit 1 to update `niko/SKILL.md` Step 2/2a (L4 rework disposition) and `niko-archive/SKILL.md` Step 2 (`milestones.md` = Level 4) so workers of any complexity (L1–L4) work seamlessly and waves emerge naturally from unblocked chunks of the L4 `Execution Order` DAG.
+      3. Added Unit 2 to author `rules/gh-open-pr/SKILL.md` (and symlink `rulesets/niko/skills/gh-open-pr`) as a clean default `OpenPR` skill that natively supports both `draft` (default) and `non-draft` specs and rebases onto `origin/<base>` before pushing, leaving `rules/github-open-a-pull-request-gh/SKILL.md` untouched.
 * Decisions made
-    - Model non-draft PR creation as invoking `/github-open-a-pull-request-gh` as-is (opening a draft PR without competing with the skill's instructions) followed by `gh pr ready <pr>`.
-    - Harvest each worker's reflection into the coordinator's `memory-bank/active/reflection/reflection-<milestone-id>.md` before worker archive/teardown so `level4-archive.md` has all milestone reflections to inline.
-    - Add `/nk-operator` to the Lifecycle table in `rulesets/niko/niko/memory-bank/active/milestones.mdc`.
+    - Fix the foundational L4 rework/archive and PR-opening contracts directly rather than working around them in `/nk-operator`.
 * Insights
-    - Separating `OpenPR` (draft creation via `/github-open-a-pull-request-gh`) from `gh pr ready <pr>` honors the "never compete with a skill's own instructions" invariant 100% literally while leaving `rules/github-open-a-pull-request-gh/SKILL.md` untouched.
-
-## 2026-12-18 - PREFLIGHT (RUN 2) - COMPLETE
-
-* Work completed
-    - Re-validated the revised Level 3 plan against codebase reality. Confirmed all four run 1 findings are resolved.
-* Decisions made
-    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (all units are prose/policy).
-* Insights
-    - Three remaining fixable items: `/pr-feedback-judge` is URL-driven and cannot judge pre-PR `LocalReview` findings (`LocalReviewJudge`); `OpenPR` and `LocalReviewJudge` each need a second concrete option (not just "custom skill"); and coordinator `progress.md` needs `**Complexity:** Level 4` so the capstone `/niko-archive` can route.
-
-## 2026-12-18 - PLAN (REVISION 3) - COMPLETE
-
-* Work completed
-    - Updated `memory-bank/active/tasks.md` to resolve all three Run 2 `FAIL (fixable)` findings and advisories.
-* Decisions made
-    - Scoped `/pr-feedback-judge` strictly to post-PR `PRReviewTriage` and defined two concrete pre-PR `LocalReviewJudge` options: `operator` (filtered LLM judgment) and `pass-through` (direct forwarding to `/niko` rework).
-    - Added `gh-cli-direct` as the second concrete `OpenPR` option alongside `/github-open-a-pull-request-gh` and added the Complete Slot Catalog table to Pinned Info.
-    - Specified `**Complexity:** Level 4` in the coordinator's `progress.md` at wave initialization so capstone `/niko-archive` routes to `level4-archive.md`.
-* Insights
-    - `operator` (filtered) vs. `pass-through` (unfiltered) in `LocalReviewJudge` directly encodes the two local-review feedback modes discussed with the Director during Creative exploration.
-
-## 2026-12-18 - PREFLIGHT (RUN 3) - COMPLETE
-
-* Work completed
-    - Re-validated the revision 3 plan against codebase reality. Confirmed all three run 2 findings are resolved.
-* Decisions made
-    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (all units are prose/policy).
-* Insights
-    - Remaining fixable item: allowing a worker task to classify as Level 4 inside its worktree leaves it without `REFLECT COMPLETE`, a single reflection file to harvest, or a Step 3a `rework` route. Milestones must be L1–L3 scoped, escalating to the Director to split if a worker classifies as L4.
-
-## 2026-12-18 - PLAN (REVISION 4) - COMPLETE
-
-* Work completed
-    - Updated `memory-bank/active/projectbrief.md` and `memory-bank/active/tasks.md` to enforce L1–L3 milestone scoping (escalating to the Director to split if a worker classifies a milestone as L4) and integrate the Run 3 advisories (`wave-branch` post-capstone aggregate PR ordering, `RequiredChecks` in `WF4` diagram, and durable round counters in `progress.md`).
-* Decisions made
-    - Align wave milestone scoping strictly with `milestones.mdc` (`L1/L2/L3 scoped — not itself L4`) so every worker reaches `REFLECT COMPLETE` or L1 `QA PASS`.
-* Insights
-    - Enforcing L1–L3 milestone scoping at the worker boundary closes the last state-machine gap between `/niko` Step 3 (`Assess Standalone Task`) and the DoD workflows.
-
-## 2026-12-18 - PREFLIGHT (RUN 4) - COMPLETE
-
-* Work completed
-    - Re-validated the revision 4 plan against codebase reality. Confirmed all four run 3 items are resolved.
-* Decisions made
-    - `.preflight-status` first line: `FAIL (fixable)`. No plan edits (all units are prose/policy).
-* Insights
-    - Remaining fixable item: `niko-reflect` routes by the latest `**Complexity:**` in `progress.md` and `level1-workflow.md` has no Reflect phase mapping, so running `/niko-reflect` after an L1 rework of an L2+ task would fail to route (and is unnecessary because `/niko` Step 3 and `niko-archive` Step 2 already handle L1 reworks of L2+ tasks natively).
-
-## 2026-12-18 - PLAN (REVISION 5) - COMPLETE
-
-* Work completed
-    - Removed the `/niko-reflect` step after L1 rework in `memory-bank/active/tasks.md` and integrated the Run 4 advisories (`* Task ID: <wave-id>` in the coordinator's `tasks.md` stub, and coordinator-only note in `milestones.mdc`).
-* Decisions made
-    - Rely on `/niko` Step 3 (`Level 1` + `.qa-validation-status` `PASS` = `Complete`) and `niko-archive` Step 2 (routes by highest complexity across `progress.md`) for L1 reworks of L2+ tasks.
-* Insights
-    - Commit `c59cdc1` (#134) already built whole-task archive routing after a lower-level rework into `niko-archive/SKILL.md` and `level1-workflow.md`, so `/nk-operator` needs zero extra `/niko-reflect` glue after an L1 rework.
+    - Giving `niko/SKILL.md` Step 2a a Rework branch and `niko-archive/SKILL.md` Step 2 a `milestones.md` check fixes solo L4 rework/archive and unlocks L4 workers inside `/nk-operator` at the same time.
