@@ -54,16 +54,16 @@ No new executable behavior.
   - `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`
 - No tests: prose/policy artifact
 
-1. [ ] Delete `rulesets/niko/skills/nk-operator/references/landing-modes.md`.
-2. [ ] Create `rulesets/niko/skills/nk-operator/references/landing/auto-merge.md`, `serial-merge.md`, and `wave-branch.md`:
+1. [x] Delete `rulesets/niko/skills/nk-operator/references/landing-modes.md`.
+2. [x] Create `rulesets/niko/skills/nk-operator/references/landing/auto-merge.md`, `serial-merge.md`, and `wave-branch.md`:
    - Include the standard operator consent header and the invariant: `Git branches are permanent: never pass --delete-branch, and never delete local or remote branches.`
    - Omit `--delete-branch=false` from all `gh pr merge` commands (`gh pr merge <pr> --auto --squash` in `auto-merge.md`; `gh pr merge <pr> --squash` in `serial-merge.md`).
    - Standardize all worker subagent dispatches on `` Run the `/<skill-name>` skill `` (e.g., `Run the /niko skill`, `Run the /gh-open-pr skill (non-draft)`).
-3. [ ] Update `rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md`:
+3. [x] Update `rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md`:
    - Use single-stage headings: `### Step 1: Local Review`, `### Step 2: Harvest Reflections`, `### Step 3: Open Pull Request`, `### Step 4: Record Result`.
    - Standardize all subagent dispatches on `` Run the `/<skill-name>` skill `` (`Run the /<skill-name> skill`, `Run the /niko skill`, `Run the /gh-open-pr skill (draft)`).
    - In `### Step 4: Record Result`, record the draft pull request URL in the coordinator's `memory-bank/active/progress.md`, then re-read `.cursor/skills/shared/nk-operator/references/wave-loop.md` and `memory-bank/active/milestones.md` and return to `/nk-operator` Step 6.
-4. [ ] Update `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`:
+4. [x] Update `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`:
    - Use single-stage headings: `### Step 1: Local Review`, `### Step 2: Archive`, `### Step 3: Open Pull Request`, `### Step 4: Landing`.
    - Standardize all subagent dispatches on `` Run the `/<skill-name>` skill `` (`Run the /<skill-name> skill`, `Run the /niko skill`, `Run the /niko-archive skill`, `Run the /gh-open-pr skill (non-draft)`).
    - In `### Step 4: Landing`:
