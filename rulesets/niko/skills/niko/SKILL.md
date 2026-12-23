@@ -41,6 +41,7 @@ flowchart TD
     subgraph L4["L4 Re-entry"]
         S2{"Step 2:<br>Assess L4<br>Sub-run"}
         S2a["Step 2a:<br>Advance L4<br>Milestone"]
+        S2b["Step 2b:<br>Initiate L4<br>Rework"]
 
         S2 -->|"Complete"| S2a
     end
@@ -53,17 +54,20 @@ flowchart TD
 
         S3 -->|"Incomplete"| S3c
         S3 -->|"Complete"| S3a
-        S3a -.->|"Rework"| S3b
+        S3a -.->|"Rework (Standalone)"| S3b
     end
 
     
-    S2a -.->|"All done"| Archive
+    S2 -->|"All done"| S3a
+    S2a -->|"All done"| S3a
+    S3a -.->|"Rework (L4)"| S2b
     S3a -.->|"Archive"| Archive
 
     
     
     S2 -->|"Not started"| Classify
     S2a -->|"Milestones remain"| Classify
+    S2b --> Classify
     S3b --> Classify
     S4 -->|"Has input"| S5
 
@@ -103,7 +107,7 @@ To execute `/niko`:
 4. Repeat from (2).
 5. **Terminal nodes** (`Done`, `⚠️ STOP`, `🧑‍💻 /niko-archive`) mean stop — do not continue.
 
-Lettered sub-steps (2a, 3a, 3b, 3c) belong to their parent step's subgraph. While inside a subgraph, your next step is either another sub-step in the same group or a top-level step — the edges make this explicit.
+Lettered sub-steps (2a, 2b, 3a, 3b, 3c) belong to their parent step's subgraph. While inside a subgraph, your next step is another sub-step or a top-level step — the edges make this explicit.
 
 ---
 
@@ -120,15 +124,16 @@ List the files in `memory-bank/active/`. Exactly one of three states applies:
 Read 
 
 - `memory-bank/active/milestones.md`
-- `memory-bank/active/activeContext.md`
+- `memory-bank/active/activeContext.md` (if present)
 - `memory-bank/active/progress.md` (if present)
 - `memory-bank/active/.qa-validation-status` (if present)
 
 Determine which state applies:
 
 1. **Complete**: `activeContext.md` shows `REFLECT COMPLETE`, or the sub-run's complexity (from `progress.md`) is Level 1 and `.qa-validation-status` shows `PASS`. → Step 2a
-2. **Not started**: `progress.md` does not exist, or the `**Complexity:**` field in `progress.md` is `Level 4` (L4 plan exists but no sub-run has been classified yet). → Step 7
-3. **In-progress**: a sub-run is active but not yet complete. → Step 6
+2. **All done**: every milestone in `milestones.md` is already `- [x]` and no sub-run is in progress (`tasks.md`, `activeContext.md`, and `progress.md` are absent). → Step 3a
+3. **Not started**: unchecked `- [ ]` milestones remain in `milestones.md` and either `progress.md` does not exist or the `**Complexity:**` field in `progress.md` is `Level 4` (L4 plan exists but no sub-run has been classified yet). → Step 7
+4. **In-progress**: a sub-run is active but not yet complete. → Step 6
 
 ### Step 2a: Advance L4 Milestone
 
@@ -137,8 +142,17 @@ Determine which state applies:
     - **Delete** all of the following that exist: `tasks.md`, `activeContext.md`, `progress.md`, `creative/`, `troubleshooting/`, `.qa-validation-status`, `.preflight-status`
     - **Preserve:** `milestones.md`, `projectbrief.md`, `reflection/`
 3. Re-read `milestones.md`:
-    - Every milestone is `- [x]` → **All done.** Direct the operator to run `/niko-archive` for the capstone archive. STOP and wait.
+    - Every milestone is `- [x]` → **All done** → Step 3a
     - Unchecked milestones remain → **Milestones remain** → Step 7
+
+### Step 2b: Initiate L4 Rework
+
+1. Append `- [ ] Rework: <concise summary>` to the checklist under `## Execution Order` in `milestones.md`, and append a matching `### Rework: <concise summary>` Done and Risks block under `## Per-milestone done and risks`.
+2. Append a **Rework** section to `projectbrief.md` (preserve the original brief above).
+3. Delete from `memory-bank/active/` all of the following that exist: `tasks.md`, `activeContext.md`, `progress.md`, `creative/`, `troubleshooting/`, `.qa-validation-status`, `.preflight-status`.
+4. Commit: `chore: initiating rework on [task-id]`
+
+→ Step 7
 
 ## Step 3: Assess Standalone Task
 
@@ -158,7 +172,9 @@ Determine which state applies:
 The previous task is complete but not yet archived. Ask the operator: **rework** or **archive**? STOP and wait for their response.
 
 - **Archive** → direct the operator to run `/niko-archive`.
-- **Rework** → gather rework context from the operator (PR feedback, reviewer comments, specific issues). → Step 3b
+- **Rework** → gather rework context from the operator (PR feedback, reviewer comments, specific issues):
+    - When `milestones.md` exists (**Rework (L4)**) → Step 2b
+    - When `milestones.md` does not exist (**Rework (Standalone)**) → Step 3b
 
 ### Step 3b: Clear Stale State
 

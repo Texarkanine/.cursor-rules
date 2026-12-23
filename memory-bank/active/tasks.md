@@ -141,17 +141,17 @@ No new executable behavior.
 - No tests: prose/policy artifact
 - Creative ref: `memory-bank/active/creative/creative-pluggable-parallel-operator.md`
 
-1. Update `rulesets/niko/skills/niko/SKILL.md`:
+1. [x] Update `rulesets/niko/skills/niko/SKILL.md`:
    - In the State Machine Mermaid flowchart and `## Step 2: Assess L4 Sub-run`:
      - Add condition `All done`: every milestone in `milestones.md` is already `- [x]` and no sub-run is in progress → `Step 3a` (`Determine Disposition`).
      - In `### Step 2a: Advance L4 Milestone`, when every milestone is `- [x]` (`All done`), route to `Step 3a` (`Determine Disposition`: **rework** or **archive**?) instead of jumping straight to `Archive`.
      - In `### Step 3a: Determine Disposition`, if the operator selects **Rework**:
        - When `milestones.md` exists (`L4` rework → `Step 2b: Initiate L4 Rework`): append `- [ ] Rework: <concise summary>` to the checklist under `## Execution Order` in `milestones.md` (and a matching `### Rework: <concise summary>` Done/Risks block under `## Per-milestone done and risks`), append a **Rework** section to `projectbrief.md`, delete any leftover sub-run files (`tasks.md`, `activeContext.md`, `progress.md`, `creative/`, `troubleshooting/`, `.qa-validation-status`, `.preflight-status`), commit `chore: initiating rework on [task-id]`, and proceed to `Step 7` (`Classify Complexity`).
        - When `milestones.md` does not exist (Standalone rework): proceed to `Step 3b` as before.
-2. Update `rulesets/niko/skills/niko-archive/SKILL.md`:
+2. [x] Update `rulesets/niko/skills/niko-archive/SKILL.md`:
    - In `## Step 1: Load Memory Bank Files`, list `memory-bank/active/milestones.md` (if present) alongside `tasks.md`, `activeContext.md`, and `progress.md` (noting those three may be absent after `Step 2a` completed an L4 run).
    - In `## Step 2: Determine Complexity Level`, state first: `If memory-bank/active/milestones.md exists, the task's complexity level is Level 4.` Otherwise determine the highest level from `progress.md` as before.
-3. Update `rulesets/niko/niko/memory-bank/active/milestones.mdc`:
+3. [x] Update `rulesets/niko/niko/memory-bank/active/milestones.mdc`:
    - In `## Lifecycle`, add rows for `/niko` Step 3a/2b (L4 rework appends a `- [ ] Rework: ...` milestone when all prior milestones were `- [x]`) and `/nk-operator` (`.cursor/skills/shared/nk-operator/SKILL.md` drives `milestones.md` DAG waves across isolated worker worktrees).
 
 ### 2. Author `/gh-open-pr` Skill & Symlink into `rulesets/niko/skills/` — prose/policy
