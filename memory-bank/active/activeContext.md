@@ -1,10 +1,10 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Classified rework cycle for `niko-parallel-operator` as Level 2 (Simple Enhancement): all 15 design feedback items are locked with zero open questions, scoped to `rulesets/niko/`.
+- Created the Level 2 rework implementation plan in `memory-bank/active/tasks.md` covering all 15 design feedback items across 4 prose/policy units (Core Niko touch surface & L4 rework simplification, on-demand `references/landing/*.md` split & DoD workflow updates, `assets/playbill-skill-template.md` + `references/wave-loop.md` + `nk-operator/SKILL.md` alignment, and `rulesets/niko/README.md` link updates).
 
 ## Next Step
-- Load `.cursor/skills/shared/niko/references/level2/level2-workflow.md` and execute the Level 2 Plan Phase.
+- Run `/niko-preflight` in a verification subagent to validate the rework plan.

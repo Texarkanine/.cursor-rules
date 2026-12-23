@@ -112,4 +112,14 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Level 2 provides a structured linear plan and preflight check without requiring an extra manual stop between preflight and build.
 
+## 2026-12-23 - PLAN (REWORK) - COMPLETE
+
+* Work completed
+    - Authored the Level 2 rework implementation plan in `memory-bank/active/tasks.md` across 4 prose/policy units covering all 15 design review items.
+* Decisions made
+    - Sequenced the rework so `references/landing/*.md` and `assets/playbill-skill-template.md` are created before `rulesets/niko/README.md` links them and `make test` runs.
+* Insights
+    - Folding L4 rework initiation into `Step 3b: Clear Stale State` keeps `niko/SKILL.md`'s flowchart completely free of new nodes while preserving L1–L4 rework support.
+
+
 
