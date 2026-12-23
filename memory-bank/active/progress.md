@@ -79,3 +79,13 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Verdict PASS: implementation is acceptable as-is. Two non-blocking advisories recorded (draft/basic review-loop duplication is intentional self-containment; Step 2 state-ordering invariant noted for future editors).
 * Insights
     - The deferred preflight advisory (uniform worker-completion contract) remains deferred by Director decision and is out of QA scope to re-litigate.
+
+## 2026-12-23 - REFLECT - COMPLETE
+
+* Work completed
+    - Authored `memory-bank/active/reflection/reflection-niko-parallel-operator.md`.
+    - Reconciled persistent memory bank files (`productContext.md`, `systemPatterns.md`, `techContext.md`); all three skipped with standing-contract probe receipts.
+* Decisions made
+    - No persistent memory-bank file edits needed: `/gh-open-pr` and `/nk-operator` follow existing `rules/` symlink and `rulesets/niko/skills/<name>/references/` conventions in `systemPatterns.md`.
+* Insights
+    - Extending downstream skills (`niko` L4 rework, `niko-archive` L4 detection, `gh-open-pr` draft/non-draft spec) rather than working around their limits in caller prompts is what makes the anti-overprompting Subagent Dispatch Contract hold up in practice.
