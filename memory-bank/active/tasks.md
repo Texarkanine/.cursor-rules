@@ -185,7 +185,7 @@ No new executable behavior.
 - No tests: prose/policy artifact
 - Creative ref: `memory-bank/active/creative/creative-pluggable-parallel-operator.md`, `memory-bank/active/creative/creative-naming-and-plugin-packaging.md`
 
-1. Author `rulesets/niko/skills/nk-operator/references/landing-modes.md` defining the concrete options for the `Landing` slot:
+1. [x] Author `rulesets/niko/skills/nk-operator/references/landing-modes.md` defining the concrete options for the `Landing` slot:
    - **`none` (Default — Leave PR Open):** Leave the verified, archived PR open for the Director to review and merge. If a downstream milestone in `milestones.md`'s `Execution Order` DAG depends on this milestone's changes being on `<base>`, pause that dependent DAG branch and inform the Director which PR must be merged before the dependent milestone can branch its worktree.
    - **`auto-merge` (GitHub Auto-Merge):**
      - *Prerequisites:* Repository has GitHub Auto-Merge enabled and at least one required status check configured on `<base>`.
@@ -197,7 +197,7 @@ No new executable behavior.
      - *Prerequisites:* Each worker milestone has harvested its reflection(s) into the coordinator and run `/niko-archive` (or standalone L1 `active/` cleanup) in its worktree so the worker branch has no `memory-bank/active/` files.
      - *Procedure:* Merge each archived worker branch into the coordinator's orchestration branch and verify the test suite. Once all milestones are `- [x]` and the coordinator's capstone `/niko-archive` has cleared the coordinator's `memory-bank/active/`, open one aggregate PR from the orchestration branch against `<base>` using `OpenPR`.
    - **Custom Skill Override:** If `Landing` is set to any `/skill-name`, spawn a worker window in the worktree to invoke that skill (halting to ask the Director if the named skill is not installed).
-2. In both curated DoD workflow files (`draft-workflow.md` and `basic-workflow.md`), include:
+2. [x] In both curated DoD workflow files (`draft-workflow.md` and `basic-workflow.md`), include:
    - Operator consent header.
    - `## Prerequisites`: Worker task in its worktree has reached `/niko` completion (`REFLECT COMPLETE` for L2/L3, `Level 1` + `.qa-validation-status` `PASS` for L1, or all milestones `- [x]` in `milestones.md` for L4).
    - `## Workflow Phases`: Mermaid diagram + Legend.
