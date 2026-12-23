@@ -163,8 +163,8 @@ No new executable behavior.
 - No tests: prose/policy artifact
 - Creative ref: `memory-bank/active/creative/creative-naming-and-plugin-packaging.md`
 
-1. Create `rules/gh-open-pr/references/pull_request_template.md` with the canonical fallback PR template (`Goal`, `What's here`, `How I know it works`, `What changes for a user`).
-2. Create `rules/gh-open-pr/SKILL.md` (`name: gh-open-pr`, trigger description covering opening a GitHub pull request with `gh` in either draft or ready/non-draft state, while leaving `rules/github-open-a-pull-request-gh/SKILL.md` untouched):
+1. [x] Create `rules/gh-open-pr/references/pull_request_template.md` with the canonical fallback PR template (`Goal`, `What's here`, `How I know it works`, `What changes for a user`).
+2. [x] Create `rules/gh-open-pr/SKILL.md` (`name: gh-open-pr`, trigger description covering opening a GitHub pull request with `gh` in either draft or ready/non-draft state, while leaving `rules/github-open-a-pull-request-gh/SKILL.md` untouched):
    - **Pre-flight & Branch Hygiene:** Verify not on the default branch (`main`/`master`); fetch `origin/<base>` (`git --no-pager fetch origin <base>`); if behind `origin/<base>`, rebase onto `origin/<base>`, resolve any conflicts under TDD, and verify the test suite passes.
    - **Template Resolution (read only the one template used):**
      1. Repo `.github/pull_request_template.md` (or `.github/PULL_REQUEST_TEMPLATE.md`).
@@ -173,8 +173,8 @@ No new executable behavior.
    - **Preparation & PR Creation:** Commit any uncommitted work using Conventional Commits (`git --no-pager commit --no-gpg-sign ...`), push the branch (`git --no-pager push -u origin HEAD`), write the completed PR body to a `mktemp` file, and run `gh pr create --title "<conventional-title>" --body-file "${TEMPFILE}"`:
      - **Draft vs. Non-Draft Spec:** Default to passing `--draft`. If the caller or invoking workflow specifies **non-draft** (or **ready**), omit `--draft` (and if a draft PR already exists for the branch, run `gh pr ready`).
    - **Output:** Print `PR Opened: [<title>](<url>)`.
-3. Create relative symlink `rulesets/niko/skills/gh-open-pr` → `../../../rules/gh-open-pr`.
-4. Run `make test-symlinks` to confirm the symlink resolves cleanly.
+3. [x] Create relative symlink `rulesets/niko/skills/gh-open-pr` → `../../../rules/gh-open-pr`.
+4. [x] Run `make test-symlinks` to confirm the symlink resolves cleanly.
 
 ### 3. Author Landing Slot Reference & Initial Curated DoD Workflows (`draft` and `basic`) — prose/policy
 
