@@ -105,8 +105,8 @@ No new executable behavior.
   - `rulesets/niko/README.md`
 - No tests: prose/policy artifact
 
-1. [ ] Update `rulesets/niko/README.md` under `#### Multi-Task Operator` so links point to the new landing reference files (`./skills/nk-operator/references/landing/auto-merge.md`, `./skills/nk-operator/references/landing/serial-merge.md`, `./skills/nk-operator/references/landing/wave-branch.md`) and `./skills/nk-operator/assets/playbill-skill-template.md` instead of the deleted `landing-modes.md`.
-2. [ ] Run `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`) and confirm zero errors.
+1. [x] Update `rulesets/niko/README.md` under `#### Multi-Task Operator` so links point to the new landing reference files (`./skills/nk-operator/references/landing/auto-merge.md`, `./skills/nk-operator/references/landing/serial-merge.md`, `./skills/nk-operator/references/landing/wave-branch.md`) and `./skills/nk-operator/assets/playbill-skill-template.md` instead of the deleted `landing-modes.md`.
+2. [x] Run `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`) and confirm zero errors.
 
 ## Technology Validation
 
@@ -139,6 +139,6 @@ No new technology - validation not required.
 - [x] Implementation plan complete
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
-- [ ] Preflight
-- [ ] Build
+- [x] Preflight
+- [x] Build
 - [ ] QA

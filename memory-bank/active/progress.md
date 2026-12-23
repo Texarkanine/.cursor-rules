@@ -130,5 +130,16 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Quoting exact on-disk anchor text for every Unit 1–4 edit (S2b edges, dispatch contract lines, landing-modes.md invariant, README link) is what let this preflight pass without fixes.
 
+## 2026-12-23 - BUILD (REWORK) - COMPLETE
+
+* Work completed
+    - Implemented Units 1–4 of the rework plan across `rulesets/niko/niko/memory-bank/active/milestones.mdc`, `rulesets/niko/skills/niko/SKILL.md`, `rulesets/niko/skills/nk-operator/**`, and `rulesets/niko/README.md`.
+    - Verified `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`, 132 tests OK).
+* Decisions made
+    - Used `assets/playbill-skill-template.md` per the Agent Skills specification for static template assets.
+* Insights
+    - Splitting Steps 4–7 into `references/wave-loop.md` (~60 lines) and re-reading it upon DoD workflow completion keeps the Operator's hard boundaries and 2-line Subagent Dispatch template anchored at the bottom of context across 12–20 milestones without reloading one-time startup/planning steps.
+
+
 
 
