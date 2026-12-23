@@ -257,10 +257,10 @@ No new executable behavior.
 - No tests: prose/policy artifact
 - Creative ref: `memory-bank/active/creative/creative-naming-and-plugin-packaging.md`
 
-1. Add `[gh-open-pr](../../rules/gh-open-pr/SKILL.md)` to the supplementary rules/skills list under `## Niko, the Dev` in `rulesets/niko/README.md` (using canonical `../../rules/` path so `check-ruleset-readme-links.sh` passes).
-2. Update the `nk-*` namespace bullet under `## Usage` in `rulesets/niko/README.md` so it accurately describes `nk-*` as out-of-band interventions, read-only Q&A, and outer multi-task orchestration outside the single-task `niko-*` core loop.
-3. Under `### Ad-Hoc Entrypoints` in `rulesets/niko/README.md`, add a concise `#### Multi-Task Operator` (`/nk-operator`) subsection explaining the `Director` → `Operator` → `Worker` model, isolated git worktrees driven from L4 `milestones.md` DAG waves, and how a **Playbill** pairs a DoD workflow (`draft` or `basic`) with pluggable skills.
-4. Run `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`) to verify all checks pass.
+1. [x] Add `[gh-open-pr](../../rules/gh-open-pr/SKILL.md)` to the supplementary rules/skills list under `## Niko, the Dev` in `rulesets/niko/README.md` (using canonical `../../rules/` path so `check-ruleset-readme-links.sh` passes).
+2. [x] Update the `nk-*` namespace bullet under `## Usage` in `rulesets/niko/README.md` so it accurately describes `nk-*` as out-of-band interventions, read-only Q&A, and outer multi-task orchestration outside the single-task `niko-*` core loop.
+3. [x] Under `### Ad-Hoc Entrypoints` in `rulesets/niko/README.md`, add a concise `#### Multi-Task Operator` (`/nk-operator`) subsection explaining the `Director` → `Operator` → `Worker` model, isolated git worktrees driven from L4 `milestones.md` DAG waves, and how a **Playbill** pairs a DoD workflow (`draft` or `basic`) with pluggable skills.
+4. [x] Run `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`) to verify all checks pass.
 
 ## Technology Validation
 
@@ -297,5 +297,5 @@ No new technology - validation not required.
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
 - [x] Preflight
-- [ ] Build
+- [x] Build
 - [ ] QA

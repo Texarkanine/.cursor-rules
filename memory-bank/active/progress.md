@@ -54,3 +54,16 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Verdict `PASS WITH ADVISORY` — the plan is acceptable as-is and gates Build; the single advisory (a uniform worker-completion contract to collapse Step 5's three level-dependent completion signals) is deferred, not a plan change.
 * Insights
     - Anchoring every Unit 1 edit to exact on-disk text (All-done line, Step 3a/3b, archive Steps 1–2, milestones.mdc Lifecycle) is what made this preflight pass without fixes.
+
+## 2026-12-23 - BUILD - COMPLETE
+
+* Work completed
+    - Implemented Unit 1 (`rulesets/niko/skills/niko/SKILL.md`, `rulesets/niko/skills/niko-archive/SKILL.md`, `rulesets/niko/niko/memory-bank/active/milestones.mdc`) to support L4 rework (`Step 2b`) and `milestones.md`-based Level 4 archive detection.
+    - Implemented Unit 2 (`rules/gh-open-pr/SKILL.md`, `rules/gh-open-pr/references/pull_request_template.md`, `rulesets/niko/skills/gh-open-pr` symlink) for `draft` and `non-draft` PR specs and base-branch rebase hygiene.
+    - Implemented Unit 3 (`rulesets/niko/skills/nk-operator/references/landing-modes.md`, `rulesets/niko/skills/nk-operator/references/dod/{draft,basic}-workflow.md`).
+    - Implemented Unit 4 (`rulesets/niko/skills/nk-operator/SKILL.md`).
+    - Implemented Unit 5 (`rulesets/niko/README.md`) and verified `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`, 132 tests OK).
+* Decisions made
+    - Kept all headings free of parentheticals per `markdown-style.mdc` and escaped `&` as `#amp;` in Mermaid node labels per `illustrate-complexity`.
+* Insights
+    - Handling L4 rework in `niko/SKILL.md` (`Step 2b`) and L4 archive routing in `niko-archive/SKILL.md` (`Step 2`) keeps worker completion, rework, and archiving uniform across L1–L4 without special-casing L4 inside DoD workflows.
