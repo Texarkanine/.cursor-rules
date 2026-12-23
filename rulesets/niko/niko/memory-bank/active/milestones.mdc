@@ -63,9 +63,7 @@ If a milestone fails these, split, merge, or rewrite it before sub-runs begin.
 | L4 Plan phase | `.cursor/skills/shared/niko/references/level4/level4-plan.md` | Creates `memory-bank/active/milestones.md` |
 | `/niko` re-entry - sub-run complete | `/niko` Step 2a (Advance L4 Milestone) | Checks off the completed milestone (`- [ ]` → `- [x]`) |
 | `/niko` re-entry - unchecked remain | `/niko` Step 2a → Step 7 (Classify) | Classifies first unchecked as L1/L2/L3, initiates sub-run |
-| `/niko` re-entry - all `- [x]` | `/niko` Step 2 / Step 2a → Step 3a (Determine Disposition) | Prompts for **Archive** or **Rework** |
-| `/niko` re-entry - L4 rework | `/niko` Step 3a → Step 2b (Initiate L4 Rework) | Appends `- [ ] Rework: <summary>` milestone when all prior milestones were `- [x]`, then routes to Step 7 |
-| Parallel wave orchestration | `.cursor/skills/shared/nk-operator/SKILL.md` | Creates and advances `milestones.md` DAG waves across isolated worker worktrees |
+| `/niko` re-entry - all `- [x]` | `/niko` Step 2a | Routes to capstone archive |
 | Capstone archive | `.cursor/skills/shared/niko/references/level4/level4-archive.md` | Deletes `memory-bank/active/milestones.md` |
 
 🚨 **Do not create or modify `memory-bank/active/milestones.md` outside of these lifecycle events.** Its presence is a binary signal for `/niko`. A manual create will send the next `/niko` into L4 routing.

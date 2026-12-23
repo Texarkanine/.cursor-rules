@@ -29,9 +29,9 @@ No new executable behavior.
   - `rulesets/niko/skills/niko/SKILL.md`
 - No tests: prose/policy artifact
 
-1. [ ] Revert all changes to `rulesets/niko/niko/memory-bank/active/milestones.mdc` so the file has zero diff against `main` (preserving its existing `## Lifecycle` table and keeping vanilla L4's `L1/L2/L3 scoped — not itself L4` rule intact as the single-checkout recursive base-case).
-2. [ ] Keep the 2-line `If memory-bank/active/milestones.md exists, the task's complexity level is Level 4.` check in `rulesets/niko/skills/niko-archive/SKILL.md` untouched.
-3. [ ] Simplify L4 rework in `rulesets/niko/skills/niko/SKILL.md`:
+1. [x] Revert all changes to `rulesets/niko/niko/memory-bank/active/milestones.mdc` so the file has zero diff against `main` (preserving its existing `## Lifecycle` table and keeping vanilla L4's `L1/L2/L3 scoped — not itself L4` rule intact as the single-checkout recursive base-case).
+2. [x] Keep the 2-line `If memory-bank/active/milestones.md exists, the task's complexity level is Level 4.` check in `rulesets/niko/skills/niko-archive/SKILL.md` untouched.
+3. [x] Simplify L4 rework in `rulesets/niko/skills/niko/SKILL.md`:
    - In the `## State Machine` Mermaid flowchart: remove node `S2b["Step 2b:<br>Initiate L4<br>Rework"]`, remove `S3a -.->|"Rework (L4)"| S2b` and `S2b --> Classify`, and restore `S3a -.->|"Rework"| S3b` while keeping `S2 -->|"All done"| S3a` and `S2a -->|"All done"| S3a`.
    - In `## How to Navigate`: restore `Lettered sub-steps (2a, 3a, 3b, 3c) belong to their parent step's subgraph.`
    - Remove section `### Step 2b: Initiate L4 Rework`.
