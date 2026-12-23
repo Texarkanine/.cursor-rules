@@ -45,3 +45,12 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Defer `review-loop` (and bundling `pr-feedback-judge` into `rulesets/niko/skills/`) until a remote-bot-waiting workflow is authored on top of the Playbill system.
 * Insights
     - Shipping `draft` and `basic` first separates proving the `/nk-operator` + Playbill state machine from tuning remote review-bot settle timers.
+
+## 2026-12-23 - PREFLIGHT (RUN 7 — REVISION 7 PLAN) - COMPLETE (`PASS WITH ADVISORY`)
+
+* Work completed
+    - Ran Level 3 default-preflight over the Revision 7 plan: all seven checks passed with no plan edits (all five units are prose/policy, so zero new tests is correct per always-tdd.mdc; all anchors verified on disk).
+* Decisions made
+    - Verdict `PASS WITH ADVISORY` — the plan is acceptable as-is and gates Build; the single advisory (a uniform worker-completion contract to collapse Step 5's three level-dependent completion signals) is deferred, not a plan change.
+* Insights
+    - Anchoring every Unit 1 edit to exact on-disk text (All-done line, Step 3a/3b, archive Steps 1–2, milestones.mdc Lifecycle) is what made this preflight pass without fixes.

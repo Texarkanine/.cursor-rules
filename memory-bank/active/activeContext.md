@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** PLAN - COMPLETE (REVISION 7 — SCOPED TO `draft` AND `basic` DOD WORKFLOWS)
+**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
 
 ## What Was Done
 - Scoped the initial curated DoD workflows to **`draft`** (default) and **`basic`** per Director decision, deferring `review-loop` to a future workflow built on the open-ended Playbill slot system.
@@ -11,4 +11,4 @@
   3. Added fast-fail Playbill skill verification at Step 1 before creating worktrees.
 
 ## Next Step
-- Commit changes (`chore: saving work before preflight phase`) and spawn a verification subagent to run `/niko-preflight`.
+- Run `/niko-build` in a fresh session to execute the validated 5-unit implementation plan.
