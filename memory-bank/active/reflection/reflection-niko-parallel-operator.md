@@ -47,6 +47,7 @@ Iterating on the plan through Preflight before touching any canonical files paid
 
 ### Technical
 - When an orchestrator skill needs a downstream skill to behave differently across contexts (such as opening a `draft` vs. `non-draft` PR, or reworking a completed L4 task), adding first-class support to the downstream skill is far cleaner and more durable than instructing the orchestrator to override the skill's behavior in its subagent prompt.
+- Workflow and reference files are programs in English (`/style-asd-ste100` + `/prompt-authoring`), not technical documentation: opening summary paragraphs, `Mode Catalog` overview tables above mode procedures, and inline descriptions of what downstream skills do inside slot tables all duplicate the actual steps and inevitably drift. Stripping every file down to its prescription, execution handoffs, and compact option tables eliminated that drift surface.
 - A uniform machine-checkable worker completion artifact (noted in the Run 7 Preflight advisory) could in a future iteration collapse the three level-dependent completion checks (`REFLECT COMPLETE` for L2/L3, `Level 1` + `.qa-validation-status` `PASS` for L1, all-`[x]` `milestones.md` for L4) into a single check across `/niko`, `/nk-operator`, and DoD workflows.
 
 ### Process

@@ -84,6 +84,7 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 
 * Work completed
     - Authored `memory-bank/active/reflection/reflection-niko-parallel-operator.md`.
+    - Tightened all new/updated workflow and skill files (`basic-workflow.md`, `draft-workflow.md`, `landing-modes.md`, `nk-operator/SKILL.md`, `gh-open-pr/SKILL.md`, `niko-archive/SKILL.md`, `rulesets/niko/README.md`) per `/style-asd-ste100` and `/prompt-authoring`, stripping page-about-page restatements and cross-file summaries.
     - Reconciled persistent memory bank files (`productContext.md`, `systemPatterns.md`, `techContext.md`); all three skipped with standing-contract probe receipts.
 * Decisions made
     - No persistent memory-bank file edits needed: `/gh-open-pr` and `/nk-operator` follow existing `rules/` symlink and `rulesets/niko/skills/<name>/references/` conventions in `systemPatterns.md`.

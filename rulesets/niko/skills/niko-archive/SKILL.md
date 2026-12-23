@@ -9,13 +9,13 @@ This command creates a self-contained archive document for the completed task, i
 
 ## Step 1: Load Memory Bank Files
 
-Read:
-- `memory-bank/active/milestones.md` (if present)
-- `memory-bank/active/tasks.md` (if present)
-- `memory-bank/active/activeContext.md` (if present)
-- `memory-bank/active/progress.md` (if present)
+Read (if present):
+- `memory-bank/active/milestones.md`
+- `memory-bank/active/tasks.md`
+- `memory-bank/active/activeContext.md`
+- `memory-bank/active/progress.md`
 
-The task is every cycle `progress.md` records, reworks included. `tasks.md` and `activeContext.md` hold only the latest cycle. After `/niko` Step 2a completes the final sub-run of a Level 4 task, `tasks.md`, `activeContext.md`, and `progress.md` may already be absent while `milestones.md`, `projectbrief.md`, and `reflection/` remain.
+The task is every cycle `progress.md` records, reworks included. `tasks.md` and `activeContext.md` hold only the latest cycle.
 
 ## Step 2: Determine Complexity Level
 

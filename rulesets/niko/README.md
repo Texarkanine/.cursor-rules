@@ -381,9 +381,7 @@ A read-only, memory-bank-aware Q&A session. Loads the persistent context (and re
 
 [`/nk-operator`](./skills/nk-operator/SKILL.md)
 
-When you have a batch of issues or a multi-milestone effort and want an agent to act as the operator across all of them, invoke `/nk-operator`. It establishes a three-tier role hierarchy (`Director` → `Operator` → `Worker`), tracks the wave in standard Level 4 `milestones.md` where unblocked DAG nodes form parallel waves in isolated git worktrees, and dispatches fresh Worker context windows across natural Niko breakpoints without over-prompting.
-
-Completion of each milestone is driven by a **Playbill**, which pairs an open-ended Definition of Done workflow ([`draft`](./skills/nk-operator/references/dod/draft-workflow.md) by default, or [`basic`](./skills/nk-operator/references/dod/basic-workflow.md) for archived ready PRs) with non-strict slot overrides (`LocalReview`, `LocalReviewJudge`, `OpenPR`, and [`Landing`](./skills/nk-operator/references/landing-modes.md)).
+Use `/nk-operator` to run a batch of issues or a multi-milestone effort across isolated git worktrees. An `Operator` session tracks the wave in `memory-bank/active/milestones.md`, dispatches fresh `Worker` context windows across natural Niko breakpoints, and drives each milestone through a **Playbill** — a Definition of Done workflow ([`draft`](./skills/nk-operator/references/dod/draft-workflow.md) or [`basic`](./skills/nk-operator/references/dod/basic-workflow.md)) paired with optional slot overrides (`LocalReview`, `LocalReviewJudge`, `OpenPR`, and [`Landing`](./skills/nk-operator/references/landing-modes.md)).
 
 ### Tips & Tricks
 
