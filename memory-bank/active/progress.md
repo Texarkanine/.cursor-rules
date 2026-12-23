@@ -2,7 +2,7 @@
 
 Design and build a pluggable system for parallel operation of individual Niko workflows (issue #119), anchored on Brave's L4 coordinator + flat depth-1 context window architecture, strict anti-overprompting subagent invocation, and pluggable quality gates and Definitions of Done with at least two options at every juncture.
 
-**Complexity:** Level 3
+**Complexity:** Level 2
 
 ## 2026-12-18 - COMPLEXITY-ANALYSIS - COMPLETE
 
@@ -102,4 +102,14 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Align `nk-operator/SKILL.md` with proven `/niko` structures (`Step 0`, `How to Navigate`, `Step 1`), role-emoji `Workflow Phases` diagram + legend, single-stage step headings, `Run the /<skill-name> skill` dispatch phrasing, and split the ongoing wave loop (Steps 4–7) into `references/wave-loop.md` with re-anchoring at the end of each DoD workflow.
 * Insights
     - Separating one-time startup/planning (Steps 0–3 in `nk-operator/SKILL.md`) from the ongoing wave loop (`references/wave-loop.md`, reloaded on DoD completion) mirrors `/niko`'s own phase-file architecture and keeps subagent dispatch boundaries anchored across 12–20 milestones without context bloat.
+
+## 2026-12-23 - COMPLEXITY-ANALYSIS (REWORK) - COMPLETE
+
+* Work completed
+    - Classified rework cycle as Level 2 (Simple Enhancement) and initialized `activeContext.md` and `tasks.md` stub.
+* Decisions made
+    - Classified rework at Level 2 because all 15 design decisions were resolved and locked in `/nk-chat` with zero open questions, while the initial Level 3 cycle recorded above ensures `/niko-archive` still performs a full Level 3 archive.
+* Insights
+    - Level 2 provides a structured linear plan and preflight check without requiring an extra manual stop between preflight and build.
+
 
