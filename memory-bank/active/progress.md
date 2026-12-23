@@ -121,5 +121,14 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Folding L4 rework initiation into `Step 3b: Clear Stale State` keeps `niko/SKILL.md`'s flowchart completely free of new nodes while preserving L1–L4 rework support.
 
+## 2026-12-23 - PREFLIGHT (REWORK) - COMPLETE (PASS WITH ADVISORY)
+
+* Work completed
+    - Ran Level 2 default-preflight over the rework plan in `memory-bank/active/tasks.md`: all seven checks passed with no plan edits (all four units are prose/policy, so zero new tests is correct; every anchor verified on disk).
+* Decisions made
+    - Verdict `PASS WITH ADVISORY` — the plan is acceptable as-is and gates Build; the single advisory (a machine-checkable Playbill contract probe for a future task) is deferred, not a plan change.
+* Insights
+    - Quoting exact on-disk anchor text for every Unit 1–4 edit (S2b edges, dispatch contract lines, landing-modes.md invariant, README link) is what let this preflight pass without fixes.
+
 
 
