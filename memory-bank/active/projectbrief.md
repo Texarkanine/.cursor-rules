@@ -44,3 +44,29 @@ When an Operator window or any Worker window exhausts its context budget or term
 3. `rules/gh-open-pr/SKILL.md` ships (and is symlinked into `rulesets/niko/skills/gh-open-pr`) supporting `draft` (default) and `non-draft` specs plus base-branch rebase hygiene, while `rules/github-open-a-pull-request-gh/SKILL.md` remains untouched.
 4. `rulesets/niko/` ships `/nk-operator`, the curated `draft` and `basic` DoD workflows, `landing-modes.md`, and the `milestones.mdc` lifecycle entry, with ≥2 concrete shipped or supported options documented at every plug-in slot.
 5. All prompts and diagrams adhere to `/prompt-authoring`, `/illustrate-complexity`, and the target writing styles (`/style-asd-ste100`, `/style-orwell-6`, `/style-iso-24495`), and `make test` passes cleanly.
+
+## Rework
+
+Refine `/nk-operator`, its DoD and Landing references, and `niko/SKILL.md` per the 15-point design review:
+
+1. **Core Niko Touch Surface (`milestones-lifecycle-table`, `single-complexity-source`, `l4-rework-in-niko`):**
+   - Revert all edits to `rulesets/niko/niko/memory-bank/active/milestones.mdc` so it is untouched against `main` (preserving its existing `## Lifecycle` table and keeping vanilla L4's `L1/L2/L3 scoped — not itself L4` rule intact as the single-checkout recursive base-case).
+   - Keep the 2-line `If memory-bank/active/milestones.md exists, the task's complexity level is Level 4` check in `rulesets/niko/skills/niko-archive/SKILL.md`.
+   - In `/nk-operator`, state explicitly that while vanilla `/niko` L4 forbids nesting L4 sub-milestones in the same checkout, `/nk-operator` runs each milestone in an isolated worker git worktree with its own `memory-bank/active/` and therefore allows a worker task to classify and run as L1, L2, L3, or L4 inside its worktree.
+   - Simplify L4 rework in `rulesets/niko/skills/niko/SKILL.md`: remove `Step 2b` (`S2b`) and the split `Rework (L4)` / `Rework (Standalone)` edges from the flowchart, folding the `if milestones.md exists` rework procedure into `Step 3b: Clear Stale State` so `niko/SKILL.md`'s flowchart adds zero new nodes and keeps a single `S3a -.->|"Rework"| S3b --> Classify` edge (with `S2 -->|"All done"| S3a` and `S2a -->|"All done"| S3a`).
+2. **On-Demand Landing References (`delete-branch-phrasing`, `on-demand-landing-modes`, `landing-modes-references-vs-skills`):**
+   - Delete `rulesets/niko/skills/nk-operator/references/landing-modes.md`.
+   - Handle `Landing: none` and `Landing: /<skill-name>` inline in `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md` (`### Step 4: Landing`), and load `.cursor/skills/shared/nk-operator/references/landing/<mode>.md` on demand for built-in wave landing modes (`auto-merge`, `serial-merge`, `wave-branch`).
+   - Create `rulesets/niko/skills/nk-operator/references/landing/{auto-merge,serial-merge,wave-branch}.md`, stating `never pass --delete-branch` (without `without =false`) and omitting `--delete-branch=false` from all `gh pr merge` commands.
+3. **Subagent Dispatch Contract & Frontmatter (`entry-skill-description`, `skill-invocation-phrasing`, `beyond-disk-discovery`, `omit-local-memory-mention`, `playbill-format-placement`):**
+   - Set `nk-operator/SKILL.md` frontmatter `description` to `Niko Memory Bank System - Parallel Multi-Task & Playbill Operator`.
+   - Standardize every subagent invocation across `nk-operator/SKILL.md`, `wave-loop.md`, `draft-workflow.md`, `basic-workflow.md`, and `references/landing/*.md` on `` Run the `/<skill-name>` skill ``.
+   - Change `"Include only what the skill cannot read from disk"` to `"Include only what the worker cannot discover for itself"` (noting filesystem, git history, CLIs like `gh`/`acli`, and MCP tools).
+   - Remove `, and do not include machine-local memory commands` from `nk-operator/SKILL.md`.
+   - Move `### Reusable Playbill Skill Format` out of `nk-operator/SKILL.md` into `rulesets/niko/skills/nk-operator/assets/playbill-skill-template.md` (and reference it from `rulesets/niko/README.md`).
+4. **Proven `/niko` Structure, Atomic Headings, Diagrams & Long-Session Anchoring (`step-heading-granularity`, `diagram-type-and-legend`, `copy-proven-patterns`, `long-session-context-anchor`):**
+   - Copy `niko/SKILL.md`'s exact `## Step 0: Ensure Memory Bank`, `## How to Navigate`, and `## Step 1: Detect Active State` structure into `nk-operator/SKILL.md`.
+   - Rename `## State Machine` to `## Workflow Phases`, use role emojis (`🐱`, `🐈`, `🔌`, `🧑‍💻`) in the flowchart node labels, and key the `> Legend:` to those emojis + solid/dashed edges instead of `:::class` names.
+   - Use single-stage functional step headings (`Step 0: Ensure Memory Bank`, `Step 1: Detect Active State`, `Step 2: Clarify Wave and Playbill`, `Step 3: Plan Milestones`, `Step 4: Provision Worktrees`, `Step 5: Drive Worker Windows`, `Step 6: Execute DoD Workflow`, `Step 7: Capstone Archive`; `Step 1: Local Review`, `Step 2: Harvest Reflections` / `Step 2: Archive`, `Step 3: Open Pull Request`, `Step 4: Record Result` / `Step 4: Landing`).
+   - Split the ongoing wave execution loop (Steps 4–7) and a compact copy of the Operator Hard Boundaries + 2-line Subagent Dispatch Contract into `rulesets/niko/skills/nk-operator/references/wave-loop.md`, loaded upon entering Step 4 (or on active-wave re-entry in Step 1), and have `draft-workflow.md` and `basic-workflow.md` Step 4 re-read `.cursor/skills/shared/nk-operator/references/wave-loop.md` and `memory-bank/active/milestones.md` when returning to `/nk-operator`.
+

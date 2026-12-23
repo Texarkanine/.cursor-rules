@@ -90,3 +90,16 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - No persistent memory-bank file edits needed: `/gh-open-pr` and `/nk-operator` follow existing `rules/` symlink and `rulesets/niko/skills/<name>/references/` conventions in `systemPatterns.md`.
 * Insights
     - Extending downstream skills (`niko` L4 rework, `niko-archive` L4 detection, `gh-open-pr` draft/non-draft spec) rather than working around their limits in caller prompts is what makes the anti-overprompting Subagent Dispatch Contract hold up in practice.
+
+## 2026-12-23 - REWORK - INITIATED
+
+* Work completed
+    - Initiated rework on `niko-parallel-operator` (prior cycle classified at Level 3) to incorporate the Director's 15-point design review (`milestones-lifecycle-table`, `single-complexity-source`, `l4-rework-in-niko`, `step-heading-granularity`, `delete-branch-phrasing`, `on-demand-landing-modes`, `landing-modes-references-vs-skills`, `entry-skill-description`, `skill-invocation-phrasing`, `beyond-disk-discovery`, `omit-local-memory-mention`, `playbill-format-placement`, `diagram-type-and-legend`, `copy-proven-patterns`, and `long-session-context-anchor`).
+* Decisions made
+    - Revert changes to `rulesets/niko/niko/memory-bank/active/milestones.mdc` and keep the 2-line `milestones.md` Level 4 check in `niko-archive/SKILL.md`.
+    - Simplify L4 rework in `niko/SKILL.md` by removing `Step 2b` (`S2b`) and folding the `milestones.md` rework procedure into `Step 3b: Clear Stale State`, while explicitly permitting `/nk-operator` to run L1–L4 workers in isolated worktrees.
+    - Split `landing-modes.md` into on-demand references under `references/landing/{auto-merge,serial-merge,wave-branch}.md` (with `none` and `/<skill-name>` handled inline in `basic-workflow.md`), drop `--delete-branch=false`, and move the Playbill template to `assets/playbill-skill-template.md`.
+    - Align `nk-operator/SKILL.md` with proven `/niko` structures (`Step 0`, `How to Navigate`, `Step 1`), role-emoji `Workflow Phases` diagram + legend, single-stage step headings, `Run the /<skill-name> skill` dispatch phrasing, and split the ongoing wave loop (Steps 4–7) into `references/wave-loop.md` with re-anchoring at the end of each DoD workflow.
+* Insights
+    - Separating one-time startup/planning (Steps 0–3 in `nk-operator/SKILL.md`) from the ongoing wave loop (`references/wave-loop.md`, reloaded on DoD completion) mirrors `/niko`'s own phase-file architecture and keeps subagent dispatch boundaries anchored across 12–20 milestones without context bloat.
+
