@@ -298,4 +298,8 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA (PASS 2026-12-23 — no blocking findings; see advisories below)
+
+### QA Advisories (non-blocking)
+- **A1 — Review-loop procedure duplicated across `draft-workflow.md` and `basic-workflow.md`:** The Local Review Loop (~15 lines) is intentionally self-contained in each workflow file rather than shared. Acceptable: each DoD workflow must read standalone at runtime. No change required unless a third workflow ships, at which point consider a shared `local-review-loop.md` reference.
+- **A2 — `niko/SKILL.md` Step 2 state ordering relies on file-absence for "All done":** Correct as built (Step 2 is reachable only when `milestones.md` exists; a completed final sub-run with stale files still routes via Complete → Step 2a → Step 3a). No change required; noted so future editors preserve the ordering invariant.

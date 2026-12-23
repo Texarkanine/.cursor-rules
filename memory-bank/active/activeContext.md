@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
 - **Unit 1 (`rulesets/niko/skills/niko/SKILL.md`, `rulesets/niko/skills/niko-archive/SKILL.md`, `rulesets/niko/niko/memory-bank/active/milestones.mdc`):** Added foundational Level 4 completion, rework (`Step 2b: Initiate L4 Rework` routed via `Step 3a: Determine Disposition`), and `milestones.md`-based L4 archive routing (`Step 2` of `niko-archive/SKILL.md`), plus lifecycle entries in `milestones.mdc`.
@@ -13,4 +13,4 @@
 - **Integration Test Results:** `make test` (`check-ruleset-symlinks.sh`, `check-ruleset-readme-links.sh`, and 132 `choose-verification-model` unit tests) passed with 0 errors.
 
 ## Next Step
-- Spawn subagent to run `/niko-qa`.
+- QA PASSED — proceed to `/niko-reflect`.

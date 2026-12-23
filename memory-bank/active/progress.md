@@ -67,3 +67,15 @@ Design and build a pluggable system for parallel operation of individual Niko wo
     - Kept all headings free of parentheticals per `markdown-style.mdc` and escaped `&` as `#amp;` in Mermaid node labels per `illustrate-complexity`.
 * Insights
     - Handling L4 rework in `niko/SKILL.md` (`Step 2b`) and L4 archive routing in `niko-archive/SKILL.md` (`Step 2`) keeps worker completion, rework, and archiving uniform across L1–L4 without special-casing L4 inside DoD workflows.
+
+## 2026-12-23 - QA - COMPLETE (PASS)
+
+* Work completed
+    - Ran semantic QA over the Unit 1–5 build against `tasks.md` (plan), `projectbrief.md` (requirements/acceptance criteria), both creative decision docs, and `systemPatterns.md`.
+    - Verified mechanical gates: `make test` passes (`check-ruleset-symlinks.sh`, `check-ruleset-readme-links.sh`, 132 `choose-verification-model` unit tests, 0 errors).
+    - Verified invariants: canonical-only edits (`rules/`, `rulesets/`); `.cursor/`, `.claude/`, and `rules/github-open-a-pull-request-gh/SKILL.md` untouched; `gh-open-pr` symlink resolves; no `human` vocabulary; no hardcoded `optmem`/`summem`; consent headers on all five new skill/reference files; no TODO/placeholder debris; no parenthetical headings.
+    - Verified routing soundness: `niko/SKILL.md` Step 2 reachable only when `milestones.md` exists; All-done → Step 3a → Step 2b/3b fan-out covers stale-file and clean states with no dead ends; `niko-archive/SKILL.md` milestones-first Level 4 detection matches.
+* Decisions made
+    - Verdict PASS: implementation is acceptable as-is. Two non-blocking advisories recorded (draft/basic review-loop duplication is intentional self-containment; Step 2 state-ordering invariant noted for future editors).
+* Insights
+    - The deferred preflight advisory (uniform worker-completion contract) remains deferred by Director decision and is out of QA scope to re-litigate.
