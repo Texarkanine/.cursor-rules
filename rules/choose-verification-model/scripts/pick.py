@@ -26,10 +26,10 @@ def main(argv, *, catalog=None, mapping=None, assets_dir=None, user_dir=None) ->
     model is not in the catalog: stdout is that spelling. An effort
     word on a known model is that model. An enabled slug whose model
     is not in the catalog is skipped, and nothing is written about it.
-    Returns 2 when the author row has a null tier or null score. On
-    failure, stdout is empty and stderr names the slug. When the
-    encoded search leaves an empty pool, the author spelling is
-    printed instead of rejected.
+    Returns 2 when the author row has a null tier. A missing score is
+    the bottom of the author's tier. On failure, stdout is empty and
+    stderr names the slug. When the encoded search leaves an empty
+    pool, the author spelling is printed instead of rejected.
     """
     parser = argparse.ArgumentParser(prog="pick.py")
     parser.add_argument("--model", required=True)

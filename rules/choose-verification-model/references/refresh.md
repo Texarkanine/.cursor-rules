@@ -16,7 +16,7 @@ A run from `rules/choose-verification-model` reads and writes that tree's `asset
 
 Pick merges the home directory on its own. A home `tiers.toml` overrides the tier of each model it lists. A model the file does not list keeps the shipped tier.
 
-Refresh reads `agent --list-models`, BenchLM category scores, the Cursor pricing page, and `tiers.toml`. Warnings go to stderr. Without the `agent` CLI, refresh warns once, skips the fill-in, and still writes the catalog.
+Refresh reads `agent --list-models`, BenchLM published overalls, the Cursor pricing page, and `tiers.toml`. Warnings go to stderr. Without the `agent` CLI, refresh warns once, skips the fill-in, and still writes the catalog.
 
 ## Tiers
 
@@ -42,6 +42,8 @@ If a model has fast, it has it at every effort. For a model in the `agent --list
 
 ## Mapping Overrides
 
-The catalog score is the BenchLM published overall, the top-level `displayScore` on the model. When that overall is missing, the score is the equal-weight mean of the agentic, coding, and reasoning category scores that are present. The nested `scores.displayScore` is a legacy field and is not read.
+The catalog score is the BenchLM published overall, the top-level `displayScore` on the model. Category cells are not a score. When that overall is missing, the catalog score stays null unless the mapping row has an interim score. Pick ranks a missing score at the bottom of that model's tier. The nested `scores.displayScore` is a legacy field and is not read.
 
-An interim score in `assets/mapping.json` is a guess. Refresh replaces it once BenchLM has a published overall or any of agentic, coding, or reasoning for that model. To onboard a model refresh cannot match, add its mapping row by hand, with an interim score when BenchLM has neither. `output_multiplier` is optional. When a row omits it, the base price is used as printed.
+An interim score in `assets/mapping.json` is a guess. Refresh replaces it once BenchLM has a published overall for that model. To onboard a model refresh cannot match, add its mapping row by hand, with an interim score when BenchLM has no overall. `output_multiplier` is optional. When a row omits it, the base price is used as printed.
+
+Refresh reads both the old `Model` / `Output` pricing tables and the current Grok Build bullet rows. A trailing vendor suffix such as `(OpenAI)` is stripped from the pricing name. `(Fast)` and `(fast mode)` stay.

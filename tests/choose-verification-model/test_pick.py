@@ -358,28 +358,57 @@ class PickTests(unittest.TestCase):
         )
         self.assertEqual(slug, "gpt-5.6-luna-medium-fast")
 
-    def test_null_tier_unknown_tier_and_null_score_are_never_printed(self):
-        """A slug with no usable tier or score stays out of the pool."""
+    def test_null_tier_and_unknown_tier_are_never_printed(self):
+        """A slug with no usable tier stays out of the pool."""
         models = {
             "author": _entry("mid", 50, 10),
             "null-tier": _entry(None, 99, 1),
             "missing-tier": _entry("nope", 99, 1),
-            "null-score": _entry("mid", None, 1),
             "valid": _entry("mid", 40, 50),
         }
         families = {
             "author": "grok",
             "null-tier": "claude",
             "missing-tier": "gemini",
-            "null-score": "gpt",
             "valid": "kimi",
         }
-        enabled = ["author", "null-tier", "missing-tier", "null-score", "valid"]
+        enabled = ["author", "null-tier", "missing-tier", "valid"]
         catalog = _catalog(models)
         mapping = _mapping(families)
         for seed in range(10):
             slug = select(catalog, mapping, "author", enabled, random.Random(seed))
             self.assertEqual(slug, "valid")
+
+    def test_null_score_ranks_one_below_the_worst_numeric_score(self):
+        """A missing score is the bottom of the tier, one dense rank below the worst number."""
+        models = {
+            "author": _entry("mid", 50, 10),
+            "null-score": _entry("mid", None, 1),
+            "worse": _entry("mid", 40, 50),
+        }
+        families = {"author": "grok", "null-score": "gpt", "worse": "kimi"}
+        enabled = ["author", "null-score", "worse"]
+        catalog = _catalog(models)
+        mapping = _mapping(families)
+        for seed in range(10):
+            slug = select(catalog, mapping, "author", enabled, random.Random(seed))
+            self.assertEqual(slug, "worse")
+
+    def test_null_score_is_eligible_when_it_is_one_rank_below(self):
+        """When the author holds the worst numeric score, a missing score is in the window."""
+        models = {
+            "author": _entry("mid", 40, 10),
+            "null-score": _entry("mid", None, 1),
+        }
+        families = {"author": "grok", "null-score": "gpt"}
+        slug = select(
+            _catalog(models),
+            _mapping(families),
+            "author",
+            ["author", "null-score"],
+            random.Random(1),
+        )
+        self.assertEqual(slug, "null-score")
 
     def test_null_cost_is_skipped_by_cheapest_and_allowed_in_the_window(self):
         """A null price drops out of the cost fallback and stays in the rank window."""
@@ -509,20 +538,31 @@ class PickTests(unittest.TestCase):
                 "peer",
             )
 
-    def test_null_tier_or_null_score_author_exits_2(self):
-        """An author with no usable tier or score is an error."""
+    def test_null_tier_author_exits_2(self):
+        """An author with no usable tier is an error."""
         enabled = ["author", "other"]
         families = {"author": "grok", "other": "claude"}
-        other = _entry("mid", 80, 1)
-        for author_entry in (_entry(None, 90, 1), _entry("mid", None, 1)):
-            code, stdout, stderr = _run(
-                _catalog({"author": author_entry, "other": other}),
-                _mapping(families),
-                ["--model", "author", "--reviewer-models", ",".join(enabled), "--seed", "1"],
-            )
-            self.assertEqual(code, 2)
-            self.assertEqual(stdout.strip(), "")
-            self.assertIn("author", stderr)
+        code, stdout, stderr = _run(
+            _catalog({"author": _entry(None, 90, 1), "other": _entry("mid", 80, 1)}),
+            _mapping(families),
+            ["--model", "author", "--reviewer-models", ",".join(enabled), "--seed", "1"],
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(stdout.strip(), "")
+        self.assertIn("author", stderr)
+
+    def test_null_score_author_ranks_at_the_bottom_of_the_tier(self):
+        """An author with no score still picks. The missing score is the bottom rank."""
+        enabled = ["author", "other"]
+        families = {"author": "grok", "other": "claude"}
+        code, stdout, stderr = _run(
+            _catalog({"author": _entry("mid", None, 1), "other": _entry("mid", 80, 1)}),
+            _mapping(families),
+            ["--model", "author", "--reviewer-models", ",".join(enabled), "--seed", "1"],
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(stdout.strip(), "other")
+        self.assertEqual(stderr.strip(), "")
 
 
 class EffortIdentityTests(unittest.TestCase):

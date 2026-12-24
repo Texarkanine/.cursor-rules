@@ -1,0 +1,1 @@
+Match models across CLI (agent --list-models), pricing, and BenchLM by word sets. Effort and -fast are stem parameters; has_fast is per model. Older Claude split Non-Reasoning vs -thinking. Tiers live only in assets/tiers.toml.

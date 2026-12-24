@@ -8,7 +8,12 @@ import re
 
 _LINK = re.compile(r"\[(.*)\]\([^)]*\)\Z")
 _SEPARATOR = re.compile(r":?-{3,}:?\Z")
-_CATEGORIES = ("agentic", "coding", "reasoning")
+_BULLET_PRICE = re.compile(
+    r"^\*\s+(.+?):\s+.*\boutput\s+(\$[\d.,]+|free)(?:/M)?\b",
+    re.IGNORECASE,
+)
+_TRAILING_PAREN = re.compile(r"^(.*?)\s+\(([^)]+)\)\s*$")
+_FAST_LABELS = {"fast", "fast mode"}
 _FAST_SUFFIX = "-fast"
 _THINKING_SUFFIX = "-thinking"
 _CURSOR_PREFIX = "cursor-"
@@ -109,11 +114,12 @@ def select(catalog, mapping, author, enabled, rng):
     copied onto the reviewer.
 
     Rank is dense rank by score inside the author's tier, best at
-    rank 1. The window is a different family, from one rank below the
-    author through the best in the tier. An empty window looks up one
-    tier and takes the cheapest different family, then the cheapest
-    slug in that tier. Those prices are the base output prices. When
-    every encoded step has left the pool empty, return the author
+    rank 1. A missing score is the bottom of that tier, one rank below
+    the worst numeric score. The window is a different family, from one
+    rank below the author through the best in the tier. An empty window
+    looks up one tier and takes the cheapest different family, then the
+    cheapest slug in that tier. Those prices are the base output prices.
+    When every encoded step has left the pool empty, return the author
     spelling instead of failing.
 
     After that choice, append ``-fast`` only when the author slug ended
@@ -142,8 +148,7 @@ def select(catalog, mapping, author, enabled, rng):
     def usable(stored):
         entry = models[stored]
         tier = entry["tier"]
-        score = entry["score"]
-        return tier is not None and tier in tier_order and score is not None
+        return tier is not None and tier in tier_order
 
     def family(stored):
         mapped = families.get(stored)
@@ -163,11 +168,24 @@ def select(catalog, mapping, author, enabled, rng):
     if author_stored not in rank_set:
         rank_set.append(author_stored)
 
-    distinct_scores = sorted(
-        {models[stored]["score"] for stored in rank_set}, reverse=True
+    numeric_scores = sorted(
+        {
+            models[stored]["score"]
+            for stored in rank_set
+            if models[stored]["score"] is not None
+        },
+        reverse=True,
     )
-    rank_of_score = {score: index + 1 for index, score in enumerate(distinct_scores)}
-    author_rank = rank_of_score[models[author_stored]["score"]]
+    rank_of_score = {score: index + 1 for index, score in enumerate(numeric_scores)}
+    bottom_rank = len(numeric_scores) + 1
+
+    def rank_of(stored):
+        score = models[stored]["score"]
+        if score is None:
+            return bottom_rank
+        return rank_of_score[score]
+
+    author_rank = rank_of(author_stored)
     window_limit = author_rank + 1
     window = []
     for stored in rank_set:
@@ -175,7 +193,7 @@ def select(catalog, mapping, author, enabled, rng):
             continue
         if family(stored) == author_family:
             continue
-        if rank_of_score[models[stored]["score"]] <= window_limit:
+        if rank_of(stored) <= window_limit:
             window.append(stored)
     if window:
         chosen = rng.choice(window)
@@ -262,20 +280,20 @@ def fill_mapping(listing: str, mapping, pricing_markdown: str, benchlm):
     separators. The family is the stem's first hyphen word after a
     leading ``cursor-``.
 
-    A BenchLM item is scored when it has a published overall or any of
-    the agentic, coding, and reasoning category scores. A stem with no
-    pricing match, no scored BenchLM match, or more than one is not
-    added, and a warning names it and the missing source.
+    A BenchLM item matches when its slug is present, even if it has no
+    published overall. A stem with no pricing match, no BenchLM match,
+    or more than one is not added, and a warning names it and the
+    missing source.
     """
     models = dict(mapping["models"])
     prices, _notes = _pricing_rows(pricing_markdown)
     names = [name for name in prices if "(" not in name]
-    scored = {}
+    matched = {}
     items = benchlm.get("items") if isinstance(benchlm, dict) else None
     for item in items or []:
         slug = item.get("slug")
-        if isinstance(slug, str) and _is_scored(benchlm, slug):
-            scored.setdefault(_slug_words(slug), []).append(slug)
+        if isinstance(slug, str):
+            matched.setdefault(_slug_words(slug), []).append(slug)
     warnings = []
     for stem, display in parse_listing(listing).items():
         if stem in models:
@@ -287,9 +305,9 @@ def fill_mapping(listing: str, mapping, pricing_markdown: str, benchlm):
             warnings.append(f"WARNING: unrecognized model {stem}: no pricing row")
             continue
         pricing_name = max(candidates, key=lambda name: (len(_words(name)), len(name)))
-        matches = scored.get(_slug_words(pricing_name), [])
+        matches = matched.get(_slug_words(pricing_name), [])
         if not matches:
-            warnings.append(f"WARNING: unrecognized model {stem}: no BenchLM score")
+            warnings.append(f"WARNING: unrecognized model {stem}: no BenchLM match")
             continue
         if len(matches) > 1:
             warnings.append(f"WARNING: unrecognized model {stem}: ambiguous BenchLM match")
@@ -362,15 +380,14 @@ def build_catalog(benchlm, pricing_markdown, mapping, previous, listing=None):
     parsed mapping and the catalog from the last refresh.
 
     The score is the BenchLM published overall, the top-level
-    ``displayScore``, stored to two decimal places. When that overall
-    is missing, the score is the equal-weight mean of the agentic,
-    coding, and reasoning category scores that are present, stored to
-    two decimal places the same way. The nested ``scores.displayScore``
-    is a legacy field and is not read. BenchLM does not encode
-    effort, so ``effort_encoded`` is false. An interim score is kept
-    only when the overall and all three categories are missing, and
-    replaced once an overall or any category appears. It does not
-    encode effort either, and it is stored to two decimal places too.
+    ``displayScore``, stored to two decimal places. Category cells are
+    not a score. The nested ``scores.displayScore`` is a legacy field
+    and is not read. BenchLM does not encode effort, so
+    ``effort_encoded`` is false. An interim score is kept only when
+    the overall is missing, and replaced once an overall appears. It
+    does not encode effort either, and it is stored to two decimal
+    places too. A missing overall and a missing interim leave
+    ``score`` null.
     ``tier_order`` and each existing tier are copied from
     ``previous``. A slug that was not in ``previous`` gets ``tier``
     null. Every row whose tier is null gets a ``must set tier``
@@ -401,12 +418,8 @@ def build_catalog(benchlm, pricing_markdown, mapping, previous, listing=None):
         if tier is None:
             warnings.append(f"WARNING: must set tier for {slug}")
         overall = _published_overall(benchlm, row.get("benchlm_slug"))
-        present = _category_values(benchlm, row.get("benchlm_slug"))
         if overall is not None:
             score = overall
-            source = "benchlm"
-        elif present:
-            score = round(sum(present) / len(present), 2)
             source = "benchlm"
         elif row.get("interim_score") is not None:
             score = round(row["interim_score"], 2)
@@ -414,7 +427,6 @@ def build_catalog(benchlm, pricing_markdown, mapping, previous, listing=None):
         else:
             score = None
             source = None
-            warnings.append(f"WARNING: must set interim score for {slug}")
         pricing_name = row.get("pricing_name")
         raw_price = prices.get(pricing_name) if pricing_name in prices else None
         if raw_price is None:
@@ -479,10 +491,33 @@ def _parse_price(cell):
     text = cell.strip().lstrip("$").replace(",", "")
     if not text:
         return None
+    if text.lower() == "free":
+        return 0.0
     try:
         return float(text)
     except ValueError:
         return None
+
+
+def _pricing_name(name):
+    """Return ``name`` without a trailing vendor suffix.
+
+    ``Composer 2.5 (Fast) (SpaceXSI)`` is ``Composer 2.5 (Fast)``.
+    ``(Fast)`` and ``(fast mode)`` stay, because those rows are the
+    fast price and must not become the base ``pricing_name``.
+    """
+    text = name.strip()
+    match = _TRAILING_PAREN.fullmatch(text)
+    if match and match.group(2).strip().lower() not in _FAST_LABELS:
+        return match.group(1).strip()
+    return text
+
+
+def _store_price(prices, notes, name, price, note):
+    if not name or name in prices:
+        return
+    prices[name] = price
+    notes[name] = note
 
 
 def _pricing_rows(markdown):
@@ -501,11 +536,20 @@ def _pricing_rows(markdown):
                 continue
             if model_at >= len(cells) or output_at >= len(cells):
                 continue
-            name = _model_name(cells[model_at])
-            if not name or name in prices:
-                continue
-            prices[name] = _parse_price(cells[output_at])
-            notes[name] = cells[-1] if cells else ""
+            name = _pricing_name(_model_name(cells[model_at]))
+            _store_price(
+                prices,
+                notes,
+                name,
+                _parse_price(cells[output_at]),
+                cells[-1] if cells else "",
+            )
+    for line in markdown.splitlines():
+        match = _BULLET_PRICE.match(line.strip())
+        if not match:
+            continue
+        name = _pricing_name(match.group(1))
+        _store_price(prices, notes, name, _parse_price(match.group(2)), "")
     return prices, notes
 
 
@@ -516,12 +560,6 @@ def _item(benchlm, benchlm_slug):
         if item.get("slug") == benchlm_slug:
             return item
     return None
-
-
-def _is_scored(benchlm, benchlm_slug):
-    return _published_overall(benchlm, benchlm_slug) is not None or bool(
-        _category_values(benchlm, benchlm_slug)
-    )
 
 
 def _published_overall(benchlm, benchlm_slug):
@@ -538,15 +576,3 @@ def _published_overall(benchlm, benchlm_slug):
     if isinstance(score, bool) or not isinstance(score, (int, float)):
         return None
     return round(float(score), 2)
-
-
-def _category_values(benchlm, benchlm_slug):
-    item = _item(benchlm, benchlm_slug)
-    if item is None:
-        return []
-    categories = (item.get("scores") or {}).get("displayCategoryScores") or {}
-    return [
-        categories[key]
-        for key in _CATEGORIES
-        if categories.get(key) is not None
-    ]
