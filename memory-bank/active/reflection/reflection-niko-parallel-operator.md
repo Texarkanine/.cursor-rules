@@ -1,6 +1,6 @@
 ---
 task_id: niko-parallel-operator
-date: 2026-12-23
+date: 2026-12-24
 complexity_level: 3
 ---
 
@@ -8,51 +8,48 @@ complexity_level: 3
 
 ## Summary
 
-Designed, built, and refined `/nk-operator` (`rulesets/niko/skills/nk-operator/SKILL.md`), its phase-split wave execution loop (`references/wave-loop.md`), its open-ended Playbill Definition of Done architecture (`references/dod/{draft,basic}-workflow.md`, `references/landing/{auto-merge,serial-merge,wave-branch}.md`, `assets/playbill-skill-template.md`), the bundled `/gh-open-pr` skill (`rules/gh-open-pr/SKILL.md` and `rulesets/niko/skills/gh-open-pr` symlink), and foundational Level 4 rework and archive routing in `niko/SKILL.md` and `niko-archive/SKILL.md`. Both the initial Level 3 build and the 15-point Level 2 rework passed `make test` and semantic QA on the first pass.
+Designed, built, and refined `/nk-operator` (`rulesets/niko/skills/nk-operator/SKILL.md`), its phase-split wave execution loop (`references/wave-loop.md`), its open-ended Playbill Definition of Done architecture (`references/dod/{draft,basic}-workflow.md`, `references/landing/{auto-merge,serial-merge,wave-branch}.md`, `assets/playbill-skill-template.md`), the bundled `/gh-open-pr` skill (`rules/gh-open-pr/SKILL.md` and `rulesets/niko/skills/gh-open-pr` symlink), and foundational Level 4 rework and archive routing in `niko/SKILL.md` and `niko-archive/SKILL.md`. Across the initial Level 3 build, the 15-point design review rework, and the PR #144 review rework, all `make test` checks and semantic QA passes succeeded.
 
 ## Requirements vs Outcome
 
-Every requirement in `projectbrief.md` (including the 15-item `## Rework` specification) was delivered:
+Every requirement in `projectbrief.md` (including both `## Rework` sections) was delivered:
 
 - **Field learnings from #119 synthesized:** Standard L4 `milestones.md` DAG wave tracking, fresh Worker context windows across natural Niko breakpoints, skill-first subagent dispatch (`"Never compete with a skill's own instructions when launching a subagent"`), worktree isolation, permanent branches (`never pass --delete-branch`), setup-agnostic memory, base-branch rebase reconciliation, and `CLOSE_CANDIDATE` / `DEFERRED` pre-build dispositions are all encoded in `/nk-operator` and its references.
 - **Minimal core Niko touch surface & L1–L4 worker support (`milestones-lifecycle-table`, `single-complexity-source`, `l4-rework-in-niko`):**
   - `rulesets/niko/niko/memory-bank/active/milestones.mdc` is untouched against `main` (keeping vanilla L4's single-checkout `L1/L2/L3 scoped — not itself L4` rule intact as the recursive base-case, while `/nk-operator` explicitly allows worker tasks in isolated worktrees to classify and run as L1–L4).
   - `rulesets/niko/skills/niko-archive/SKILL.md` identifies `milestones.md` presence as Level 4 in two lines.
   - `rulesets/niko/skills/niko/SKILL.md` routes an all-`[x]` L4 task to `Step 3a` (`Determine Disposition`) and folds the `milestones.md` rework procedure into `Step 3b: Clear Stale State` with **zero new nodes** in the state-machine flowchart.
-- **Open-ended Playbill, on-demand Landing references, and long-session context anchoring:**
-  - Playbills pair `Workflow: <slug>` (`references/dod/<slug>-workflow.md`) with non-strict `Slot Overrides` (template in `assets/playbill-skill-template.md`).
-  - Built-in wave landing modes (`auto-merge`, `serial-merge`, `wave-branch`) live in separate on-demand files under `references/landing/`, while `none` and `/<skill-name>` are handled inline in `basic-workflow.md` Step 4.
-  - One-time startup/planning (Steps 0–3 in `nk-operator/SKILL.md`) is separated from the ongoing wave execution loop (`references/wave-loop.md`, Steps 4–7), and both DoD workflows re-read `references/wave-loop.md` and `memory-bank/active/milestones.md` at Step 4 so the Operator's hard boundaries and 2-line Subagent Dispatch template stay anchored at the bottom of context across 12–20 milestones.
+- **Outcome-oriented Playbill, DoD, and Landing contracts (PR #144 rework):**
+  - `/nk-operator` requires established external task definitions (GitHub issues, PRs, Jira tickets, etc.) and resolves the Playbill's `Workflow` to a concrete `<workflow-path>` once in Step 2.2 (stored in `projectbrief.md` and loaded directly by `wave-loop.md` Step 6.1).
+  - Worker worktrees always branch from `origin/<base>` (never from unmerged predecessor branches), clearing any inherited `memory-bank/active/` on creation and gating initial `/niko` dispatch on the coordinator's launch record; dependent DAG branches pause until their prerequisite PR merges into `<base>`, and `DEFERRED` milestones stay unchecked until the Director resolves them.
+  - `draft-workflow.md` and `basic-workflow.md` drop duplicate `## Prerequisites` blocks, harvest reflections by checking for `reflection-*.md` on disk, dispatch `/<OpenPR-skill>`, and return from Step 4 to `Step 6.2` in `wave-loop.md`.
+  - `gh-open-pr/SKILL.md`, `auto-merge.md`, and `serial-merge.md` state idempotent, outcome-oriented contracts rather than text polling loops or exhaustive CLI error trees.
 
 ## Plan Accuracy
 
-Both the initial Revision 7 plan and the 4-unit rework plan in `tasks.md` executed in sequence without mid-build reordering or scope adjustments. All 15 design review items (`milestones-lifecycle-table`, `single-complexity-source`, `l4-rework-in-niko`, `step-heading-granularity`, `delete-branch-phrasing`, `on-demand-landing-modes`, `landing-modes-references-vs-skills`, `entry-skill-description`, `skill-invocation-phrasing`, `beyond-disk-discovery`, `omit-local-memory-mention`, `playbill-format-placement`, `diagram-type-and-legend`, `copy-proven-patterns`, and `long-session-context-anchor`) mapped 1:1 to concrete file edits verified by `make test`.
+The initial Revision 7 plan and the 15-point rework plan executed cleanly; during the PR #144 rework cycle, four preflight passes tightened the state-transition invariants in `wave-loop.md` (`DEFERRED` resolution and dependent handling, initial Worker launch tracking via `progress.md` / `activeContext.md` rather than `memory-bank/active/` absence, and `wave-branch` independence validation) before Build and QA passed on the first attempt.
 
 ## Creative Phase Review
 
-The creative phase decisions (`creative-pluggable-parallel-operator.md` and `creative-naming-and-plugin-packaging.md`) held up cleanly and were sharpened during the post-build `/nk-chat` review:
+The creative phase decisions (`creative-pluggable-parallel-operator.md` and `creative-naming-and-plugin-packaging.md`) held up cleanly and were sharpened during post-build reviews:
 
-- **Recursive base-case vs. worktree isolation:** Vanilla `/niko` L4 forbids L4 sub-milestones because everything shares a single checkout (`memory-bank/active/milestones.md`), whereas `/nk-operator` provisions an isolated git worktree per milestone (`<worktree-path>/memory-bank/active/`), allowing worker tasks to run at any level L1–L4 while vanilla `/niko` inside that worktree enforces the L1–L3 base-case.
-- **Operator-side wave policy (`references/landing/<mode>.md`) vs. Worker-side single-checkout skills (`/<skill-name>`):** Keeping multi-worktree landing strategies as on-demand references under `nk-operator` avoids polluting the global skill catalog while still allowing any `/<skill-name>` override.
+- **Recursive base-case vs. worktree isolation:** Vanilla `/niko` L4 forbids L4 sub-milestones because everything shares a single checkout (`memory-bank/active/milestones.md`), whereas `/nk-operator` provisions an isolated git worktree per milestone (`<worktree-path>/memory-bank/active/`), allowing worker tasks to run at any level L1–L4.
+- **Base-only branching across waves:** Not every Playbill advances dependent waves without human intervention — when a Playbill stops at open or draft PRs (`draft` or `Landing: none`), pausing dependent DAG branches until the Director merges prerequisite PRs into `<base>` is far cleaner and safer than stacking worktrees onto unmerged predecessor branches with dirty ephemeral state.
 
 ## Build & QA Observations
 
-Both Build passes and both semantic QA runs (`muse-spark-1.3-high`) passed on the first attempt with zero blocking findings and all 132 unit tests + symlink and README link checks green.
-
-## Cross-Phase Analysis
-
-Using `/nk-chat` after the initial build to walk through 15 concrete design questions with the Director before archiving caught subtle prompt-engineering issues that static checks cannot see: compound step headings that couple section titles to implementation details, `:::class` legend entries invisible in rendered SVGs, "from disk" wording that would cause Operators to paste Jira/GitHub tickets into subagent prompts, and context-window drift across 12–20 milestone sessions.
+All three Build passes and all three semantic QA passes succeeded on the first attempt with zero blocking findings and all 132 unit tests + symlink and README link checks green.
 
 ## Insights
 
 ### Technical
-- **Phase-splitting long-running orchestrator skills prevents context drift (`long-session-context-anchor`):** In a 12–20 milestone `/nk-operator` session, startup/planning instructions (Steps 0–3 and slot catalog tables) run only once on Turn 1. Splitting the recurring wave loop (Steps 4–7) and the 2-line Subagent Dispatch template into a ~60-line `references/wave-loop.md` — and re-reading it at the end of each DoD workflow — gives `/nk-operator` the same structural context re-anchoring that `/niko` gets from `level{1,2,3,4}-workflow.md` phase transitions.
-- **Step headings should name the functional stage, not the compound implementation (`step-heading-granularity`):** Headings like `### Step 2: Archive` and `### Step 3: Open Pull Request` remain stable when internal sub-steps evolve, whereas compound headings (`### Step 2: Harvest Worker Reflections and Archive`) break cross-references whenever internals change.
-- **Copy proven `/niko` structures verbatim (`copy-proven-patterns`, `skill-invocation-phrasing`, `diagram-type-and-legend`):** Reusing `niko/SKILL.md`'s exact `Step 0: Ensure Memory Bank`, `How to Navigate`, and `Step 1: Detect Active State` blocks, standardizing every subagent spawn on `` Run the `/<skill-name>` skill ``, and keying `Workflow Phases` legends to visible role emojis (`🐱`, `🐈`, `🔌`, `🧑‍💻`) keeps the entire ruleset uniform for both agents and human readers.
+- **Prompts enter context on every turn — prescribe outcomes, not text while-loops:** Unlike code, every branch in a prompt pays a recurring context-window tax. Stating the target invariant (`ensure an open pull request for the current branch against <base> exists in the requested state`, `ensure all auto-merge pull requests in the wave finish landing before Step 7 removes their worktrees`) is both shorter and more reliable than spelling out shell polling loops or corner-case recovery trees.
+- **Resolve paths and slot overrides at the Playbill boundary:** Resolving `Workflow` to `<workflow-path>` once in `nk-operator/SKILL.md` Step 2.2 (and storing `<workflow-path>` and effective `Slot Mappings` in `projectbrief.md`) frees `wave-loop.md` and the DoD workflows from hardcoding path templates or default skill names.
+- **Never use `memory-bank/active/` absence in a worktree as a proxy for "worker never launched":** Because `draft` workflows intentionally leave `memory-bank/active/` on feature branches (which can occasionally merge into `<base>`) and `basic` workflows delete `memory-bank/active/` before Step 6 marks the milestone `- [x]`, the coordinator's own `progress.md` / `activeContext.md` launch record — paired with clearing inherited `<worktree-path>/memory-bank/active/` at worktree creation — is the reliable source of truth.
 
 ### Process
-- **Folding L4 rework into `Step 3b` instead of adding `Step 2b`:** Whenever a new branch in a state machine performs the same structural transition as an existing node (`projectbrief.md` update + stale-file cleanup + commit → `Step 7`), handling the file-presence delta inside the existing step (`Step 3b`) preserves full capability without adding nodes or crossing subgraph edges in the central router chart.
+- **Pre-build preflight catches state-machine re-entry races in orchestrator prompts:** Running `/niko-preflight` on the PR #144 rework caught subtle multi-worker re-entry races (append-only `DEFERRED` logs, double-launching in-flight siblings on return to Step 4, and `wave-branch` dependency deadlocks) before a single workflow file was edited.
 
 ### Million-Dollar Question
 
-Treating `/nk-operator` from the start as a two-layer prompt matching `/niko`'s own split — an entrypoint/planner (`nk-operator/SKILL.md`, Steps 0–3) that transitions into a compact, reloadable phase loop (`references/wave-loop.md`, Steps 4–7) with on-demand `references/dod/<slug>-workflow.md` and `references/landing/<mode>.md` — is the exact shape we arrived at after this rework.
+Treating `/nk-operator` from the start as a two-layer prompt matching `/niko`'s own split — an entrypoint/planner (`nk-operator/SKILL.md`, Steps 0–3) that validates external tickets and resolves the Playbill into `projectbrief.md`, paired with a compact, reloadable phase loop (`references/wave-loop.md`, Steps 4–7) and outcome-oriented DoD/landing references — is the exact architecture we arrived at.

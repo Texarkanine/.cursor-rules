@@ -1,21 +1,11 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** QA - COMPLETE (PASS)
+**Phase:** REFLECT COMPLETE
 
 ## What Was Done
-- Modified files:
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rules/gh-open-pr/SKILL.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/SKILL.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/assets/playbill-skill-template.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/wave-loop.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/landing/auto-merge.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/landing/serial-merge.md`
-  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/landing/wave-branch.md`
-- Key implementation decisions:
-  - Built Units 1–4 to plan with zero deviations; `make test` passes (132 unit tests + symlink and README link checks).
+- Updated `memory-bank/active/reflection/reflection-niko-parallel-operator.md` to capture the PR #144 review rework (outcome-oriented idempotent `/gh-open-pr`, `serial-merge`, and `auto-merge` guidance, base-only worktree branching, external ticket requirement, Playbill `<workflow-path>` resolution in `projectbrief.md`, `/<OpenPR-skill>` dispatch, `Step 6.2` DoD continuation, and coordinator-tracked initial Worker launch).
+- Reconciled `memory-bank/productContext.md`, `memory-bank/systemPatterns.md`, and `memory-bank/techContext.md` against `.cursor/skills/shared/niko/references/core/reconcile-persistent.md` (all three skipped with standing-contract probe receipts).
 
 ## Next Step
-- Run `/niko-qa` via a verification subagent to validate the build before `/niko-reflect`.
+- Run `/niko-archive` to create the archive document and finalize the current project.
