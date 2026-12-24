@@ -1,0 +1,11 @@
+PASS
+
+## Level 2 QA, PR #144 rework
+
+All four units match the Revision 4 plan, and all nine refinements are present in the canonical files. No blocking findings.
+
+## Advisories
+
+- **Low — clean worktree on early closure.** `wave-loop.md` Step 4.2 removes inherited `memory-bank/active/` without a commit, and the `CLOSE_CANDIDATE` path in Step 5.2 runs no PR skill. Step 7.1 then expects an empty `git status` and does not say what to do otherwise. No work is lost: the check fails safe and the Operator can commit and continue.
+- **Low — `--draft` lives in a shell comment.** In `rules/gh-open-pr/SKILL.md` Step 5, draft is the default state, but the literal `gh pr create` line opens a ready pull request. The flag appears only in a trailing comment. The step's lead sentence states the correct default.
+- **Low — README input requirement.** `rulesets/niko/README.md` introduces `/nk-operator` without saying that tasks need an external definition. The skill itself stops chat-only tasks in Step 2.1.

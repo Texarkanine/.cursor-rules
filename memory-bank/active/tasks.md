@@ -156,4 +156,12 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
+
+## QA Results
+
+PASS. No blocking findings. Three low advisories are recorded in `.qa-validation-status`:
+
+- A worktree closed early as `CLOSE_CANDIDATE` can be dirty when Step 7.1 checks it.
+- `rules/gh-open-pr/SKILL.md` Step 5 shows `--draft` only in a trailing shell comment, although draft is the default.
+- `rulesets/niko/README.md` does not mention the external task definition requirement.
