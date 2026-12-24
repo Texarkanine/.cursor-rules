@@ -231,6 +231,27 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Keying Step 5.1 on `<worktree-path>/memory-bank/active/` absence gives a simple on-disk test separating newly provisioned worktrees from already in-flight workers.
 
+## 2026-12-24 - PREFLIGHT (RUN 3 — REVISION 3 PLAN) - COMPLETE (FAIL (fixable))
+
+* Work completed
+    - Checked the Revision 3 plan against the nine canonical files, the nine PR #144 refinements, and the Run 2 findings. No plan edits applied.
+* Decisions made
+    - `FAIL (fixable)` — two Unit 3 wording gaps need re-planning before Build: dropping a `DEFERRED` milestone strands its dependents, and an absent `memory-bank/active/` does not reliably mean the Worker has not started.
+    - Units 1, 2, and 4 are acceptable as written. Three advisories are recorded in `.preflight-status`.
+* Insights
+    - `memory-bank/active/` is tracked, so a new worktree can inherit a finished task's state from the base branch. Four of the last 60 first-parent commits on `main` contain it.
+
+## 2026-12-24 - PLAN (REVISION 4 — RUN 3 FIXES) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/tasks.md` Unit 3 to resolve both Run 3 findings and Advisory 1.
+* Decisions made
+    - When dropping a `DEFERRED` milestone, either drop its dependents or remove the dependency edge in `milestones.md` per the Director's instruction; when resuming, pass the Director's guidance into the Worker prompt.
+    - Clear any inherited `<worktree-path>/memory-bank/active/` when creating a worktree from `origin/<base>`, and gate Step 5.1 initial launch on whether an initial launch is recorded in `progress.md` / `activeContext.md`.
+* Insights
+    - Recording the initial Worker launch in `progress.md` / `activeContext.md` and clearing inherited `memory-bank/active/` on worktree creation avoids relying on `memory-bank/active/` presence as a proxy for launch state.
+
+
 
 
 
