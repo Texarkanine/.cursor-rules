@@ -1,0 +1,1 @@
+Prompts in rules/ and rulesets/ enter context on every turn: state intended outcomes rather than text while-loops, exhaustive corner-case branches, or obvious CLI commands; prescribe exact commands only for batching or non-obvious Chesterton's fences.

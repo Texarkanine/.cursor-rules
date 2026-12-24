@@ -162,6 +162,20 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Splitting one-time startup/planning (`nk-operator/SKILL.md` Steps 0–3) from the recurring wave loop (`references/wave-loop.md` Steps 4–7, reloaded at the end of each DoD workflow) gives long-running `/nk-operator` sessions the same context re-anchoring that `/niko` gets from level workflow phase transitions.
 
+## 2026-12-24 - REWORK (PR #144 REVIEW) - INITIATED
+
+* Work completed
+    - Initiated rework on `niko-parallel-operator` (prior cycle classified at Level 2; initial task cycle classified at Level 3) to address the 16 valid findings from PR #144 review (collapsed into 9 outcome-oriented refinements across `rules/gh-open-pr/SKILL.md`, `rulesets/niko/skills/nk-operator/SKILL.md`, `references/wave-loop.md`, `references/dod/{draft,basic}-workflow.md`, and `references/landing/{auto-merge,serial-merge}.md`).
+* Decisions made
+    - State intended outcomes rather than text while-loops, corner-case branches, or obvious CLI commands in `serial-merge.md`, `auto-merge.md`, and `gh-open-pr/SKILL.md`.
+    - Milestones never branch off unmerged predecessor branches: every worker worktree branches from `origin/<base>`, and dependent milestones pause until their prerequisite PR merges into `<base>`.
+    - `/nk-operator` requires established external task definitions (GitHub issues, PRs, Jira tickets, etc.) rather than inline chat task definitions.
+    - Resolve the DoD workflow file path once during Playbill resolution into `projectbrief.md` and load that resolved path in `wave-loop.md` Step 6.1.
+    - Drop the redundant `## Prerequisites` blocks from `draft-workflow.md` and `basic-workflow.md`, put the `milestones.md` check first in `wave-loop.md` `Worker /niko Complete`, key reflection harvesting on `reflection-*.md` presence, use `/<OpenPR-skill>`, and return from DoD Step 4 to `Step 6.2` in `wave-loop.md`.
+* Insights
+    - Unlike code, every line of a prompt enters the context window; stating the required outcome and invariant rather than enumerating CLI retry loops keeps orchestrator prompts both shorter and more resilient.
+
+
 
 
 

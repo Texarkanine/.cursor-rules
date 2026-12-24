@@ -70,3 +70,29 @@ Refine `/nk-operator`, its DoD and Landing references, and `niko/SKILL.md` per t
    - Use single-stage functional step headings (`Step 0: Ensure Memory Bank`, `Step 1: Detect Active State`, `Step 2: Clarify Wave and Playbill`, `Step 3: Plan Milestones`, `Step 4: Provision Worktrees`, `Step 5: Drive Worker Windows`, `Step 6: Execute DoD Workflow`, `Step 7: Capstone Archive`; `Step 1: Local Review`, `Step 2: Harvest Reflections` / `Step 2: Archive`, `Step 3: Open Pull Request`, `Step 4: Record Result` / `Step 4: Landing`).
    - Split the ongoing wave execution loop (Steps 4–7) and a compact copy of the Operator Hard Boundaries + 2-line Subagent Dispatch Contract into `rulesets/niko/skills/nk-operator/references/wave-loop.md`, loaded upon entering Step 4 (or on active-wave re-entry in Step 1), and have `draft-workflow.md` and `basic-workflow.md` Step 4 re-read `.cursor/skills/shared/nk-operator/references/wave-loop.md` and `memory-bank/active/milestones.md` when returning to `/nk-operator`.
 
+## Rework (PR #144 Review)
+
+Address the 16 accepted findings from [PR #144](https://github.com/Texarkanine/.cursor-rules/pull/144) across 9 outcome-oriented refinements:
+
+1. **DoD Return Target & Remove Redundant `## Prerequisites` (Items 1, 15):**
+   - In `draft-workflow.md` and `basic-workflow.md` Step 4, change `return to /nk-operator Step 6` to `continue at Step 6.2 in wave-loop.md`.
+   - Remove the redundant `## Prerequisites` section from `draft-workflow.md` and `basic-workflow.md`, and in `wave-loop.md` Step 5.2 state `Worker /niko Complete` with the `milestones.md` check first (`If milestones.md exists in the worktree, every milestone is - [x] and no sub-run is active; otherwise activeContext.md records REFLECT COMPLETE or a Level 1 .qa-validation-status starts with PASS`).
+2. **Use Resolved `OpenPR` Slot Skill (Items 3, 9):**
+   - Replace hardcoded `/gh-open-pr` with `/<OpenPR-skill>` in the dispatch prompts of `draft-workflow.md` Step 3, `basic-workflow.md` Step 3, and `wave-loop.md` Step 7.3.
+3. **Outcome-Oriented `serial-merge.md` and `auto-merge.md` (Items 4, 10, 11):**
+   - In `serial-merge.md`, state the outcome cleanly without CLI micromanagement or post-archive `/niko rework`: before merging `<pr>`, ensure it is up-to-date with `<base>`, mergeable, and passing all checks (if behind or conflicting with `<base>`, spawn a Worker window in the worktree to update onto `origin/<base>`, resolve conflicts under TDD, pass tests, and push; if checks fail or merge is blocked, escalate to the Director). Drop Step 4's separate sibling-rebase step since Step 2 handles each PR when its turn arrives.
+   - In `auto-merge.md` and `wave-loop.md` Step 7.1, state the intended outcome without text while-loops: enable auto-merge (`gh pr merge <pr> --auto --squash`) and ensure all auto-merge PRs in the wave finish landing (reconciling any open wave PR that becomes behind or conflicting after a sibling merges) before Step 7 removes their worktrees, escalating to the Director if a PR is blocked by failing checks.
+4. **Wave Loop Continuation on `CLOSE_CANDIDATE` vs `DEFERRED` (Items 5, 14):**
+   - In `wave-loop.md` Step 5.2: for `CLOSE_CANDIDATE` (already resolved on `<base>` or invalid with no dependent milestones), log in `progress.md`, write `reflection-<milestone-id>.md`, mark `- [x]` in `milestones.md`, report to the Director, and return to **Step 4**. For `DEFERRED`, log in `progress.md`, leave the milestone unchecked (`- [ ]`) so dependent milestones stay blocked, report to the Director for disposition, and return to **Step 4** for any other unblocked branches.
+5. **Idempotent `/gh-open-pr` Outcome (Items 6, 7):**
+   - In `rules/gh-open-pr/SKILL.md` Step 5, state the idempotent contract: ensure the branch's pull request against `<base>` exists in the requested state (`draft` by default, or `non-draft` / `ready`) with the current title and body — creating it if none exists, or updating the existing pull request's title and body (and marking it ready when `non-draft` is requested on a draft PR).
+6. **Artifact-Driven Reflection Harvest (Item 8):**
+   - In `draft-workflow.md` Step 2 and `basic-workflow.md` Step 2.1, key on file presence: if `memory-bank/active/reflection/reflection-*.md` exists in the worker worktree, copy it into the coordinator's `memory-bank/active/reflection/`; otherwise write `reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files.
+7. **Never Branch Milestones Off Unmerged Predecessors (Items 12, 13):**
+   - In `wave-loop.md` Step 4.1 and `basic-workflow.md` Step 4.1, remove branching from unmerged predecessor branches: every worker worktree branches from `origin/<base>`. If a milestone in `milestones.md` depends on a predecessor whose PR is not yet merged into `<base>`, pause that dependent DAG branch until the predecessor merges into `<base>`; when all unblocked work in the wave reaches its Playbill stop, report to the Director and wait for prerequisite PR(s) to merge before continuing.
+8. **Resolve DoD Workflow Path Once in the Playbill (Item 16):**
+   - Resolve `Workflow` to a concrete file path once during Playbill resolution in `nk-operator/SKILL.md` Step 2.2 and record that path in `memory-bank/active/projectbrief.md`. In `wave-loop.md` Step 6.1 (and the `Workflow Phases` diagram), load the resolved workflow path recorded in `projectbrief.md`.
+9. **Require External Task Definitions for `/nk-operator` (Item 17):**
+   - In `nk-operator/SKILL.md` (`Role Hierarchy`, `Subagent Dispatch Contract`, and `Step 2`), state that `/nk-operator` requires established external task definitions (GitHub issues, pull requests, Jira tickets, etc.) that workers can fetch for themselves; the Director may provide handling color/constraints in chat, but inline-only task definitions are not valid inputs (stop and direct the caller to use regular `/niko` or create tickets first).
+
+
