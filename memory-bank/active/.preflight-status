@@ -1,0 +1,17 @@
+FAIL (fixable)
+
+## Level 2 preflight
+
+The current cycle is Level 2. Planning is complete. All four units change skill wording or reference prose in nine existing canonical files. No executable work, change-detector tests, or test-order swaps were found. The planned `make test` targets exist. The plan covers all nine refinements in outline, but the following cases need changes before Build.
+
+## Findings
+
+1. **High — Deferred work is still eligible.** Unit 3 returns to `wave-loop.md` Step 4 with `DEFERRED` unchecked. Step 4.1 selects every unchecked root, and Step 5.1 launches each provisioned worktree. Deferring root A therefore blocks its children but can immediately relaunch A, including after re-entry. Exclude unresolved deferrals from selection and dispatch using the recorded disposition in `progress.md`. Continue independent work; when only blocked work remains, wait for the Director or prerequisite merge instead of relaunching or archiving.
+2. **High — `wave-branch` cannot satisfy a dependency on `<base>`.** In Units 2–4, if B needs A's changes, `basic-workflow.md` Step 3 skips A's PR, `wave-branch.md` merges A only into the coordinator, and Step 7.3 cannot open the aggregate PR until B completes. B either starts without A or waits forever. At Playbill validation, reject this combination before provisioning and ask the Director to split the wave or choose a landing mode that puts A on `<base>` first. Keep independent `wave-branch` waves valid.
+3. **High — The authoritative routing map omits the new paths.** `nk-operator/SKILL.md` declares the chart authoritative. Unit 2 only deletes the slug from S6 and the legend. `Stopped` still has no `CLOSE_CANDIDATE` or `DEFERRED` route to S4, and S4 has no wait path for unchecked but blocked work. Add those transitions, including resumption after disposition or merge, and show S6 loading the resolved path from `projectbrief.md` as required by refinement 8.
+4. **High — The advertised override can violate the requested PR state.** Units 2–4 check installation, then dispatch the resolved skill. `basic-workflow.md` explicitly offers `/github-open-a-pull-request-gh`, but that skill requires `--draft`. It cannot fulfill `non-draft` for basic or aggregate PRs. Restrict that example to draft use and require the selected skill to support the requested spec before starting the wave. Leave the legacy skill untouched.
+5. **Medium — Updating metadata does not ensure the requested state.** Unit 1 promises an open PR against `<base>` in the requested state, but its existing-PR path only updates title/body and promotes drafts. A ready PR requested as draft stays ready; an unrelated base can also be selected by branch alone. Scope the match to an open PR for the intended head and base, and require convergence in both directions or an explicit stop on a mismatch. Do not report success for the wrong state or target.
+
+## Advisory
+
+Make `progress.md` the single source for resuming a milestone by recording one compact receipt per transition: milestone ID, disposition, worker branch, PR or evidence, and what would unblock it. Step 1 reconciles the latest receipt with the worktree and PR; Step 4 uses that same receipt to decide eligibility. Keep `milestones.md` as the existing checkbox DAG. This would distinguish “DoD finished” from “changes available on base” across restarts without a new state file, at the cost of standardizing the existing progress entries.

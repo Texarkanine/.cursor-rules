@@ -193,6 +193,25 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Resolving `<workflow-path>` once in `nk-operator/SKILL.md` Step 2.2 and storing it in `projectbrief.md` eliminates the need for `wave-loop.md` to know how workflow slugs map to file paths.
 
+## 2026-12-24 - PREFLIGHT - COMPLETE
+
+* Work completed
+    - Checked the four Level 2 rework units against the nine canonical files, the approved refinements, and downstream skill contracts. No TDD edits applied.
+* Decisions made
+    - `FAIL (fixable)` — re-plan deferred work selection, dependent `wave-branch` milestones, chart routing, `OpenPR` compatibility, and existing PR state reconciliation before Build.
+* Insights
+    - A checked milestone can satisfy its Playbill before its changes reach the base branch. An unchecked milestone can be deferred. Neither checkbox alone determines dispatch eligibility.
+
+## 2026-12-24 - PLAN (REVISION 2 — PREFLIGHT FIXES) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/tasks.md` to address all five Preflight Run 1 findings across Units 1–4.
+* Decisions made
+    - Exclude `DEFERRED` and unmerged-predecessor milestones in `wave-loop.md` Step 4.1, require independent milestones for `Landing: wave-branch`, remove draft-only `/github-open-a-pull-request-gh` from `basic-workflow.md`'s non-draft `OpenPR` options, add the `CLOSE_CANDIDATE / DEFERRED` and blocked-wait transitions to `nk-operator/SKILL.md`'s `Workflow Phases` diagram, and converge existing PR draft/ready state in `rules/gh-open-pr/SKILL.md`.
+* Insights
+    - Requiring predecessors to be both `- [x]` in `milestones.md` and merged into `<base>` before Step 4.1 selects a dependent milestone makes the base-only branching invariant self-consistent across all Playbills.
+
+
 
 
 
