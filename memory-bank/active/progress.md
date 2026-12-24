@@ -152,6 +152,17 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - The rework's drift class (stale links, mixed dispatch phrasings) is exactly what the deferred preflight advisory (machine-checkable Playbill contract probe) would catch; that probe remains a future-task decision, not a QA blocker.
 
+## 2026-12-23 - REFLECT (REWORK) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/reflection/reflection-niko-parallel-operator.md` with outcomes and insights from the 15-point rework cycle.
+    - Reconciled persistent memory bank files (`productContext.md`, `systemPatterns.md`, `techContext.md`); all three skipped with standing-contract probe receipts.
+* Decisions made
+    - No persistent memory-bank file edits needed: `references/wave-loop.md`, `references/landing/*.md`, and `assets/playbill-skill-template.md` follow existing conventions in `systemPatterns.md` and `techContext.md`.
+* Insights
+    - Splitting one-time startup/planning (`nk-operator/SKILL.md` Steps 0–3) from the recurring wave loop (`references/wave-loop.md` Steps 4–7, reloaded at the end of each DoD workflow) gives long-running `/nk-operator` sessions the same context re-anchoring that `/niko` gets from level workflow phase transitions.
+
+
 
 
 
