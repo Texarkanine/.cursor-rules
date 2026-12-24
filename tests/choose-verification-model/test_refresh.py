@@ -56,39 +56,29 @@ def _previous(models, tier_order=("low", "high")):
 
 
 class RefreshTests(unittest.TestCase):
-    def test_mean_of_three_categories_sets_benchlm_source(self):
-        """Agentic, coding, and reasoning present: score is their mean."""
+    def test_category_scores_without_an_overall_leave_the_score_null(self):
+        """Agentic, coding, and reasoning are not a published overall."""
         catalog, warnings = build_catalog(
             _benchlm({"m": {"agentic": 10, "coding": 20, "reasoning": 30}}),
             "| Model | Output |\n| --- | --- |\n| Row | $5 |\n",
             _mapping({"slug": {"family": "a", "pricing_name": "Row", "benchlm_slug": "m"}}),
             _previous({"slug": {"tier": "low"}}),
         )
-        self.assertEqual(catalog["models"]["slug"]["score"], 20)
-        self.assertEqual(catalog["models"]["slug"]["score_source"], "benchlm")
+        self.assertIsNone(catalog["models"]["slug"]["score"])
+        self.assertIsNone(catalog["models"]["slug"]["score_source"])
         self.assertFalse(catalog["models"]["slug"]["effort_encoded"])
-        self.assertEqual(warnings, [])
+        self.assertNotIn("interim", " ".join(warnings))
 
-    def test_repeating_mean_is_stored_to_two_decimal_places(self):
-        """70, 74, and 73.9 average to 72.6333... and are stored as 72.63."""
-        catalog, _warnings = build_catalog(
-            _benchlm({"m": {"agentic": 70, "coding": 74, "reasoning": 73.9}}),
-            "| Model | Output |\n| --- | --- |\n| Row | $5 |\n",
-            _mapping({"slug": {"family": "a", "pricing_name": "Row", "benchlm_slug": "m"}}),
-            _previous({"slug": {"tier": "low"}}),
-        )
-        self.assertEqual(catalog["models"]["slug"]["score"], 72.63)
-
-    def test_null_reasoning_is_left_out_of_the_mean(self):
-        """A null category is skipped. The other two are averaged."""
+    def test_null_reasoning_does_not_create_a_score(self):
+        """A missing category is not averaged into a catalog score."""
         catalog, _warnings = build_catalog(
             _benchlm({"m": {"agentic": 10, "coding": 30, "reasoning": None}}),
             "| Model | Output |\n| --- | --- |\n| Row | $5 |\n",
             _mapping({"slug": {"family": "a", "pricing_name": "Row", "benchlm_slug": "m"}}),
             _previous({"slug": {"tier": "low"}}),
         )
-        self.assertEqual(catalog["models"]["slug"]["score"], 20)
-        self.assertEqual(catalog["models"]["slug"]["score_source"], "benchlm")
+        self.assertIsNone(catalog["models"]["slug"]["score"])
+        self.assertIsNone(catalog["models"]["slug"]["score_source"])
 
     def test_interim_score_kept_when_every_category_is_null(self):
         """No category scores: the mapping's interim score is the score."""
@@ -111,8 +101,8 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(catalog["models"]["slug"]["score_source"], "interim")
         self.assertNotIn("interim", " ".join(warnings))
 
-    def test_interim_score_replaced_when_a_category_appears(self):
-        """A later refresh with any category drops the interim score."""
+    def test_interim_score_kept_when_only_a_category_appears(self):
+        """A category cell is not a published overall, so the interim stays."""
         mapping = _mapping(
             {
                 "slug": {
@@ -125,21 +115,35 @@ class RefreshTests(unittest.TestCase):
         )
         previous = _previous({"slug": {"tier": "low"}})
         pricing = "| Model | Output |\n| --- | --- |\n| Row | $5 |\n"
-        first, _warnings = build_catalog(
-            _benchlm({"m": {"agentic": None, "coding": None, "reasoning": None}}),
-            pricing,
-            mapping,
-            previous,
-        )
-        self.assertEqual(first["models"]["slug"]["score_source"], "interim")
-        second, warnings = build_catalog(
+        catalog, warnings = build_catalog(
             _benchlm({"m": {"agentic": 12, "coding": None, "reasoning": None}}),
             pricing,
             mapping,
             previous,
         )
-        self.assertEqual(second["models"]["slug"]["score"], 12)
-        self.assertEqual(second["models"]["slug"]["score_source"], "benchlm")
+        self.assertEqual(catalog["models"]["slug"]["score"], 7)
+        self.assertEqual(catalog["models"]["slug"]["score_source"], "interim")
+        self.assertNotIn("interim", " ".join(warnings))
+
+    def test_interim_score_replaced_when_an_overall_appears(self):
+        """A later refresh with a published overall drops the interim score."""
+        mapping = _mapping(
+            {
+                "slug": {
+                    "family": "a",
+                    "pricing_name": "Row",
+                    "benchlm_slug": "m",
+                    "interim_score": 7,
+                }
+            }
+        )
+        previous = _previous({"slug": {"tier": "low"}})
+        pricing = "| Model | Output |\n| --- | --- |\n| Row | $5 |\n"
+        bench = _benchlm({"m": {"agentic": None, "coding": None, "reasoning": None}})
+        bench["items"][0]["displayScore"] = 81.2
+        catalog, warnings = build_catalog(bench, pricing, mapping, previous)
+        self.assertEqual(catalog["models"]["slug"]["score"], 81.2)
+        self.assertEqual(catalog["models"]["slug"]["score_source"], "benchlm")
         self.assertNotIn("interim", " ".join(warnings))
 
     def test_published_overall_replaces_the_category_mean(self):
@@ -168,8 +172,8 @@ class RefreshTests(unittest.TestCase):
         )
         self.assertEqual(catalog["models"]["slug"]["score"], 82.72)
 
-    def test_null_overall_keeps_the_category_mean(self):
-        """A null published overall leaves the three-category mean in place."""
+    def test_null_overall_leaves_the_score_null(self):
+        """A null published overall does not fall back to the category mean."""
         bench = _benchlm({"m": {"agentic": 10, "coding": 20, "reasoning": 30}})
         bench["items"][0]["displayScore"] = None
         catalog, _warnings = build_catalog(
@@ -178,11 +182,11 @@ class RefreshTests(unittest.TestCase):
             _mapping({"slug": {"family": "a", "pricing_name": "Row", "benchlm_slug": "m"}}),
             _previous({"slug": {"tier": "low"}}),
         )
-        self.assertEqual(catalog["models"]["slug"]["score"], 20)
-        self.assertEqual(catalog["models"]["slug"]["score_source"], "benchlm")
+        self.assertIsNone(catalog["models"]["slug"]["score"])
+        self.assertIsNone(catalog["models"]["slug"]["score_source"])
 
     def test_legacy_nested_display_score_is_not_the_overall(self):
-        """scores.displayScore is the legacy field. The mean still applies."""
+        """scores.displayScore is the legacy field. Categories are not a score."""
         bench = _benchlm({"m": {"agentic": 10, "coding": 20, "reasoning": 30}})
         bench["items"][0]["scores"]["displayScore"] = 77
         catalog, _warnings = build_catalog(
@@ -191,7 +195,7 @@ class RefreshTests(unittest.TestCase):
             _mapping({"slug": {"family": "a", "pricing_name": "Row", "benchlm_slug": "m"}}),
             _previous({"slug": {"tier": "low"}}),
         )
-        self.assertEqual(catalog["models"]["slug"]["score"], 20)
+        self.assertIsNone(catalog["models"]["slug"]["score"])
 
     def test_published_overall_beats_interim_when_categories_are_null(self):
         """An overall with no category cells replaces an interim score."""
@@ -216,8 +220,8 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(catalog["models"]["slug"]["score_source"], "benchlm")
         self.assertNotIn("interim", " ".join(warnings))
 
-    def test_missing_category_and_interim_warns(self):
-        """Neither a category nor an interim score: score stays null."""
+    def test_missing_overall_and_interim_leaves_the_score_null(self):
+        """No published overall and no interim: score stays null, with no interim warning."""
         catalog, warnings = build_catalog(
             _benchlm({}),
             "| Model | Output |\n| --- | --- |\n| Row | $5 |\n",
@@ -235,7 +239,7 @@ class RefreshTests(unittest.TestCase):
         )
         self.assertIsNone(catalog["models"]["slug"]["score"])
         self.assertIsNone(catalog["models"]["slug"]["score_source"])
-        self.assertIn("WARNING: must set interim score for slug", warnings)
+        self.assertNotIn("WARNING: must set interim score for slug", warnings)
 
     def test_shared_benchlm_slug_shares_score_not_price(self):
         """Two Cursor slugs mapped to one BenchLM item share its score."""
@@ -247,8 +251,10 @@ class RefreshTests(unittest.TestCase):
                 "| Slow | $2.5 |",
             ]
         )
+        bench = _benchlm({"shared": {"agentic": 10, "coding": 20, "reasoning": 30}})
+        bench["items"][0]["displayScore"] = 20
         catalog, _warnings = build_catalog(
-            _benchlm({"shared": {"agentic": 10, "coding": 20, "reasoning": 30}}),
+            bench,
             pricing,
             _mapping(
                 {
@@ -366,6 +372,50 @@ class RefreshTests(unittest.TestCase):
         self.assertFalse(catalog["models"]["plain"]["has_fast"])
         self.assertEqual(warnings, [])
 
+    def test_bullet_pricing_row_sets_the_output_cost(self):
+        """A Grok Build bullet row stores the output price."""
+        pricing = (
+            "* Widget (Acme): input $1/M, cache write -, cache read $0.1/M, output $5/M\n"
+        )
+        catalog, warnings = build_catalog(
+            _benchlm({"m": {"agentic": 1, "coding": 1, "reasoning": 1}}),
+            pricing,
+            _mapping({"slug": {"family": "a", "pricing_name": "Widget", "benchlm_slug": "m"}}),
+            _previous({"slug": {"tier": "low"}}),
+        )
+        self.assertEqual(catalog["models"]["slug"]["output_cost_per_million"], 5)
+        self.assertNotIn("WARNING: must set cost for slug", warnings)
+
+    def test_bullet_fast_row_marks_has_fast_and_keeps_the_base_price(self):
+        """A vendor-suffixed (Fast) bullet sets has_fast. Cost stays the base price."""
+        pricing = "\n".join(
+            [
+                "* Widget (Acme): input $1/M, cache write -, cache read $0.1/M, output $10/M",
+                "* Widget (Fast) (Acme): input $2/M, cache write -, cache read $0.2/M, output $40/M",
+            ]
+        )
+        catalog, warnings = build_catalog(
+            _benchlm({"m": {"agentic": 1, "coding": 1, "reasoning": 1}}),
+            pricing,
+            _mapping({"widget": {"family": "a", "pricing_name": "Widget", "benchlm_slug": "m"}}),
+            _previous({"widget": {"tier": "low"}}),
+        )
+        self.assertEqual(catalog["models"]["widget"]["output_cost_per_million"], 10)
+        self.assertTrue(catalog["models"]["widget"]["has_fast"])
+        self.assertNotIn("WARNING: must set cost for widget", warnings)
+
+    def test_bullet_free_output_is_zero(self):
+        """An output price of free is stored as 0."""
+        pricing = "* Ember (Meta): input free, cache write -, cache read free, output free\n"
+        catalog, warnings = build_catalog(
+            _benchlm({"m": {"agentic": 1, "coding": 1, "reasoning": 1}}),
+            pricing,
+            _mapping({"slug": {"family": "a", "pricing_name": "Ember", "benchlm_slug": "m"}}),
+            _previous({"slug": {"tier": "low"}}),
+        )
+        self.assertEqual(catalog["models"]["slug"]["output_cost_per_million"], 0)
+        self.assertNotIn("WARNING: must set cost for slug", warnings)
+
     def test_missing_price_row_warns_and_stores_null(self):
         """A pricing name with no row leaves the cost null."""
         catalog, warnings = build_catalog(
@@ -429,17 +479,20 @@ class RefreshTests(unittest.TestCase):
         def cats(score):
             return {"agentic": score, "coding": score, "reasoning": score}
 
+        bench = _benchlm(
+            {
+                "author-m": cats(80),
+                "same-m": cats(90),
+                "trap-m": cats(10),
+                "gap-m": cats(50),
+                "want-m": cats(40),
+                "costly-m": cats(70),
+            }
+        )
+        for item in bench["items"]:
+            item["displayScore"] = item["scores"]["displayCategoryScores"]["coding"]
         catalog, warnings = build_catalog(
-            _benchlm(
-                {
-                    "author-m": cats(80),
-                    "same-m": cats(90),
-                    "trap-m": cats(10),
-                    "gap-m": cats(50),
-                    "want-m": cats(40),
-                    "costly-m": cats(70),
-                }
-            ),
+            bench,
             pricing,
             mapping,
             {
@@ -579,20 +632,32 @@ class FillTests(unittest.TestCase):
         self.assertEqual(mapping["models"]["claude-4.6-opus"]["benchlm_slug"], "claude-opus-4-6")
         self.assertNotIn("claude-opus-5", mapping["models"])
         self.assertEqual(
-            warnings, ["WARNING: unrecognized model claude-opus-5: no BenchLM score"]
+            warnings, ["WARNING: unrecognized model claude-opus-5: no BenchLM match"]
         )
 
-    def test_unscored_benchlm_item_is_not_a_match(self):
-        """No category scores and no published overall: the item is ignored."""
+    def test_unscored_benchlm_item_is_still_a_match(self):
+        """A BenchLM item with no published overall still names the mapping row."""
         mapping, warnings = _fill(
             [("claude-fable-5-low", "Claude Fable 5 1M Low (NO ZDR)")],
             ["Claude Fable 5"],
             {"claude-fable-5": _UNSCORED},
         )
-        self.assertNotIn("claude-fable-5", mapping["models"])
-        self.assertEqual(
-            warnings, ["WARNING: unrecognized model claude-fable-5: no BenchLM score"]
+        self.assertEqual(warnings, [])
+        self.assertEqual(mapping["models"]["claude-fable-5"]["benchlm_slug"], "claude-fable-5")
+
+    def test_bullet_pricing_name_strips_the_vendor_suffix(self):
+        """GPT-6.3 Astra (OpenAI) is the pricing name GPT-6.3 Astra."""
+        bench = _benchlm({"gpt-6-3-astra": _SCORED})
+        bench["items"][0]["displayScore"] = 95.2
+        mapping, warnings = fill_mapping(
+            _listing([("gpt-6.3-astra-high", "GPT-6.3 Astra High")]),
+            {"models": {}},
+            "* GPT-6.3 Astra (OpenAI): input $8/M, cache write $10/M, cache read $0.4/M, output $40/M\n",
+            bench,
         )
+        self.assertEqual(warnings, [])
+        self.assertEqual(mapping["models"]["gpt-6.3-astra"]["pricing_name"], "GPT-6.3 Astra")
+        self.assertEqual(mapping["models"]["gpt-6.3-astra"]["benchlm_slug"], "gpt-6-3-astra")
 
     def test_published_overall_without_categories_is_a_match(self):
         """A published overall with null category cells is a scored BenchLM item."""
@@ -688,7 +753,7 @@ class FillTests(unittest.TestCase):
             warnings,
             [
                 "WARNING: unrecognized model gpt-5.1: no pricing row",
-                "WARNING: unrecognized model gpt-5-mini: no BenchLM score",
+                "WARNING: unrecognized model gpt-5-mini: no BenchLM match",
             ],
         )
 

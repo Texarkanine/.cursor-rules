@@ -74,8 +74,9 @@ class ShippedTests(unittest.TestCase):
         """Catalog entries have the schema keys. Families are non-empty.
 
         The ladder is C, B, A, S from lowest to highest. Each shipped
-        slug has a score and a tier on that ladder, or the tier never.
-        The letters themselves are hand-assigned and are not locked.
+        slug has a tier on that ladder, or the tier never. A missing
+        score is allowed. The letters themselves are hand-assigned and
+        are not locked.
         """
         mapping = _load("mapping.json")
         catalog = _load("catalog.json")
@@ -93,7 +94,7 @@ class ShippedTests(unittest.TestCase):
             self.assertTrue(family)
         for slug in SPAWNABLE + SOMETIMES:
             entry = catalog["models"][model_key(slug)]
-            self.assertIsNotNone(entry["score"])
+            self.assertTrue(entry["score"] is None or isinstance(entry["score"], (int, float)))
 
     def test_catalog_tiers_match_tiers_toml(self):
         """A catalog tier is the hand-set tier. Pick reads the catalog."""
@@ -185,7 +186,7 @@ class ShippedTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), before)
 
     def test_sol_author_prints_gemini_4_argon(self):
-        """A Sol author prints Argon, so this row is tier A."""
+        """A Sol author prints Argon, so this row is tier A or S."""
         slug = select(
             _load("catalog.json"),
             _load("mapping.json"),
@@ -195,8 +196,8 @@ class ShippedTests(unittest.TestCase):
         )
         self.assertEqual(slug, "gemini-4-argon-medium")
 
-    def test_opus_author_does_not_select_gemini_4_argon(self):
-        """Opus stays Opus, so Argon is not tier S."""
+    def test_opus_author_prints_gemini_4_argon(self):
+        """Opus prints Argon, so this row is tier S."""
         slug = select(
             _load("catalog.json"),
             _load("mapping.json"),
@@ -204,10 +205,10 @@ class ShippedTests(unittest.TestCase):
             ["claude-opus-5-5-medium", "gemini-4-argon-medium"],
             random.Random(0),
         )
-        self.assertEqual(slug, "claude-opus-5-5-medium")
+        self.assertEqual(slug, "gemini-4-argon-medium")
 
-    def test_gemini_3_8_flash_does_not_select_gemini_4_argon(self):
-        """Two Gemini rows do not review each other."""
+    def test_gemini_3_8_flash_prints_gemini_4_argon(self):
+        """A Flash author prints Argon, so this row is tier S."""
         slug = select(
             _load("catalog.json"),
             _load("mapping.json"),
@@ -215,7 +216,7 @@ class ShippedTests(unittest.TestCase):
             ["gemini-3.8-flash-high", "gemini-4-argon-medium"],
             random.Random(0),
         )
-        self.assertEqual(slug, "gemini-3.8-flash-high")
+        self.assertEqual(slug, "gemini-4-argon-medium")
 
     def test_fast_sol_author_prints_gemini_4_argon_without_fast(self):
         """A fast Sol author prints Argon without -fast."""
@@ -445,7 +446,7 @@ class ShippedTests(unittest.TestCase):
         self.assertEqual(slug, "gemini-3.8-flash-high")
 
     def test_gas_rows_are_placeable(self):
-        """Carbon is S, Neon and Argon are A, and Hydrogen is B.
+        """Carbon and Argon are S, Neon is A, and Hydrogen is B.
 
         Each row has a BenchLM score, so that author does not exit 2.
         The numeric score is not locked.
@@ -454,7 +455,7 @@ class ShippedTests(unittest.TestCase):
         expected = {
             "gemini-4-carbon": "S",
             "gemini-4-neon": "A",
-            "gemini-4-argon": "A",
+            "gemini-4-argon": "S",
             "gemini-4-hydrogen": "B",
         }
         for stem, tier in expected.items():
