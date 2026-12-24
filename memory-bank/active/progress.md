@@ -251,6 +251,15 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Recording the initial Worker launch in `progress.md` / `activeContext.md` and clearing inherited `memory-bank/active/` on worktree creation avoids relying on `memory-bank/active/` presence as a proxy for launch state.
 
+## 2026-12-24 - PREFLIGHT (RUN 4 — REVISION 4 PLAN) - COMPLETE (PASS WITH ADVISORY)
+
+* Work completed
+    - Checked all four Level 2 units against the nine canonical files, downstream Niko contracts, and the previous findings. No plan edits were needed.
+* Decisions made
+    - `PASS WITH ADVISORY` — both Run 3 findings are resolved. Recorded non-blocking suggestions for worktree cleanup, input documentation, and capstone recovery.
+* Insights
+    - The coordinator's launch record answers whether a Worker started. The worker's active files describe its task, not its launch history.
+
 
 
 
