@@ -184,6 +184,16 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Level 2 provides a linear plan and preflight check while `progress.md` preserves the earlier Level 3 cycle for final `/niko-archive` routing.
 
+## 2026-12-24 - PLAN (PR #144 REWORK) - COMPLETE
+
+* Work completed
+    - Authored the 4-unit Level 2 rework plan in `memory-bank/active/tasks.md` covering `rules/gh-open-pr/SKILL.md`, `rulesets/niko/skills/nk-operator/SKILL.md`, `assets/playbill-skill-template.md`, `references/wave-loop.md`, `references/dod/{draft,basic}-workflow.md`, and `references/landing/{auto-merge,serial-merge,wave-branch}.md`.
+* Decisions made
+    - Removed redundant `## Prerequisites` blocks from `draft-workflow.md` and `basic-workflow.md` and collapsed `serial-merge.md` Steps 2–4 into 3 outcome-oriented steps so the rework reduces net prompt size while closing all 16 valid PR findings.
+* Insights
+    - Resolving `<workflow-path>` once in `nk-operator/SKILL.md` Step 2.2 and storing it in `projectbrief.md` eliminates the need for `wave-loop.md` to know how workflow slugs map to file paths.
+
+
 
 
 
