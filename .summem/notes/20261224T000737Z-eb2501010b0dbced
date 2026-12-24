@@ -1,0 +1,1 @@
+choose-verification-model: catalog score is the BenchLM published overall only. A missing overall stays null and pick ranks that row at the bottom of its tier. Pricing parser reads Grok Build bullet rows and strips vendor suffixes.
