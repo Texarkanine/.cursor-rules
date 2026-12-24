@@ -140,6 +140,18 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Splitting Steps 4–7 into `references/wave-loop.md` (~60 lines) and re-reading it upon DoD workflow completion keeps the Operator's hard boundaries and 2-line Subagent Dispatch template anchored at the bottom of context across 12–20 milestones without reloading one-time startup/planning steps.
 
+## 2026-12-23 - QA (REWORK) - COMPLETE (PASS)
+
+* Work completed
+    - Ran semantic QA over the Units 1–4 rework build against `tasks.md` (plan), `projectbrief.md` (Rework requirements), and `systemPatterns.md`.
+    - Verified mechanical gates: `make test` passes (`check-ruleset-symlinks.sh`, `check-ruleset-readme-links.sh`, 132 `choose-verification-model` unit tests, 0 errors).
+    - Verified all 15 design review items: `milestones.mdc` zero diff against `main`; 2-line Level 4 check in `niko-archive/SKILL.md` intact; `niko/SKILL.md` carries zero new flowchart nodes with the `milestones.md` rework branch folded into `Step 3b`; `landing-modes.md` deleted and replaced by on-demand `references/landing/{auto-merge,serial-merge,wave-branch}.md` with the never-delete-branches invariant and no `--delete-branch=false`; dispatch standardized on `Run the /<skill-name> skill`; `beyond-disk-discovery` phrasing with no machine-local memory mention; Playbill template extracted to `assets/playbill-skill-template.md`; `Workflow Phases` emoji legend; single-stage headings; `wave-loop.md` split with DoD Step 4 re-anchoring; `README.md` relinked.
+    - Verified invariants: canonical-only edits (`rules/`, `rulesets/`); `.cursor/`, `.claude/`, and `rules/github-open-a-pull-request-gh/SKILL.md` untouched; no TODO/placeholder debris; no parenthetical headings.
+* Decisions made
+    - Verdict PASS: implementation is acceptable as-is with zero blocking findings and zero advisories carried as QA debt.
+* Insights
+    - The rework's drift class (stale links, mixed dispatch phrasings) is exactly what the deferred preflight advisory (machine-checkable Playbill contract probe) would catch; that probe remains a future-task decision, not a QA blocker.
+
 
 
 

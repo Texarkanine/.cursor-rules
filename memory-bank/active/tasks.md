@@ -141,4 +141,4 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA (PASS — all 15 rework items verified, make test clean; see .qa-validation-status)
