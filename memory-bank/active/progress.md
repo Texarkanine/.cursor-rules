@@ -211,6 +211,27 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Requiring predecessors to be both `- [x]` in `milestones.md` and merged into `<base>` before Step 4.1 selects a dependent milestone makes the base-only branching invariant self-consistent across all Playbills.
 
+## 2026-12-24 - PREFLIGHT (RUN 2 — REVISION 2 PLAN) - COMPLETE (FAIL (fixable))
+
+* Work completed
+    - Checked the Revision 2 plan against the nine canonical files, the nine PR #144 refinements, and the five Run 1 findings. No plan edits applied.
+* Decisions made
+    - `FAIL (fixable)` — two Unit 3 gaps need re-planning before Build: a `DEFERRED` entry is never cleared after the Director's disposition, and Step 5.1 can launch a second Worker for a milestone already in flight.
+    - Run 1 findings 2–5 are resolved; finding 1 is partly resolved. Four advisories are recorded in `.preflight-status`.
+* Insights
+    - `progress.md` is append-only, so the presence of an entry cannot stand for current state. Eligibility must read the latest disposition.
+
+## 2026-12-24 - PLAN (REVISION 3 — RUN 2 FIXES) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/tasks.md` (Units 1 and 3) to resolve both Run 2 findings and fold in the three low-cost advisories.
+* Decisions made
+    - Key `DEFERRED` exclusion in Step 4.1 on the milestone's latest disposition in `progress.md` and specify how the Director's "drop/close" vs "resume" decision updates `progress.md` and `milestones.md`.
+    - Restrict Step 5.1 initial `/niko` dispatch to newly provisioned worktrees where `<worktree-path>/memory-bank/active/` is absent so in-flight worktrees are never double-launched on return to Step 4.
+* Insights
+    - Keying Step 5.1 on `<worktree-path>/memory-bank/active/` absence gives a simple on-disk test separating newly provisioned worktrees from already in-flight workers.
+
+
 
 
 
