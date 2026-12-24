@@ -4,7 +4,7 @@ globs: memory-bank/active/projectbrief.md
 
 # Project Brief
 
-The "Project Brief" is the current session deliverable: user story & requirements. This serves as the "north star" to guide all development in the current session.
+The "Project Brief" is the canonical specification for the current task: the operator-approved user story, requirements, constraints, and acceptance criteria. It serves as the "north star" that guides development and as the authoritative statement of intent when verifying or reviewing the change.
 
 ## File
 
