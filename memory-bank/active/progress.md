@@ -260,6 +260,17 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - The coordinator's launch record answers whether a Worker started. The worker's active files describe its task, not its launch history.
 
+## 2026-12-24 - BUILD (PR #144 REWORK) - COMPLETE
+
+* Work completed
+    - Executed Units 1–4 across `rules/gh-open-pr/SKILL.md` and `rulesets/niko/skills/nk-operator/**` (`SKILL.md`, `assets/playbill-skill-template.md`, `references/wave-loop.md`, `references/dod/{draft,basic}-workflow.md`, and `references/landing/{auto-merge,serial-merge,wave-branch}.md`).
+    - Verified `make test` (`check-ruleset-symlinks.sh`, `check-ruleset-readme-links.sh`, and 132 `choose-verification-model` unit tests OK).
+* Decisions made
+    - Built strictly to the Revision 4 plan with zero deviations.
+* Insights
+    - Removing the duplicate `## Prerequisites` blocks from `draft-workflow.md` and `basic-workflow.md` and collapsing `serial-merge.md` to 3 outcome-oriented steps reduced total prompt line count while closing all 16 valid PR findings.
+
+
 
 
 

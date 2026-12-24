@@ -5,7 +5,7 @@ disable-model-invocation: true
 ---
 # Playbill: my-team-dod
 
-- **Workflow:** `basic`
+- **Workflow:** `basic` (or an explicit workflow file path)
 - **Slot Overrides:**
   - `LocalReview`: `/code-review`, `/slobac-audit`
   - `Landing`: `auto-merge`

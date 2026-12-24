@@ -27,7 +27,7 @@ No new executable behavior.
   - `rules/gh-open-pr/SKILL.md`
 - No tests: prose/policy artifact
 
-1. [ ] In `## Preparation and Pull Request Creation` Step 5 of `rules/gh-open-pr/SKILL.md`, replace the split `gh pr create` / `gh pr edit` sub-cases with an outcome-oriented idempotent step:
+1. [x] In `## Preparation and Pull Request Creation` Step 5 of `rules/gh-open-pr/SKILL.md`, replace the split `gh pr create` / `gh pr edit` sub-cases with an outcome-oriented idempotent step:
    - Ensure an open pull request for the current branch against `<base>` exists in the requested state (`draft` by default, or `non-draft` / `ready`) with `<conventional-title>` and `${TEMPFILE}` as its body:
      - If no open pull request exists for the current branch against `<base>`, create it (`gh pr create --base "<base>" --title "<conventional-title>" --body-file "${TEMPFILE}"`, adding `--draft` when the spec is `draft`).
      - If an open pull request `<pr>` already exists for the current branch against `<base>`, update its title and body (`gh pr edit <pr> --title "<conventional-title>" --body-file "${TEMPFILE}"`) and converge its state if needed (`gh pr ready <pr>` when `non-draft` is requested on a draft PR; `gh pr ready <pr> --undo` when `draft` is requested on a ready PR).
@@ -39,7 +39,7 @@ No new executable behavior.
   - `rulesets/niko/skills/nk-operator/assets/playbill-skill-template.md`
 - No tests: prose/policy artifact
 
-1. [ ] In `rulesets/niko/skills/nk-operator/SKILL.md`:
+1. [x] In `rulesets/niko/skills/nk-operator/SKILL.md`:
    - Under `## Role Hierarchy and Hard Boundaries` (`Director` row), state that the Director supplies established external tasks/tickets (GitHub issues, pull requests, Jira tickets, etc.) and Playbill, confirms the wave plan preview, and resolves escalated `BLOCKED`, `CLOSE_CANDIDATE`, `DEFERRED`, or product-fork decisions.
    - Under `## Subagent Dispatch Contract` (`2. Include only what the worker cannot discover for itself` → `Initial kickoff intent`), state: `Pass the external ticket/task identifier (plus any handling color from the Director), "Treat the task definition as approved intent", and "If investigation shows the issue is already resolved on <base> or invalid, stop before building and report CLOSE_CANDIDATE or DEFERRED with evidence instead of opening a pull request."`
    - Under `## Playbill Resolution and Slot Catalog`:
@@ -55,7 +55,7 @@ No new executable behavior.
        - Resolve `Workflow` to its concrete `<workflow-path>`, read the workflow's `## Default Slot Mappings`, apply any Playbill `Slot Overrides`, and verify that `<workflow-path>` and every skill (`/<skill-name>`) in the effective slot table exist in the harness environment and support the workflow's required slot specs (for example, `basic` requires an `OpenPR` skill that supports `non-draft` PRs, and `Landing: wave-branch` requires all milestones in the wave to be independent roots since milestones only merge into `<base>` at Step 7).
        - 🛑 If `<workflow-path>` or any configured skill is missing or incompatible with the wave/workflow, stop and ask the Director before creating branches or worktrees.
    - In `## Step 3: Plan Milestones` (`2. Write Coordinator Memory Bank Files`), record the wave scope, resolved `<workflow-path>` and effective `Slot Mappings`, and `<base>` branch in `memory-bank/active/projectbrief.md`.
-2. [ ] In `rulesets/niko/skills/nk-operator/assets/playbill-skill-template.md`, show `- **Workflow:** basic` (or an explicit workflow file path) so Playbill authors see both options at the point of definition.
+2. [x] In `rulesets/niko/skills/nk-operator/assets/playbill-skill-template.md`, show `- **Workflow:** basic` (or an explicit workflow file path) so Playbill authors see both options at the point of definition.
 
 ### 3. Refine `wave-loop.md` for Base-Only Branching, `CLOSE_CANDIDATE` vs `DEFERRED` Eligibility, L4 Completion Ordering, and Resolved Workflow Loading — prose/policy
 
@@ -63,13 +63,13 @@ No new executable behavior.
   - `rulesets/niko/skills/nk-operator/references/wave-loop.md`
 - No tests: prose/policy artifact
 
-1. [ ] In `## Step 4: Provision Worktrees`:
+1. [x] In `## Step 4: Provision Worktrees`:
    - In `1.`, read `memory-bank/active/milestones.md` and `memory-bank/active/progress.md`:
      - If all milestones in `memory-bank/active/milestones.md` are `- [x]`, go to **Step 7**.
      - Select all unchecked `- [ ]` milestones whose latest disposition in `progress.md` is not an unresolved `DEFERRED` and whose DAG predecessors are `- [x]` and either merged into `<base>` or completed as `CLOSE_CANDIDATE`.
      - Never branch a milestone worktree from an unmerged predecessor branch. If a predecessor's `auto-merge` pull request is still pending checks, let it finish landing (reconciling if needed) before launching its dependents. Otherwise, when an unchecked milestone's predecessor has an open pull request not yet merged into `<base>` or a milestone's latest disposition in `progress.md` is an unresolved `DEFERRED`, keep that milestone and its downstream DAG branch paused; when no unblocked milestones remain to provision or drive, report to the Director which pull request(s) must merge into `<base>` or which `DEFERRED` milestone needs disposition, and stop and wait. (When the Director resolves a `DEFERRED` milestone: if dropped/closed, log the resolution in `progress.md`, write `reflection-<milestone-id>.md`, mark the milestone `- [x]` in `milestones.md`, and per the Director's instruction either drop its dependent milestones the same way or remove the dependency from `## Execution Order` in `milestones.md`; if resumed with guidance, log the resolution in `progress.md` so it is no longer `DEFERRED` and pass the Director's guidance in a fresh Worker window in Step 5.)
    - In `2.`, for each selected ready milestone without a worktree, branch strictly from `origin/<base>` (`git --no-pager fetch origin <base> && git --no-pager worktree add -b <branch-name> <worktree-path> origin/<base>`), remove any inherited `<worktree-path>/memory-bank/active/`, run any environment bootstrap in `memory-bank/techContext.md`, and record `<worktree-path>` and `<branch-name>` in `progress.md` and `activeContext.md`.
-2. [ ] In `## Step 5: Drive Worker Windows` (`1. Launch Initial Worker Window` and `2. Handle Each Natural Stop`):
+2. [x] In `## Step 5: Drive Worker Windows` (`1. Launch Initial Worker Window` and `2. Handle Each Natural Stop`):
    - In `1.`, launch an initial `/niko` Worker window only for provisioned milestones that have no initial launch recorded in `progress.md` / `activeContext.md`, and record that launch in `progress.md` and `activeContext.md`; milestones already launched continue under `2. Handle Each Natural Stop`.
    - In `2.`, separate `CLOSE_CANDIDATE` and `DEFERRED` handling:
      - Verify the worker's evidence. If a ticket targets an unused production symbol that is still referenced by tests, instruct the worker to move the test-only symbol into the test suite and remove it from production code rather than closing without a pull request.
@@ -79,9 +79,9 @@ No new executable behavior.
      - If `<worktree-path>/memory-bank/active/milestones.md` exists: every milestone is `- [x]` and no sub-run is active.
      - Otherwise: `<worktree-path>/memory-bank/active/activeContext.md` records `REFLECT COMPLETE`, or `<worktree-path>/memory-bank/active/progress.md` records `Level 1` and `.qa-validation-status` starts with `PASS`.
      - Go to **Step 6** for this milestone.
-3. [ ] In `## Step 6: Execute DoD Workflow`:
+3. [x] In `## Step 6: Execute DoD Workflow`:
    - In `1. Run DoD Workflow`, read the coordinator's `memory-bank/active/projectbrief.md` for the resolved DoD `<workflow-path>`, effective `Slot Mappings`, and `<base>` branch, then load `<workflow-path>` and execute it.
-4. [ ] In `## Step 7: Capstone Archive`:
+4. [x] In `## Step 7: Capstone Archive`:
    - In `1. Remove Worker Worktrees`, ensure any pending `auto-merge` pull requests in the wave have finished landing before removing their worktrees, then verify `git -C <worktree-path> --no-pager status --porcelain` is empty and remove each completed worker worktree (`git --no-pager worktree remove <worktree-path>`), never deleting local or remote branches.
    - In `3. Open Aggregate Wave PR (only when Landing is wave-branch)`, invoke the resolved `OpenPR` skill (`Run the /<OpenPR-skill> skill (non-draft)`) on the coordinator's orchestration branch against `<base>`.
 
@@ -95,7 +95,7 @@ No new executable behavior.
   - `rulesets/niko/skills/nk-operator/references/landing/wave-branch.md`
 - No tests: prose/policy artifact
 
-1. [ ] In `rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md`:
+1. [x] In `rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md`:
    - Remove the redundant `## Prerequisites` section.
    - In `### Step 2: Harvest Reflections`, key on file presence:
      1. When `memory-bank/active/reflection/reflection-*.md` exists in the worker's worktree, copy those file(s) into the coordinator's `memory-bank/active/reflection/`.
@@ -103,7 +103,7 @@ No new executable behavior.
      3. Leave `memory-bank/active/` intact in the worker's worktree.
    - In `### Step 3: Open Pull Request`, change `Run the /gh-open-pr skill (draft)` in the dispatch fence to `Run the /<OpenPR-skill> skill (draft)`.
    - In `### Step 4: Record Result`, change `then return to /nk-operator Step 6.` to `then continue at Step 6.2 in wave-loop.md.`.
-2. [ ] In `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`:
+2. [x] In `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`:
    - Remove the redundant `## Prerequisites` section.
    - In `## Default Slot Mappings`:
      - In the `OpenPR` row, list `` `/gh-open-pr` (`spec: non-draft`), or any PR skill supporting non-draft pull requests `` (omitting draft-only `/github-open-a-pull-request-gh`).
@@ -114,16 +114,16 @@ No new executable behavior.
    - In `### Step 4: Landing`:
      - Under `none (default)`, state that if a downstream milestone in `memory-bank/active/milestones.md` depends on this milestone, that dependent DAG branch pauses until the Director merges this pull request into `<base>`.
      - In item 3, change `then return to /nk-operator Step 6.` to `then continue at Step 6.2 in wave-loop.md.`.
-3. [ ] In `rulesets/niko/skills/nk-operator/references/landing/auto-merge.md`:
+3. [x] In `rulesets/niko/skills/nk-operator/references/landing/auto-merge.md`:
    - Replace the `While other milestones in the wave are active...` phrasing in Step 3 (`Reconcile Sibling Merges`) with an outcome-oriented instruction: ensure all auto-merge pull requests in the wave finish landing before Step 7 removes their worktrees; if a sibling merge leaves an open pull request behind or conflicting with `<base>`, spawn a fresh Worker window in its worktree to update the branch onto `origin/<base>` under Test-Driven Development, pass the test suite, and push (or escalate to the Director if blocked by failing checks).
-4. [ ] In `rulesets/niko/skills/nk-operator/references/landing/serial-merge.md`:
+4. [x] In `rulesets/niko/skills/nk-operator/references/landing/serial-merge.md`:
    - Replace Steps 2–4 with a concise outcome-oriented sequence:
      - **Step 2 (`Ensure Ready to Merge`):** Before merging `<pr>`, ensure it is up-to-date with `<base>`, mergeable, and passing all checks. If `<pr>` is behind or conflicting with `<base>` (for example after an earlier sibling merged), spawn a fresh Worker window in the worktree to update the branch onto `origin/<base>` under Test-Driven Development, pass the test suite, and push. If checks fail or merge is blocked after archive, escalate to the Director.
      - **Step 3 (`Merge Single Pull Request`):** Merge `<pr>` (`gh pr merge <pr> --squash`) and confirm it is merged before landing the next ready pull request.
-5. [ ] In `rulesets/niko/skills/nk-operator/references/landing/wave-branch.md`:
+5. [x] In `rulesets/niko/skills/nk-operator/references/landing/wave-branch.md`:
    - In Step 1 (`Verify Prerequisites`), note that all milestones in a `wave-branch` wave must be independent (no milestone depending on another milestone's changes on `<base>`), confirm the worker's reflection file(s) are in the coordinator's `memory-bank/active/reflection/`, and confirm no `memory-bank/active/` files remain on the worker branch.
    - In Step 3, change `Run the /gh-open-pr skill (non-draft)` to `Run the /<OpenPR-skill> skill (non-draft)`.
-6. [ ] Run `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`) and confirm all checks pass.
+6. [x] Run `make test` (`test-symlinks`, `test-readme-links`, `test-choose-verification-model`) and confirm all checks pass.
 
 ## Technology Validation
 
@@ -154,6 +154,6 @@ No new technology - validation not required.
 - [x] Implementation plan complete
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
-- [ ] Preflight
-- [ ] Build
+- [x] Preflight
+- [x] Build
 - [ ] QA

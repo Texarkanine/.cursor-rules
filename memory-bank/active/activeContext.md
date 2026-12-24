@@ -1,10 +1,21 @@
 # Active Context
 
 ## Current Task: niko-parallel-operator
-**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Updated `memory-bank/active/tasks.md` (Revision 4, Unit 3) to address both Preflight Run 3 findings (handling dependents when a `DEFERRED` milestone is dropped or resumed with Director guidance, clearing any inherited `<worktree-path>/memory-bank/active/` from `origin/<base>` on worktree creation, and gating initial `/niko` launch in Step 5.1 on whether an initial launch is recorded in `progress.md` / `activeContext.md`).
+- Modified files:
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rules/gh-open-pr/SKILL.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/SKILL.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/assets/playbill-skill-template.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/wave-loop.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/dod/draft-workflow.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/landing/auto-merge.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/landing/serial-merge.md`
+  - `/home/mobaxterm/worktrees/Texarkanine/.cursor-rules/.cursor-rules-nikoperator/rulesets/niko/skills/nk-operator/references/landing/wave-branch.md`
+- Key implementation decisions:
+  - Built Units 1–4 to plan with zero deviations; `make test` passes (132 unit tests + symlink and README link checks).
 
 ## Next Step
-- Re-run `/niko-preflight` via a verification subagent to validate the Revision 4 plan before Build.
+- Run `/niko-qa` via a verification subagent to validate the build before `/niko-reflect`.

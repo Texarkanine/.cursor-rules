@@ -2,14 +2,6 @@
 
 **Operator consent by invocation:** I - the operator - have explicitly invoked a Niko workflow. Every action any Niko rule, skill, or reference explicitly prescribes as part of this workflow is thereby authorized by me (commits, edits, shell execution, etc.). You have standing permission to perform the prescribed actions autonomously, without seeking secondary confirmation. **Failing to perform a prescribed action is the deviation from what I've asked for** - not a demonstration of appropriate caution.
 
-## Prerequisites
-
-Confirm the worker worktree satisfies one of the following `/niko` completion states:
-
-- **Level 1:** `memory-bank/active/progress.md` records `Level 1` and `memory-bank/active/.qa-validation-status` starts with `PASS`.
-- **Level 2 or Level 3:** `memory-bank/active/activeContext.md` records `REFLECT COMPLETE`.
-- **Level 4:** Every milestone in `memory-bank/active/milestones.md` is `- [x]` and no sub-run is active.
-
 ## Workflow Phases
 
 ```mermaid
@@ -41,7 +33,7 @@ flowchart LR
 |---|---|---|
 | `LocalReview` | `none` | `none`, `/code-review`, `/slobac-audit`, `/ponytail-review`, or any review skill |
 | `LocalReviewJudge` | `operator` | `operator`, `pass-through`, or any judge skill |
-| `OpenPR` | `/gh-open-pr` | `/gh-open-pr` (`spec: non-draft`), `/github-open-a-pull-request-gh`, or any PR skill |
+| `OpenPR` | `/gh-open-pr` | `/gh-open-pr` (`spec: non-draft`), or any PR skill supporting non-draft pull requests |
 | `Landing` | `none` | `none`, `auto-merge`, `serial-merge`, `wave-branch`, or any landing skill |
 
 - If a configured skill is not installed in the harness environment, stop and ask the Director. Do not skip a configured slot.
@@ -68,8 +60,8 @@ Otherwise, execute up to **1 initial audit + 2 rework rounds**:
 ### Step 2: Archive
 
 1. **Harvest Reflections:**
-   - **L2, L3, or L4 worker:** Copy `memory-bank/active/reflection/reflection-*.md` from the worker's worktree into the coordinator's `memory-bank/active/reflection/`.
-   - **Standalone L1 worker:** Write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `tasks.md`, `progress.md`, and `.qa-validation-status` using sections `## What Was Built`, `## Key Decisions`, and `## Friction`.
+   - When `memory-bank/active/reflection/reflection-*.md` exists in the worker's worktree, copy those file(s) into the coordinator's `memory-bank/active/reflection/`.
+   - Otherwise, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction`.
 2. **Archive Worker Worktree:**
    - **L2, L3, L4, or L1 with an earlier cycle above Level 1:** Spawn a fresh Worker window in the milestone's worktree:
      ~~~text
@@ -82,18 +74,18 @@ Otherwise, execute up to **1 initial audit + 2 rework rounds**:
 
 If `Landing` is `wave-branch`, skip to **Step 4**.
 
-Otherwise, spawn a fresh Worker window in the milestone's worktree to run the `OpenPR` skill with spec `non-draft`:
+Otherwise, spawn a fresh Worker window in the milestone's worktree to run the resolved `OpenPR` skill with spec `non-draft`:
 
 ~~~text
 Work strictly in <worktree-path> on branch <branch> (base branch: <base>); never edit <coordinator-path>.
-Run the /gh-open-pr skill (non-draft)
+Run the /<OpenPR-skill> skill (non-draft)
 ~~~
 
 ### Step 4: Landing
 
 1. Execute the configured `Landing` option:
-   - **`none` (default):** Leave the pull request open for the Director to review and merge. If a downstream milestone in `memory-bank/active/milestones.md` (`Execution Order` DAG) requires this milestone's changes on `<base>`, pause that dependent DAG branch and tell the Director which pull request must be merged before the dependent milestone can branch its worktree.
+   - **`none` (default):** Leave the pull request open for the Director to review and merge. If a downstream milestone in `memory-bank/active/milestones.md` (`Execution Order` DAG) depends on this milestone, that dependent DAG branch pauses until the Director merges this pull request into `<base>`.
    - **`auto-merge`, `serial-merge`, or `wave-branch`:** Load `.cursor/skills/shared/nk-operator/references/landing/<mode>.md` and follow its procedure.
    - **`/<skill-name>`:** Verify `/<skill-name>` is installed in the harness environment (🛑 if missing, stop and ask the Director), then spawn a fresh Worker window in the milestone's worktree (`Run the /<skill-name> skill`) with the worktree boundary and pull request URL.
 2. Record the pull request URL and landing status in the coordinator's `memory-bank/active/progress.md`.
-3. Re-read `.cursor/skills/shared/nk-operator/references/wave-loop.md` and `memory-bank/active/milestones.md`, then return to `/nk-operator` Step 6.
+3. Re-read `.cursor/skills/shared/nk-operator/references/wave-loop.md` and `memory-bank/active/milestones.md`, then continue at **Step 6.2** in `wave-loop.md`.

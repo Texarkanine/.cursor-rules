@@ -39,20 +39,16 @@ Run all `git` commands with `git --no-pager`.
 4. Determine the pull request title:
    - If a single commit exists on the branch and its subject follows Conventional Commits, use that subject.
    - Otherwise, write a Conventional Commit title summarizing the branch's change (`type(scope): summary`).
-5. Create or update the pull request per the caller's spec:
-   - **`draft` (default when unspecified):**
+5. Ensure an open pull request for the current branch against `<base>` exists in the requested state (`draft` by default, or `non-draft` / `ready`) with `<conventional-title>` and `${TEMPFILE}` as its body:
+   - **No open pull request exists for the current branch against `<base>`:**
      ```bash
-     gh pr create --draft --base "<base>" --title "<conventional-title>" --body-file "${TEMPFILE}"
+     gh pr create --base "<base>" --title "<conventional-title>" --body-file "${TEMPFILE}" # add --draft when spec is draft
      ```
-   - **`non-draft` (or `ready`):**
-     - If no pull request exists for the branch:
-       ```bash
-       gh pr create --base "<base>" --title "<conventional-title>" --body-file "${TEMPFILE}"
-       ```
-     - If a draft pull request already exists for the branch:
-       ```bash
-       gh pr edit --title "<conventional-title>" --body-file "${TEMPFILE}" && gh pr ready
-       ```
+   - **An open pull request `<pr>` already exists for the current branch against `<base>`:**
+     ```bash
+     gh pr edit <pr> --title "<conventional-title>" --body-file "${TEMPFILE}"
+     ```
+     Then converge its draft/ready state if needed (`gh pr ready <pr>` when `non-draft` is requested on a draft pull request; `gh pr ready <pr> --undo` when `draft` is requested on a ready pull request).
 6. Print:
    ~~~markdown
    PR Opened: [<conventional-title>](https://github.com/<owner>/<repo>/pull/<pr_number>)

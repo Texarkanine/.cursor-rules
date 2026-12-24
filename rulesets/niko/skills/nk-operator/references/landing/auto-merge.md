@@ -8,6 +8,4 @@ Git branches are permanent: never pass `--delete-branch`, and never delete local
 
 1. **Verify Prerequisites:** Confirm GitHub Auto-Merge is enabled on the repository and at least one required status check is configured on `<base>`. If either is missing, stop and ask the Director whether to use `none` or `serial-merge`.
 2. **Enable Auto-Merge:** Run `gh pr merge <pr> --auto --squash`.
-3. **Reconcile Sibling Merges:** While other milestones in the wave are active, check `gh pr view <pr> --json state,mergeStateStatus`. If a sibling pull request merges into `<base>` first and sets `mergeStateStatus` to `DIRTY` (`CONFLICTING`) or `BEHIND`, spawn a fresh Worker window in this milestone's worktree to:
-   1. Run `git --no-pager fetch origin <base> && git --no-pager rebase origin/<base>`.
-   2. Resolve any conflicts under Test-Driven Development, run the full test suite, and run `git --no-pager push --force-with-lease`.
+3. **Reconcile Sibling Merges:** Ensure all auto-merge pull requests in the wave finish landing before Step 7 removes their worktrees. If a sibling merge leaves an open pull request behind or conflicting with `<base>`, spawn a fresh Worker window in its worktree to update the branch onto `origin/<base>` under Test-Driven Development, pass the full test suite, and push (or escalate to the Director if blocked by failing checks).

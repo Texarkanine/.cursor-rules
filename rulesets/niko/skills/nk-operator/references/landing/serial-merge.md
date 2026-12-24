@@ -7,9 +7,5 @@ Git branches are permanent: never pass `--delete-branch`, and never delete local
 ## Procedure
 
 1. **Verify Prerequisites:** Confirm the Director selected `serial-merge` in the Playbill and `gh` has merge permissions on `<base>`.
-2. **Verify Mergeability and Checks:** Run `gh pr view <pr> --json mergeable,mergeStateStatus,statusCheckRollup`. Wait until `mergeable` is `"MERGEABLE"` and all checks in `statusCheckRollup` pass. If a check fails, spawn a fresh Worker window in the worktree to run `Run the /niko skill` with `rework` disposition and the failure output.
-3. **Merge Single Pull Request:** Merge one pull request at a time:
-   ```bash
-   gh pr merge <pr> --squash
-   ```
-4. **Verify Merge and Rebase Next Sibling:** Confirm `gh pr view <pr> --json state --jq .state` is `"MERGED"`. Before landing the next ready pull request, spawn a fresh Worker window in that sibling's worktree to run `git --no-pager fetch origin <base> && git --no-pager rebase origin/<base>`, resolve any conflicts under Test-Driven Development, verify the test suite passes, run `git --no-pager push --force-with-lease`, and wait for green checks.
+2. **Ensure Ready to Merge:** Before merging `<pr>`, ensure it is up-to-date with `<base>`, mergeable, and passing all checks. If `<pr>` is behind or conflicting with `<base>` (for example after an earlier sibling merged), spawn a fresh Worker window in the worktree to update the branch onto `origin/<base>` under Test-Driven Development, pass the full test suite, and push. If checks fail or merge is blocked after archive, escalate to the Director.
+3. **Merge Single Pull Request:** Merge `<pr>` (`gh pr merge <pr> --squash`) and confirm it is merged before landing the next ready pull request.
