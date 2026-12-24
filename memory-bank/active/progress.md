@@ -175,6 +175,16 @@ Design and build a pluggable system for parallel operation of individual Niko wo
 * Insights
     - Unlike code, every line of a prompt enters the context window; stating the required outcome and invariant rather than enumerating CLI retry loops keeps orchestrator prompts both shorter and more resilient.
 
+## 2026-12-24 - COMPLEXITY-ANALYSIS (PR #144 REWORK) - COMPLETE
+
+* Work completed
+    - Classified the PR #144 rework cycle as Level 2 (Simple Enhancement) and initialized `activeContext.md` and `tasks.md` stub.
+* Decisions made
+    - Classified as Level 2 because the 9 refinements span 6 prose/policy files in `rules/gh-open-pr/` and `rulesets/niko/skills/nk-operator/` with all design decisions locked with the Director.
+* Insights
+    - Level 2 provides a linear plan and preflight check while `progress.md` preserves the earlier Level 3 cycle for final `/niko-archive` routing.
+
+
 
 
 
