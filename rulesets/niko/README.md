@@ -22,6 +22,7 @@ Niko's core problem-solving toolkit is defined in [niko-core](../../rules/niko-c
 The Niko ruleset includes other supplementary rules to give Niko the capabilities it needs:
 
 * [always-tdd](../../rules/always-tdd.mdc) - forces test-driven development (TDD) for all code changes
+* [gh-open-pr](../../rules/gh-open-pr/SKILL.md) - opens or promotes GitHub pull requests in draft or ready state with base-branch rebase hygiene
 * [illustrate-complexity](../../rules/illustrate-complexity/SKILL.md) - Encourages use of `mermaid` diagrams whenever structure is easier to show than to describe.
 * [test-running-practices](../../rules/test-running-practices.mdc) - best-practices for using tests to guide development
 
@@ -333,7 +334,7 @@ If Niko stops and prompts you to run another command to continue, you should run
 Niko's commands are split across two namespaces:
 
 - **`niko-*`** - Workflow entrypoints. Things you might *want* to autocomplete to during normal use in order to advance a workflow. The `/niko-` prefix is the front door of the system.
-- **`nk-*`** - Out-of-band interventions on in-flight work or interactions that use the memory-bank but do not advance a workflow. Deliberately *not* in the `/niko-` autocomplete cluster because reaching for them should be a conscious choice, not an accidental tab-completion.
+- **`nk-*`** - Out-of-band interventions, read-only Q&A, and outer multi-task orchestration outside the single-task `niko-*` core loop. Deliberately *not* in the `/niko-` autocomplete cluster because reaching for them should be a conscious choice, not an accidental tab-completion.
 
 ### Circuit Breakers
 
@@ -375,6 +376,12 @@ You might use this if you know you want to build something, but you aren't sure 
 `/nk-chat`
 
 A read-only, memory-bank-aware Q&A session. Loads the persistent context (and reads any in-flight ephemeral state without mutating it) so you can ask questions about the codebase, an active task, or a possible future task without committing to a workflow and without producing any artifacts.
+
+#### Multi-Task Operator
+
+[`/nk-operator`](./skills/nk-operator/SKILL.md)
+
+Use `/nk-operator` to run a batch of issues or a multi-milestone effort across isolated git worktrees. An `Operator` session tracks the wave in `memory-bank/active/milestones.md`, dispatches fresh `Worker` context windows across natural Niko breakpoints, and drives each milestone through a [**Playbill**](./skills/nk-operator/assets/playbill-skill-template.md) — a Definition of Done workflow ([`draft`](./skills/nk-operator/references/dod/draft-workflow.md) or [`basic`](./skills/nk-operator/references/dod/basic-workflow.md)) paired with optional slot overrides (`LocalReview`, `LocalReviewJudge`, `OpenPR`, and `Landing`: `none`, [`auto-merge`](./skills/nk-operator/references/landing/auto-merge.md), [`serial-merge`](./skills/nk-operator/references/landing/serial-merge.md), or [`wave-branch`](./skills/nk-operator/references/landing/wave-branch.md)).
 
 ### Tips & Tricks
 
