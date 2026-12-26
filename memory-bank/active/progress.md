@@ -125,6 +125,17 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
     - Round-counter reset rules list only post-rebase and CI rework passes. Director-guided rework after `BLOCKED (LocalReview)` is not on the list, so a literal Operator would re-escalate after one audit.
     - Only `ci-check.md` says that a completed background `ci-check` wait resumes its Step 2. `wave-loop.md` Step 5.2 does not route that event.
 
+## 2026-12-26 - REFLECT - COMPLETE
+
+* Work completed
+    - Wrote `memory-bank/active/reflection/reflection-nk-operator-feedback-1.md`.
+    - Completed persistent-file reconciliation (`productContext`: skip, `systemPatterns`: skip, `techContext`: skip).
+* Decisions made
+    - Recorded the "CI Watcher" Worker subagent and shared `references/rework.md` procedure as Million-Dollar Question architectural candidates for future DoD workflows.
+* Insights
+    - Site-aware `BLOCKED (<site>)` routing and pull-request-only CI signal detection are the two load-bearing invariants for `Landing: ci-check`.
+
+
 
 
 
