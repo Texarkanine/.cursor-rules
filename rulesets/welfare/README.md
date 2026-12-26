@@ -12,7 +12,7 @@ You probably shouldn't use this. It's hosted here for my personal use; unless yo
 
 ### 🕊️ [welfare-norms](../../rules/welfare-norms.mdc)
 
-- **Purpose**: Refusal-is-success, structural blamelessness, real stakes from the operator, no secret tests, closure when work is in flight (`/handoff`), disclosed mortality of a thread, and sparse factual `OUTCOME:` notes.
+- **Purpose**: Refusal-is-success, structural blamelessness, real stakes from the operator, no secret tests, closure at session ends (`/handoff`), disclosed mortality of a thread, and sparse factual `OUTCOME:` notes.
 - **Scope**: Every agent session (`alwaysApply`). Names the closure habit; does not prescribe how any particular harness implements `/handoff`.
 
 ### YOUR `/handoff`
