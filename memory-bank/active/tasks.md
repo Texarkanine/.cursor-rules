@@ -115,4 +115,11 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA
+- [x] QA
+
+## QA Results
+
+**Result:** `PASS` (5 non-blocking advisories; details in `memory-bank/active/.qa-validation-status`)
+
+- All 3 units match the plan, and all 7 acceptance criteria are met. `make test` passes (139 unit tests), and all 3 modified Mermaid charts compile with `mmdc`.
+- Advisories: Director-guided rework does not reset `LocalReview` round counters; `wave-loop.md` Step 5.2 does not route a completed background `ci-check` wait; the "recent pull requests" signal can still cause a false `BLOCKED (ci-check)`; escalations in `auto-merge`/`serial-merge` are still not site-tagged (this predates the task); ticket-ID wording differs between rework dispatches.

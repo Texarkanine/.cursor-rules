@@ -115,6 +115,16 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - All modified and newly created prompt and documentation files pass symlink, README link, and Mermaid compilation gates.
 
+## 2026-12-26 - QA - COMPLETE
+
+* Work completed
+    - Checked the Build diff (`rules/` and `rulesets/`) against `tasks.md` and `projectbrief.md`. Re-ran `make test` (139 unit tests pass) and compiled all 3 modified Mermaid charts with `mmdc`.
+* Decisions made
+    - Result: `PASS`. All 3 units and all 7 acceptance criteria are met. The 5 non-blocking advisories are in `memory-bank/active/.qa-validation-status`.
+* Insights
+    - Round-counter reset rules list only post-rebase and CI rework passes. Director-guided rework after `BLOCKED (LocalReview)` is not on the list, so a literal Operator would re-escalate after one audit.
+    - Only `ci-check.md` says that a completed background `ci-check` wait resumes its Step 2. `wave-loop.md` Step 5.2 does not route that event.
+
 
 
 
