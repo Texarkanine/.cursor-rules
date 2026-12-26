@@ -93,5 +93,15 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - Routing `BLOCKED (<site>)` resolution by site prevents both the `/niko` Step 3c conflict on mid-`/niko` stops and pointless `CLOSE_CANDIDATE` reworks on no-code DoD resolutions.
 
+## 2026-12-26 - PREFLIGHT (REVISION 3) - COMPLETE
+
+* Work completed
+    - Checked Plan Revision 3 against the canonical `rules/` and `rulesets/` files, [#146](https://github.com/Texarkanine/.cursor-rules/issues/146), the `/niko` state machine, and the Level 2 reflect and archive references. Both must-fix findings and both advisories from pass 3 are fixed. Baseline `make test` passes (139 unit tests), and `mmdc` is installed.
+* Decisions made
+    - Result: `PASS WITH ADVISORY`. Nothing has to change before build. Three optional advisories and one radical-innovation sketch are in `memory-bank/active/.preflight-status`. This run did not edit the plan.
+* Insights
+    - A `pull_request` trigger can still skip a pull request through `branches` or `paths` filters. This repository's own CI runs only on pull requests to `main`. `ci-check` Step 1 then escalates a false `BLOCKED (ci-check)`, which the Director can clear with "accept".
+    - Level 1 writes no reflection file, so keying `basic` Step 2.2 on whether a reflection file exists routes a fresh Level 1 cycle in an archived worktree to the standalone cleanup.
+
 
 

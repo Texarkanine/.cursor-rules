@@ -1,41 +1,52 @@
-FAIL (fixable)
+PASS WITH ADVISORY
 
-This run checked Plan Revision 2 against the canonical files under `rules/` and `rulesets/`, issue #146, the `/niko` state machine (`rulesets/niko/skills/niko/SKILL.md` and `references/core/intent-clarification.md`), and the earlier preflight findings. Revision 2 fixes all three must-fix findings from pass 2 and takes up advisories 4, 5, and 6. Findings 1 and 2 below need plan edits before build. Each has a known fix, and neither needs a Director decision. This run did not edit the plan.
+This run checked Plan Revision 3 against the canonical files under `rules/` and `rulesets/` (unchanged since `315897a`), issue #146, the `/niko` state machine (`rulesets/niko/skills/niko/SKILL.md` Steps 3–6), the Level 2 reflect and archive references, and the pass 3 findings. Revision 3 fixes both must-fix findings from pass 3 and takes up advisories 3 and 4. Nothing has to change before build. The three advisories below are optional wording fixes. This run did not edit the plan.
 
-Must change before build
+Pass 3 findings, now resolved
 
-1. A resumed `BLOCKED` milestone has only one way back in: a fresh Worker window running `/niko` with the guidance. That path fails or goes to the wrong place for most of the six sites that log `BLOCKED`. Pass 2 proposed this single path, and this run found that it is not enough.
-   - Blocking breakpoint in the middle of `/niko` (`Preflight FAIL (blocking)`, `QA FAIL (rearchitect)`, `Creative (Low Confidence)`): the worker's `memory-bank/active/` holds an incomplete standalone task. If `/niko` is called with new input in that state, `/niko` Step 3c warns and STOPs ("work is in-progress"). The Director's guidance is that new input. The current `wave-loop.md` line 45 uses `Run the /niko-plan skill — <guidance>` for this reason. The resume path must keep that.
-   - Escalations at Definition of Done (DoD) steps (`LocalReview` after 2 rounds, `OpenPR` post-rebase after 2 rounds, `ci-check` out-of-scope, stuck, or out of rounds): the Director's usual answers are "accept as-is" or "I fixed the external cause (CI infrastructure, base branch), check again". Neither needs a code change. A forced `/niko` rework with nothing to build starts a new cycle in an archived worktree. That cycle stops at Clarify Intent, then either makes a no-op change or reports `CLOSE_CANDIDATE` under the kickoff contract. `CLOSE_CANDIDATE` marks the milestone `- [x]` while the pull request never gets a CI check. The `ci-check` out-of-scope case is the main escalation in #146, so it needs a correct resume path.
-   - Fix: record where the escalation happened with each `BLOCKED` entry (for example `BLOCKED (ci-check Step 3)`, `BLOCKED (LocalReview)`, `BLOCKED (OpenPR)`, `BLOCKED (Preflight FAIL (blocking))`). In the `wave-loop.md` Step 4.1 resolution bullet, resume at that site:
-     - Blocking breakpoint in the middle of `/niko`: `Run the /niko-plan skill — <guidance>`.
-     - DoD-step escalation: re-enter that DoD step. "Re-check" goes to `ci-check` Step 1 or `OpenPR` again. "Accept" goes on to the next DoD step (`ci-check` Step 4, `basic`/`draft` Step 2 after `LocalReview`).
-     - Guidance that needs a code change: use the planned Worker `/niko` rework, then run the DoD again from Step 1.
-   - The aggregate wave pull request escalation (`wave-loop.md` Step 7.3 and `wave-branch.md` Step 3) happens after every milestone is `- [x]`, so Step 4.1 cannot resume it. The plan should say that one is reported to the Director and Step 7 stops there.
-
-2. The no-CI check in `ci-check.md` Step 1 misreads repositories that only run CI on push. The plan treats "status checks / check-runs on `<base>`" as proof that the repository has pull-request CI. Workflows that trigger only on `push` to `<base>` (release, deploy, or main-only builds) put check-runs on `<base>` commits but never on pull requests. With this rule, such a repository waits about 60 seconds for checks that never register, then escalates `BLOCKED`. That breaks Requirement 1.5 and Acceptance Criterion 2 ("treats no-CI repos as passing") for a common setup. Fix: decide "has pull-request CI" only from pull-request signals:
-   - a workflow with a `pull_request` or `pull_request_target` trigger,
-   - checks reported on recent pull requests against `<base>`, or
-   - required status checks in `<base>` branch protection.
-
-   Drop check-runs on `<base>` as a signal that is enough on its own. Keep the registration-delay escalation only for repositories that have one of these signals.
+1. Site-aware resume. Each escalation now logs `BLOCKED (<site>)`, and `wave-loop.md` Step 4.1 routes the Director's resolution by site:
+   - `mid-niko` resumes with `/niko-plan — <guidance>`, which avoids `/niko` Step 3c.
+   - `LocalReview`, `OpenPR`, and `ci-check` resume at that DoD step, or move past it, when no code change is needed.
+   - `/niko` rework runs only when the guidance needs a code change.
+   - `BLOCKED (wave-branch OpenPR)` stops at Step 7.3. It is reported, not logged, because the capstone archive has already cleared `memory-bank/active/`. That is correct.
+2. Pull-request CI detection. `ci-check.md` Step 1 now uses only pull-request signals: `pull_request` / `pull_request_target` triggers, checks on `<pr>` or recent pull requests, or required status checks on `<base>`. Check-runs from push-only workflows no longer count.
+3. Pending `ci-check` waits count as in flight in Step 4.1. When only those waits remain, the Operator waits for them and does not report the wave as blocked.
+4. `OpenPR rework round N/2` and `CI rework round N/2` are cumulative per milestone. Only `LocalReview round N/2` resets.
 
 Advisory
 
-3. A pending background `ci-check` wait is not a named state in `wave-loop.md` Steps 4 and 5. Say the last other in-flight milestone finishes Step 6 and returns to Step 4, and only `ci-check` waits remain. Step 4.1 has nothing to provision, Step 5 has no Worker to drive, and the "report and wait" clause in Step 4.1 names only open predecessor pull requests and `BLOCKED`/`DEFERRED`. The plan's "you may wait in the foreground" applies only when the wait starts. Add one line: milestones with a pending `ci-check` wait count as in flight, and when only those remain, the Operator waits for them and does not report to the Director. Pending milestones stay `- [ ]`, so the `ci-check` drain in Step 7.1 can never be reached. It does no harm, but it can be dropped to keep the prompt short.
-
-4. Round counters on re-entry. A `ci-check` rework runs `basic` Steps 1–3 again. Those steps can start an `OpenPR` rework, which "re-runs from Step 1" and comes back into `ci-check` Step 1 through Landing. The plan resets the `LocalReview` counter on re-entry, but it does not say whether the `CI rework round` and `OpenPR rework round` counters reset. Add one sentence: both are totals per milestone, counted from the `progress.md` log, and never reset on re-entry. Only the `LocalReview` counter resets. Without that sentence, an Operator who copies the "fresh counter" precedent can loop without limit.
+1. Filtered pull-request workflows cause a false `BLOCKED (ci-check)`. Step 1 treats any `pull_request` trigger as proof that checks will run on `<pr>`. A trigger can carry `branches`, `branches-ignore`, `paths`, or `paths-ignore` filters that exclude this pull request. This repository is an example: `.github/workflows/rulesets-links.yml` runs only on `pull_request` to `main`. A wave with any other `<base>`, or a docs-only change in a path-filtered repository, waits about 60 seconds for checks that never come and then escalates. The escalation is safe, and the Director can recover with "accept", which resumes at `ci-check` Step 4. Acceptance Criterion 2 covers only repositories with no CI at all, so this is not a must-fix. Suggested fix: add one clause to Step 1. A workflow counts only if its trigger filters match `<base>` and the pull request's changed files. Keep the registration-timeout escalation for these cases: required status checks exist on `<base>`, or `gh pr view <pr> --json mergeable` shows a conflict. Those are the real "checks will never run" cases.
+2. The catch-all in Step 5.2 can catch blocking stops. Unit 2.4 sends "any incomplete mid-workflow stop" under **Routine in-flight breakpoint** to `/nk-save` followed by `/niko`. A `Preflight FAIL (blocking)` or `QA FAIL (rearchitect)` stop is also an incomplete mid-workflow stop, and the Routine bullet comes before the Blocking bullet. An Operator who reads only the first bullet that matches would resume `/niko` with no input. That stops again at the same gate, which wastes a Worker window. Suggested fix: word it as "any other incomplete stop (not a blocking breakpoint below)".
+3. The `ci-check` drain in Step 7.1 can never run (this repeats the tail of pass 3 advisory 3). A milestone with a pending `ci-check` wait stays `- [ ]`, and Step 4 goes to Step 7 only when every milestone is `- [x]`. The Unit 2.4 Step 7.1 clause for `ci-check` therefore never applies. It does no harm, so drop it only if you want a shorter prompt. The `auto-merge` part of that clause is still needed.
 
 Checks passed
 
 - Wrong-reference guard: `progress.md` records Level 2, so the default checks apply.
-- TDD plan encoding: all three units are prompt or documentation prose, so no tests are owed. No change-detector tests are scheduled. Nothing was struck or reordered.
-- Conventions: only canonical `rules/` and `rulesets/` paths. `landing/ci-check.md` matches its sibling landing files (consent header, permanent-branch rule, numbered procedure). `rulesets/niko/skills/gh-open-pr` is a symlink to `rules/gh-open-pr`.
-- Dependency impact: every file that lists the Landing modes (`README.md`, `nk-operator/SKILL.md`, `basic-workflow.md`) is in the plan. `assets/playbill-skill-template.md` shows only one example and needs no change. `REUSE.toml` `**/*` covers the new file. All three `--no-gpg-sign` sites (`gh-open-pr` line 16, `basic-workflow.md` line 71, `wave-branch.md` line 10) are in the plan.
-- `/niko` routing: a fresh rework in an archived worktree (`basic`) goes to `/niko` Step 5 Clarify Intent. The planned "resume the Worker at Step 5" bullet covers that. A rework in an unarchived worktree (`draft`, `basic` `LocalReview`) goes to Step 3a/3b. The routine-breakpoint route (`/nk-save`, then `/niko` with no new input) reaches `/niko` Step 6 Resume as intended.
-- Completeness: every requirement and acceptance criterion in `projectbrief.md` maps to a numbered plan step. The gaps are findings 1 and 2.
-- Baseline: `make test` passes (both ruleset checks, 139 unit tests). `mmdc` is installed.
+- Prerequisites: all planning items in the `tasks.md` Status are checked. Level 2 needs no creative documents.
+- TDD plan encoding: all three units are prompt or documentation prose, which `always-tdd.mdc` does not govern, so no tests are owed. No change-detector tests are scheduled. Nothing was struck or reordered.
+- Conventions:
+  - Only canonical `rules/` and `rulesets/` paths are edited.
+  - `landing/ci-check.md` matches its sibling landing files: consent header, permanent-branch rule, and numbered procedure.
+  - Dispatch prompts open with `Run the /<skill> skill`.
+  - The new prompt wording is harness-agnostic, with no harness tool names.
+- Dependency impact:
+  - Every place that lists the Landing modes is in the plan: `README.md` line 384, `nk-operator/SKILL.md` line 51, and `basic-workflow.md` lines 37 and 88.
+  - All three `--no-gpg-sign` sites in scope are in the plan: `gh-open-pr` line 16, `basic-workflow.md` line 71, and `wave-branch.md` line 10. The hit in `rules/wiggum-niko-coderabbit-pr` is a different skill and out of scope.
+  - `rulesets/niko/skills/gh-open-pr` is the only symlink to `rules/gh-open-pr`.
+  - Both `niko-build` sites are in the plan (`SKILL.md` line 24, `wave-loop.md` line 41).
+- Archive routing: Level 1 writes no `reflection-*.md`. Level 2 reflect creates `reflection-<task-id>.md`, and `/niko` Step 3b keeps `reflection/` on rework. Keying `basic-workflow.md` Step 2.2 on whether a reflection file exists therefore sends a fresh Level 1 cycle in an archived worktree to the standalone cleanup. Earlier Level 2+ cycles go to `/niko-archive`.
+- `/niko` routing:
+  - A rework in an archived worktree reaches Step 5, Clarify Intent, which the planned resume-Worker bullet covers.
+  - A rework in an unarchived worktree reaches Step 3a/3b.
+  - A routine resume (`/nk-save`, then `/niko` with no input) reaches Step 6.
+- Completeness: every requirement and acceptance criterion in `projectbrief.md` maps to a numbered plan step. Requirement 1.1's "or withhold the ready handoff" branch is the one the plan takes, because `basic` opens the pull request non-draft.
+- Baseline: `make test` passes (symlink check, README-link check, and 139 unit tests). `mmdc` is installed at `~/.nvm/.../bin/mmdc` for the flowchart compile checks.
 
 Radical innovation (advisory, not applied)
 
-Replace the scattered dispositions with one DoD cursor for each milestone. Today each new state (`BLOCKED`, `DEFERRED`, pending `ci-check`, the counters for each loop) needs its own clauses in Steps 4.1, 5.2, and 7.1, and findings 1 and 3 above are both "a state with no exit rule". Sketch: on entry to each DoD step, and at each escalation or wait, the Operator appends one line to the coordinator's `progress.md`: `DoD <milestone-id>: <workflow> Step <n> <state>`. The state is one of `running`, `waiting(ci)`, `BLOCKED(<reason>)`, or `done`, and round counts are carried in the same line. `wave-loop.md` then gets one rule in place of the separate clauses: Step 4.1 reads each `- [ ]` milestone's latest cursor. `waiting` means in flight. `BLOCKED` means paused until the Director resolves it. Director resolution, a finished background wait, and a session restart (`nk-operator` Step 1 "L4 Wave" reconcile) all resume at the cursor. That replaces the per-site re-entry routing in finding 1, the in-flight rule in advisory 3, and the counter rule in advisory 4. It also makes the Step 1 reconcile after compaction exact rather than inferred. Cost: one convention paragraph in `wave-loop.md`, and one log line at each DoD step in `basic-workflow.md` and `draft-workflow.md`.
+Run the CI wait as a **CI Watcher Worker** instead of an Operator-owned background shell. In `ci-check.md` Steps 1–2, spawn a Worker window in the milestone's worktree: `Run gh pr checks <pr> --watch --fail-fast`, read the logs of any failed check, and return one verdict: `CI_PASS`, `CI_NONE`, `CI_FAIL in-scope: <diagnosis>`, `CI_FAIL out-of-scope: <diagnosis>`, or `CI_STUCK: <state>`. Per the GitHub CLI manual, `gh pr checks` has `--watch` and `--fail-fast`, and exit code 8 means checks are pending: https://cli.github.com/manual/gh_pr_checks. The verdict comes back as an ordinary Worker natural stop, and `wave-loop.md` Step 5.2 already handles those, with one new bullet that maps each verdict to the `ci-check` Step 3 or Step 4 action. This removes three special cases the plan adds:
+- the "Operator-awaited background wait" exception to the quiet-notification rule in Step 5.2,
+- the "pending `ci-check` counts as in flight" clause in Step 4.1, since a running Worker is already in flight,
+- the dead Step 7.1 drain.
+
+It also keeps raw CI logs out of the Operator's context, which matters in long waves. Cost: one verdict-routing bullet in Step 5.2, plus a Worker window for each CI wait.
