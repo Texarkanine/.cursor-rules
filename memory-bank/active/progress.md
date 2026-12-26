@@ -72,4 +72,26 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - Explicitly routing background `ci-check` waits back to `wave-loop.md` Step 5 prevents the last milestone from entering Step 7 and removing its worktree before CI finishes.
 
+## 2026-12-26 - PREFLIGHT (REVISION 2) - COMPLETE
+
+* Work completed
+    - Checked Plan Revision 2 against the canonical `rules/` and `rulesets/` files, [#146](https://github.com/Texarkanine/.cursor-rules/issues/146), and the `/niko` state machine. All three must-fix findings from pass 2 are fixed. Baseline `make test` passes, and `mmdc` is installed.
+* Decisions made
+    - Result: `FAIL (fixable)`. Two findings need plan edits before build; details are in `memory-bank/active/.preflight-status`. This run did not edit the plan.
+* Insights
+    - Sending a resumed `BLOCKED` milestone to `/niko` with the Director's guidance hits `/niko` Step 3c (in-progress task plus new input, so warn and STOP) for blocking breakpoints in the middle of `/niko`. For DoD-step escalations such as `ci-check` out-of-scope, it forces a no-op rework. Resume at the recorded escalation site instead.
+    - Check-runs on `<base>` come from push-triggered workflows, so they do not show that a repository has pull-request CI. Use `pull_request` triggers, checks on recent pull requests, or required status checks.
+
+## 2026-12-26 - PLAN (REVISION 3) - COMPLETE
+
+* Work completed
+    - Revised `memory-bank/active/tasks.md` to resolve both must-fix findings and advisories 3–4 from Preflight pass 3 (`memory-bank/active/.preflight-status`).
+* Decisions made
+    - Record the escalation site (`BLOCKED (<site>)`) and route Director resolution in `wave-loop.md` Step 4.1 by `<site>` (`/niko-plan — <guidance>` for `mid-niko`; direct DoD step resume for no-code DoD resolutions; `/niko` rework when code changes are required; stop at Step 7.3 for `BLOCKED (wave-branch OpenPR)`).
+    - Use pull-request CI signals only (`pull_request` / `pull_request_target` triggers, checks on `<pr>` or recent PRs, or required status checks on `<base>`) in `ci-check.md` Step 1.
+    - Keep `OpenPR rework round N/2` and `CI rework round N/2` as per-milestone cumulative totals while resetting only `LocalReview round N/2` on each rework pass.
+* Insights
+    - Routing `BLOCKED (<site>)` resolution by site prevents both the `/niko` Step 3c conflict on mid-`/niko` stops and pointless `CLOSE_CANDIDATE` reworks on no-code DoD resolutions.
+
+
 

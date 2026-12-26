@@ -1,13 +1,13 @@
 # Active Context
 
 ## Current Task: nk-operator-feedback-1
-**Phase:** PLAN - COMPLETE (second revision after Preflight FAIL (fixable))
+**Phase:** PLAN - COMPLETE (third revision after Preflight FAIL (fixable))
 
 ## What Was Done
-- Incorporated all 3 must-fix findings and advisories from Preflight pass 2 (`9c60a5c8-5471-4848-93f2-f12f729bc5e7`) into `memory-bank/active/tasks.md`:
-  1. Prevented premature milestone completion while `ci-check` waits in the background: `ci-check.md` keeps the milestone `- [ ]` and returns to `wave-loop.md` Step 5 while background checks run, only `ci-check.md` Step 4 (ready handoff) advances to `basic` Step 4.2–4.3, escalation stops the milestone and returns to `wave-loop.md` Step 4, and `wave-loop.md` Step 7.1 waits for pending `ci-check` waits alongside `auto-merge`.
-  2. Extended `wave-loop.md` Step 4.1's Director resolution procedure to cover both `BLOCKED` and `DEFERRED` milestones (and updated `nk-operator/SKILL.md`'s Mermaid flowchart edge labels to include `BLOCKED`).
-  3. Applied the reflection append rule to both copied `reflection-*.md` files and synthesized `reflection-<milestone-id>.md` files whenever the target filename already exists in the coordinator's `memory-bank/active/reflection/`, named `mmdc` in the test/build checks, and added `BLOCKED` escalation for the aggregate `wave-branch` PR in `wave-loop.md` Step 7.3 and `wave-branch.md` Step 3.
+- Incorporated both must-fix findings and advisories from Preflight pass 3 (`5e73ea6a-2ced-4089-9d73-398a05b9de10`) into `memory-bank/active/tasks.md`:
+  1. Recorded escalation site in `BLOCKED (<site>)` (`BLOCKED (mid-niko)`, `BLOCKED (LocalReview)`, `BLOCKED (OpenPR)`, `BLOCKED (ci-check)`, and `BLOCKED (wave-branch OpenPR)` at Step 7.3) and routed Director resolution in `wave-loop.md` Step 4.1 by `<site>` (`/niko-plan — <guidance>` for `mid-niko`; direct DoD step resume for no-code DoD resolutions; `/niko` rework only when code changes are required).
+  2. Restricted `ci-check.md` Step 1's no-CI detection to pull-request CI signals only (`pull_request` / `pull_request_target` workflow triggers, checks on `<pr>` or recent pull requests, or required status checks on `<base>`), excluding push-only `<base>` check-runs.
+  3. Treated pending background `ci-check` waits as in-flight in `wave-loop.md` Step 4.1 and made `OpenPR rework round N/2` and `CI rework round N/2` per-milestone cumulative totals (only `LocalReview round N/2` resets).
 
 ## Next Step
-- Commit revised plan (`chore: saving work before preflight phase`) and re-run `/niko-preflight` subagent.
+- Commit revised plan (`chore: saving work before preflight phase`, including the SumMem files from the preflight subagent) and re-run `/niko-preflight`.
