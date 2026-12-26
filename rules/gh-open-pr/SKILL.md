@@ -13,11 +13,11 @@ Run all `git` commands with `git --no-pager`.
 
 1. Verify the current branch is not the default branch (`main` or `master`).
    - 🛑 If on the default branch, stop. Do not create a branch; report the error and ask the caller to switch to a feature branch.
-2. Commit any uncommitted changes on the current branch using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0) (`git --no-pager commit --no-gpg-sign ...`).
+2. Commit any uncommitted changes on the current branch using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0) (`git --no-pager commit ...`).
 3. Fetch and rebase onto `origin/<base>` (where `<base>` defaults to the repository's default branch unless specified by the caller):
    1. Run `git --no-pager fetch origin <base>`.
    2. Check `git --no-pager rev-list --count HEAD..origin/<base>`.
-   3. If the count is greater than `0`, run `git --no-pager rebase origin/<base>`. Resolve any conflicts under Test-Driven Development, complete the rebase, and run the project's test suite to verify all checks pass.
+   3. If the count is greater than `0`, run `git --no-pager rebase origin/<base>`. Resolve any conflicts under Test-Driven Development, complete the rebase, and run the project's test suite. 🛑 If any check fails after rebase, stop before pushing or creating/updating the pull request and report the failure to the caller.
 
 ## Information Gathering and Template Resolution
 
@@ -37,8 +37,8 @@ Run all `git` commands with `git --no-pager`.
    - Link mentioned project files to the feature branch (`[path/to/file](https://github.com/<owner>/<repo>/blob/<branch>/path/to/file)`).
 3. Write the completed body to a temporary file (`TEMPFILE=$(mktemp)`).
 4. Determine the pull request title:
-   - If a single commit exists on the branch and its subject follows Conventional Commits, use that subject.
-   - Otherwise, write a Conventional Commit title summarizing the branch's change (`type(scope): summary`).
+   - Use a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0) title (`type(scope): summary`), preferring `feat`, `fix`, or `chore` unless the repository explicitly establishes an alternate type.
+   - If a single commit exists on the branch and its subject already matches that convention, use that subject.
 5. Ensure an open pull request for the current branch against `<base>` exists in the requested state (`draft` by default, or `non-draft` / `ready`) with `<conventional-title>` and `${TEMPFILE}` as its body:
    - **No open pull request exists for the current branch against `<base>`:**
      ```bash

@@ -103,5 +103,18 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
     - A `pull_request` trigger can still skip a pull request through `branches` or `paths` filters. This repository's own CI runs only on pull requests to `main`. `ci-check` Step 1 then escalates a false `BLOCKED (ci-check)`, which the Director can clear with "accept".
     - Level 1 writes no reflection file, so keying `basic` Step 2.2 on whether a reflection file exists routes a fresh Level 1 cycle in an archived worktree to the standalone cleanup.
 
+## 2026-12-26 - BUILD - COMPLETE
+
+* Work completed
+    - Unit 1: Updated `rules/gh-open-pr/SKILL.md` to remove `--no-gpg-sign`, halt before push/PR creation if post-rebase checks fail, and prefer `feat`/`fix`/`chore` in PR titles.
+    - Unit 2: Updated `rulesets/niko/skills/nk-operator/SKILL.md` and `references/wave-loop.md` (dispatch contract, `ci-check` Landing table entry, flowchart `BLOCKED` edge labels, coordinator branch check, site-aware `BLOCKED (<site>)` / `DEFERRED` resolution, harness-agnostic background notification rule, Intent Clarification `resume` at `/niko` Step 5, removal of `PREFLIGHT - COMPLETE -> /niko-build` breakpoint, and Step 7.3 `wave-branch` escalation).
+    - Unit 3: Created `rulesets/niko/skills/nk-operator/references/landing/ci-check.md` ([#146](https://github.com/Texarkanine/.cursor-rules/issues/146)) and updated `references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`, `references/landing/wave-branch.md`, and `rulesets/niko/README.md`.
+    - Verified `make test` (all symlink, README link, and 139 unit tests pass) and compiled all 3 modified Mermaid flowcharts with `mmdc`.
+* Decisions made
+    - Applied all three Preflight pass 4 advisories (`branches`/`paths` filter matching on `pull_request` triggers in `ci-check.md`, excluding blocking breakpoints from the routine catch-all in `wave-loop.md` Step 5.2, and omitting the unreachable `ci-check` drain from `wave-loop.md` Step 7.1).
+* Insights
+    - All modified and newly created prompt and documentation files pass symlink, README link, and Mermaid compilation gates.
+
+
 
 
