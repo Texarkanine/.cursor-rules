@@ -9,7 +9,8 @@ This command creates a self-contained archive document for the completed task, i
 
 ## Step 1: Load Memory Bank Files
 
-Read:
+Read (if present):
+- `memory-bank/active/milestones.md`
 - `memory-bank/active/tasks.md`
 - `memory-bank/active/activeContext.md`
 - `memory-bank/active/progress.md`
@@ -18,9 +19,11 @@ The task is every cycle `progress.md` records, reworks included. `tasks.md` and 
 
 ## Step 2: Determine Complexity Level
 
-The task's complexity level is the highest level any of its cycles was classified at. A rework can lower the `**Complexity:**` header, so the header alone is not enough.
+If `memory-bank/active/milestones.md` exists, the task's complexity level is Level 4.
 
-If no complexity level is set, or `memory-bank/active/progress.md` does not exist: 🛑 STOP! It doesn't make sense to archive before a task has been completed.
+Otherwise, the task's complexity level is the highest level any of its cycles was classified at. A rework can lower the `**Complexity:**` header, so the header alone is not enough.
+
+If `memory-bank/active/milestones.md` does not exist and either no complexity level is set or `memory-bank/active/progress.md` does not exist: 🛑 STOP! It doesn't make sense to archive before a task has been completed.
 
 Ask the operator for clarification, and wait for their instructions. You're done for now.
 
