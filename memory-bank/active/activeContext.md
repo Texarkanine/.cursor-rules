@@ -1,16 +1,13 @@
 # Active Context
 
 ## Current Task: nk-operator-feedback-1
-**Phase:** PLAN - COMPLETE (revised after Preflight FAIL (fixable))
+**Phase:** PLAN - COMPLETE (second revision after Preflight FAIL (fixable))
 
 ## What Was Done
-- Incorporated all 6 must-fix findings and advisories from Preflight (`fe103bff-92a9-4e15-9ce0-4878abbc4382`) into `memory-bank/active/tasks.md`:
-  1. Scoped quiet background-notification handling (harness-agnostic: no tool or XML tag names) to intermediate shells inside still-running Worker subagents so `ci-check`'s background CI wait notification resumes `ci-check.md` Step 2.
-  2. Replaced `Run the /niko-build skill` with `Run the /niko skill` in `nk-operator/SKILL.md` Subagent Dispatch Contract item 1.
-  3. Capped `OpenPR` post-rebase rework at 2 rounds (`OpenPR rework round N/2`) with a fresh `LocalReview` round counter per rework cycle and `BLOCKED` escalation.
-  4. Added `"Treat the rework findings as approved intent"` to existing `LocalReview` rework dispatches in `basic-workflow.md` and `draft-workflow.md` Step 1.3.
-  5. Made coordinator reflection harvesting append-safe when `reflection-<milestone-id>.md` already exists.
-  6. Completed `ci-check.md` stop paths (`BLOCKED` logged in `progress.md` and excluded in `wave-loop.md` Step 4.1, bounded registration/completion wait, and external-app CI detection via `<base>` / prior PR checks), plus updated Mermaid flowcharts in `basic-workflow.md` and `draft-workflow.md`, keyed Intent Clarification `resume` on stopping at `/niko` Step 5, and removed `--no-gpg-sign` from `basic-workflow.md` and `wave-branch.md`.
+- Incorporated all 3 must-fix findings and advisories from Preflight pass 2 (`9c60a5c8-5471-4848-93f2-f12f729bc5e7`) into `memory-bank/active/tasks.md`:
+  1. Prevented premature milestone completion while `ci-check` waits in the background: `ci-check.md` keeps the milestone `- [ ]` and returns to `wave-loop.md` Step 5 while background checks run, only `ci-check.md` Step 4 (ready handoff) advances to `basic` Step 4.2–4.3, escalation stops the milestone and returns to `wave-loop.md` Step 4, and `wave-loop.md` Step 7.1 waits for pending `ci-check` waits alongside `auto-merge`.
+  2. Extended `wave-loop.md` Step 4.1's Director resolution procedure to cover both `BLOCKED` and `DEFERRED` milestones (and updated `nk-operator/SKILL.md`'s Mermaid flowchart edge labels to include `BLOCKED`).
+  3. Applied the reflection append rule to both copied `reflection-*.md` files and synthesized `reflection-<milestone-id>.md` files whenever the target filename already exists in the coordinator's `memory-bank/active/reflection/`, named `mmdc` in the test/build checks, and added `BLOCKED` escalation for the aggregate `wave-branch` PR in `wave-loop.md` Step 7.3 and `wave-branch.md` Step 3.
 
 ## Next Step
 - Commit revised plan (`chore: saving work before preflight phase`) and re-run `/niko-preflight` subagent.

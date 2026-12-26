@@ -50,3 +50,26 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - Keying Intent Clarification `resume` on the Worker stopping at `/niko` Step 5 avoids colliding with post-archive worktrees where `memory-bank/active/` is also absent.
 
+## 2026-12-26 - PREFLIGHT (REVISION 1) - COMPLETE
+
+* Work completed
+    - Checked Plan Revision 1 against the canonical `rules/` and `rulesets/` files, [#146](https://github.com/Texarkanine/.cursor-rules/issues/146), and the `/niko` Level 2 workflow. All six earlier must-fix findings are fixed. Baseline `make test` passes.
+* Decisions made
+    - Result: `FAIL (fixable)`. Three findings need plan edits before build; details are in `memory-bank/active/.preflight-status`. This run did not edit the plan.
+* Insights
+    - The `ci-check` background wait has no "while pending" rule. `basic` Step 4.3 then sends the Operator on to `wave-loop.md` Step 6.2-6.3, which marks the milestone `- [x]`. On the last milestone, Step 7 then removes the worktree before CI finishes.
+    - The new `BLOCKED` disposition is excluded in Step 4.1, but only `DEFERRED` has a resolution procedure.
+    - The append-on-rework rule covers the reflection file the Operator writes, but not the worker reflection file it copies. A reused task ID still overwrites the first cycle's copy.
+
+## 2026-12-26 - PLAN (REVISION 2) - COMPLETE
+
+* Work completed
+    - Revised `memory-bank/active/tasks.md` to resolve all 3 must-fix findings and advisories 4–6 from Preflight pass 2 (`memory-bank/active/.preflight-status`).
+* Decisions made
+    - Keep `ci-check` milestones `- [ ]` and return to `wave-loop.md` Step 5 while a background CI wait is pending; enter `basic-workflow.md` Step 4.2–4.3 only from `ci-check.md` Step 4 (ready handoff); drain pending `ci-check` waits in `wave-loop.md` Step 7.1.
+    - Extend `wave-loop.md` Step 4.1 Director resolution to cover both `BLOCKED` and `DEFERRED` milestones and include `BLOCKED` on the `nk-operator/SKILL.md` flowchart edges.
+    - Append whenever any copied `reflection-*.md` or synthesized `reflection-<milestone-id>.md` target filename already exists in the coordinator's `memory-bank/active/reflection/`.
+* Insights
+    - Explicitly routing background `ci-check` waits back to `wave-loop.md` Step 5 prevents the last milestone from entering Step 7 and removing its worktree before CI finishes.
+
+
