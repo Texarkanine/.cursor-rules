@@ -21,7 +21,7 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Authored the 3-unit implementation plan in `memory-bank/active/tasks.md`.
 * Decisions made
     - Scoped edits to `rulesets/niko/skills/niko/**`, `rulesets/niko/skills/niko-creative/SKILL.md`, and `rulesets/niko/niko/memory-bank/active/preflight-status.mdc` to avoid touching `nk-operator` files modified in PR #148.
-    - Added `.preflight-status` and `.qa-validation-status` (if present) to Step 1 of `level2-plan.md`, `level3-plan.md`, and `level4-plan.md`, and updated `level4-plan.md` Step 2 so re-planning after `Preflight FAIL` can revise `milestones.md` in place.
+    - Added `progress.md` and `.preflight-status` (if present) to Step 1 of `level2-plan.md`, `level3-plan.md`, and `level4-plan.md`, and updated `level4-plan.md` Step 2 so re-planning after `Preflight FAIL` can revise `milestones.md` in place.
 * Insights
     - `niko-preflight` writes findings only to `.preflight-status`, so re-entering `Plan` from a fresh window via `/niko <guidance>` requires the plan phase to read `.preflight-status` in Step 1.
 
@@ -45,3 +45,22 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Added an entry-snapshot rule to Step 6 so each `/niko` invocation authorizes crossing at most one parked gate at entry.
 * Insights
     - Keying Step 6 on an entry snapshot of `activeContext.md` prevents a single `/niko` invocation from crossing a second operator gate if the same phase/result recurs later in the turn.
+
+## 2026-12-26 - PREFLIGHT - COMPLETE (RUN 2)
+
+* Work completed
+    - Checked the revised three-unit plan against all target files and active memory-bank rules. Recorded `FAIL (fixable)` in `memory-bank/active/.preflight-status`.
+* Decisions made
+    - Return to Plan to update `milestones.mdc` for L4 plan revisions, give Step 2 a route for conflicting new-task input, and complete the Step 6 phase map. No TDD edits were needed.
+* Insights
+    - Glob-attached rules in `niko/memory-bank/active/*.mdc` act as runtime gates when an agent edits the matching file; a plan that adds a new write path to an active file must also update that file's lifecycle rule.
+
+## 2026-12-26 - PLAN (REVISION 2) - COMPLETE
+
+* Work completed
+    - Updated `memory-bank/active/tasks.md` to include `rulesets/niko/niko/memory-bank/active/milestones.mdc` in Unit 3, add `S2 -->|"Conflicting<br>new task"| Warn` in Unit 1, complete the Step 6 phase map (`QA - COMPLETE (PASS)` → `Reflect` and Level 1 `QA - COMPLETE (FAIL)` → `Build`), and incorporate the prose advisories.
+* Decisions made
+    - Routed conflicting new-task input from Step 2 directly to `Warn` in the `/niko` flowchart so both `Not started` and `In-progress` L4 states share the same guard as Step 3c.
+    - Added the inline operator-consent paragraph to `rulesets/niko/skills/niko/SKILL.md` since Step 3a and Step 3b prescribe git commits.
+* Insights
+    - Defining "conflicting new task" as input that introduces a user story outside `projectbrief.md` gives both Step 2 and Step 3c a single deterministic classifier.
