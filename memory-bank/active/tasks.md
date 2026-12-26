@@ -21,7 +21,7 @@ No new executable behavior. All modified files are prose/policy prompt artifacts
 
 ## Implementation Plan
 
-### 1. Update `/niko` entrypoint routing, Step 3a, Step 3c, and Step 6 — prose/policy
+### 1. Update `/niko` entrypoint routing, Step 2, Step 3a, Step 3c, and Step 6 — prose/policy
 
 - Files: `rulesets/niko/skills/niko/SKILL.md`
 - No tests: prose/policy artifact
@@ -30,20 +30,33 @@ No new executable behavior. All modified files are prose/policy prompt artifacts
    - Relabel `S3c` outbound edges from `"No input"` / `"Has input"` to `"No input or<br>in-task guidance"` → `Resume` and `"Conflicting<br>new task"` → `Warn`.
    - Change `Archive` in `End States` from `[/"🧑‍💻 /niko-archive"/]` to `("Archive Task")` and remove `🧑‍💻 /niko-archive` from the `Terminal nodes` stop list in `How to Navigate`.
    - Clarify the dashed-edge legend entry to note that operator input may be supplied alongside `/niko` or asked of the operator.
-2. Update `Step 2: Assess L4 Sub-run` to read `memory-bank/active/.preflight-status` (if present) and distinguish `Not started` (L4 plan has passing `.preflight-status` or no `progress.md` yet → Step 7) from `In-progress` (sub-run active or L4 plan requires revision after `Preflight FAIL` or operator plan feedback → Step 6).
-3. Update `Step 3a: Determine Disposition` so that inline `rework` (with rework context) or `archive` input passed alongside `/niko` is taken directly without an extra prompt turn, and `Archive` executes the archive phase directly (loading `.cursor/skills/shared/niko-archive/SKILL.md` when `milestones.md` exists or `progress.md` records an earlier cycle above Level 1, or cleaning up `memory-bank/active/` for a pure Level 1 task).
+2. Update `Step 2: Assess L4 Sub-run` to route L4 by the current phase and operator input:
+   - **Not started** (→ Step 7): unchecked `- [ ]` milestones remain in `milestones.md`, and either `progress.md` does not exist (between milestones after Step 2a) or `progress.md` has `**Complexity:** Level 4` with `activeContext.md` at `PREFLIGHT - COMPLETE (PASS)` or `PREFLIGHT - COMPLETE (PASS WITH ADVISORY)` and no milestone-plan revision requested alongside `/niko`.
+   - **In-progress** (→ Step 6): a sub-run is active, or `progress.md` has `**Complexity:** Level 4` and the L4 plan is not yet approved (`COMPLEXITY-ANALYSIS - COMPLETE`, `PLAN - IN-PROGRESS`, `PLAN - COMPLETE` awaiting fresh Preflight, `PREFLIGHT - COMPLETE (FAIL ...)`, or the operator provided milestone-plan revisions at `review plan`). If the operator provided in-task guidance or milestone-plan revisions alongside `/niko`, evaluate for conflicting new-task input and record in-task guidance in `projectbrief.md` and `activeContext.md` before entering Step 6.
+3. Update `Step 3a: Determine Disposition` so that only an explicit `rework` or `archive` disposition passed alongside `/niko` selects a branch directly without stopping; bare `/niko` still asks the operator (**rework** or **archive?**) and stops. When the disposition is `Archive`, execute the archive phase directly (loading `.cursor/skills/shared/niko-archive/SKILL.md` when `milestones.md` exists or `progress.md` records an earlier cycle above Level 1, or deleting `memory-bank/active/` and committing `chore: clean up memory-bank/active after [task-id]` for a pure Level 1 task).
 4. Update `Step 3c: Check for Conflicting Input` to distinguish a conflicting new-task request (warn and STOP) from empty input or guidance/confirmation for the active task (record guidance in `projectbrief.md` and `activeContext.md`, plus `creative/` and `tasks.md` when resolving an open question, then proceed to Step 6).
-5. Update `Step 6: Resume Workflow` so that any unrecorded in-task guidance is written to `projectbrief.md` / `activeContext.md`, an `IN-PROGRESS` phase resumes in place, and a completed phase or `🧑‍💻` boundary (`COMPLEXITY-ANALYSIS - COMPLETE`, `PREFLIGHT - COMPLETE`, `QA - COMPLETE (FAIL)`, `CREATIVE - COMPLETE`, `PLAN - COMPLETE`, `BUILD - COMPLETE`) treats the `/niko` invocation as the operator input that crosses the outbound transition and executes the target phase via the workflow's Phase Mappings.
+5. Update `Step 6: Resume Workflow`:
+   - Read `progress.md` (`**Complexity:**`), `activeContext.md` (`**Phase:**`), `tasks.md`, and `.preflight-status` / `.qa-validation-status` (if present).
+   - Snapshot the parked phase at entry. A `/niko` invocation authorizes crossing **at most one** parked outbound transition at entry; once the selected target phase starts executing in this turn, ordinary workflow stops apply (including if the same phase or result recurs later in the turn).
+   - Map the entry snapshot to the target phase to execute via the level workflow's Phase Mappings:
+     - `IN-PROGRESS` phase → resume that phase in place.
+     - `COMPLEXITY-ANALYSIS - COMPLETE` → `Build` (Level 1) or `Plan` (Level 2, 3, 4).
+     - `CREATIVE - COMPLETE` (or `Plan` paused on a Low Confidence open question) → `Plan`.
+     - `PLAN - COMPLETE` → `Preflight` (even if an older `.preflight-status` exists from a prior pass).
+     - `PREFLIGHT - COMPLETE`: read the first line of `.preflight-status` — `FAIL (fixable)` or `FAIL (blocking)` → `Plan`; `PASS` or `PASS WITH ADVISORY` → `Build` (Level 2 or Level 3) or `Plan` (Level 4 when entered via Step 2 with operator milestone-plan revisions).
+     - `BUILD - COMPLETE` → `QA`.
+     - `QA - COMPLETE (FAIL)`: read the latest QA findings in `tasks.md` and `progress.md` to determine whether QA recorded a build rerun (`FAIL (fixable)` → `Build`) or a plan revision (`FAIL (rearchitect)` → `Plan`).
+     - Note that completed tasks (`REFLECT COMPLETE` or Level 1 QA `PASS`) are routed by Step 2a or Step 3a, never Step 6.
 
-### 2. Distinguish arriving at vs. resuming across `🧑‍💻` boundaries in level workflows — prose/policy
+### 2. Distinguish arriving at vs. resuming across in-progress `🧑‍💻` boundaries in level workflows — prose/policy
 
 - Files: `rulesets/niko/skills/niko/references/level2/level2-workflow.md`, `rulesets/niko/skills/niko/references/level3/level3-workflow.md`, `rulesets/niko/skills/niko/references/level4/level4-workflow.md`
 - No tests: prose/policy artifact
 
 1. In `level2-workflow.md` and `level3-workflow.md`, update the Legend (`🧑‍💻` and `Dashed edge`) and the operator-gated transitions rule so that:
-   - Completing a source phase in the current turn and reaching a dashed transition still requires the agent to **STOP and wait**.
-   - Invoking `/niko` (or the target phase skill) in a subsequent turn while `activeContext.md` is already parked at that completed phase supplies the operator input, crosses the dashed transition, and executes the target phase (`Plan`, `Build`, or `Archive`).
-2. In `level4-workflow.md`, update the Legend and post-diagram prose so that completing Level 4 Preflight in the current turn stops and waits (`review plan` on `PASS / PASS WITH ADVISORY`, or operator guidance on `FAIL (blocking)`), while a subsequent `/niko` turn either advances into the next milestone or crosses `Preflight FAIL (blocking) -> Plan` to revise `milestones.md`.
+   - Completing a source phase during the current turn and arriving at any dashed transition (`Reflect -> Archive`, `Preflight FAIL (blocking) -> Plan`, `QA FAIL (rearchitect) -> Plan`, and in Level 3 `Creative (Low Confidence) -> Plan` and `Preflight PASS / PASS WITH ADVISORY -> Build`) requires the agent to **STOP and wait**.
+   - When `/niko` Step 6 resumes a task that was already parked at an in-progress boundary at turn entry (`Preflight FAIL (blocking) -> Plan`, `QA FAIL (rearchitect) -> Plan`, and in Level 3 `Creative (Low Confidence) -> Plan` and `Preflight PASS / PASS WITH ADVISORY -> Build`), that entry invocation crosses the single parked transition and executes the target phase (`Plan` or `Build`). Exclude `Reflect -> Archive` from generic Step 6 resume, as post-Reflect completion is routed through `/niko` Step 2a (L4 sub-run) or Step 3a (explicit `rework` vs `archive` disposition) or direct `/niko-archive`.
+2. In `level4-workflow.md`, update the Legend and post-diagram prose so that completing Level 4 Preflight during the current turn stops and waits (`review plan` on `PASS / PASS WITH ADVISORY`, or operator guidance on `FAIL (blocking)`), while a subsequent `/niko` turn advances into the next milestone (when Preflight passed and no plan revision was requested) or crosses into Level 4 `Plan` (followed by a fresh `Preflight`) when Preflight failed or the operator requested milestone-plan revisions.
 
 ### 3. Align boundary status and re-entry prerequisites in phase skills and references — prose/policy
 
@@ -51,9 +64,9 @@ No new executable behavior. All modified files are prose/policy prompt artifacts
 - No tests: prose/policy artifact
 
 1. In `rulesets/niko/skills/niko-creative/SKILL.md` Step 7, update `memory-bank/active/activeContext.md` to record `**Phase:** CREATIVE - COMPLETE (Low Confidence)` before committing when an open question is unresolved within a Niko workflow.
-2. In `level2-plan.md`, `level3-plan.md`, and `level4-plan.md` Step 1, include `memory-bank/active/progress.md` and (if present) `memory-bank/active/.preflight-status` and `memory-bank/active/.qa-validation-status` so re-planning after `Preflight FAIL` or `QA FAIL (rearchitect)` always loads the verification findings alongside the operator's guidance.
+2. In `level2-plan.md`, `level3-plan.md`, and `level4-plan.md` Step 1, include `memory-bank/active/progress.md` and `memory-bank/active/.preflight-status` (if present) so re-planning after `Preflight FAIL` or `QA FAIL (rearchitect)` always loads the latest verification findings alongside `tasks.md`, `projectbrief.md`, and `activeContext.md`.
 3. In `level3-plan.md` Step 5, note that low-confidence creative re-entry happens via `/niko` (or `/niko-plan`) and picks up the operator's decision from `activeContext.md`, `projectbrief.md`, or the creative document.
-4. In `level4-plan.md` Step 2, allow revising an existing `memory-bank/active/milestones.md` when re-planning after a failed Preflight or operator milestone-plan feedback before sub-runs start, while still stopping for re-entry routing otherwise.
+4. In `level4-plan.md` Step 2, allow revising an existing `memory-bank/active/milestones.md` when re-planning before sub-runs start (after a failed Preflight or operator milestone-plan revision request, which then writes `PLAN - COMPLETE` in Step 5 and spawns a fresh Preflight in Step 7), while still stopping for re-entry routing otherwise.
 5. In `preflight-status.mdc`, `level2-build.md`, and `level3-build.md`, update the `FAIL (blocking)` guidance note to name `/niko` (or `/niko-plan`).
 
 ## Technology Validation
@@ -66,14 +79,17 @@ No new technology - validation not required.
 
 ## Challenges & Mitigations
 
-- **Preserving turn-ending stops at `🧑‍💻` boundaries**: Weakening the dashed-transition stop rule could cause a turn that finishes Preflight or QA to run straight into Build or Plan without waiting for the operator. Mitigation: Explicitly key the rule on *when* the boundary is encountered — completing the source phase in the current turn must STOP and wait, whereas starting a turn via `/niko` when `activeContext.md` is already parked at that completed phase crosses the transition.
+- **Preserving turn-ending stops and preventing multi-gate skipping in one turn**: Weakening the dashed-transition stop rule could cause a turn to run across two operator gates in one invocation. Mitigation: Snapshot the parked phase at Step 6 entry; authorize crossing only that single entry transition, and require any dashed transition reached after a phase completes in the current turn to STOP and wait.
+- **Selecting the right retry phase on `QA - COMPLETE (FAIL)`**: `.qa-validation-status` stores only `PASS` or `FAIL`, whereas `niko-qa` writes whether `Build` (fixable) or `Plan` (rearchitect) must rerun into `tasks.md` and `progress.md`. Mitigation: Have Step 6 read the latest QA findings in `tasks.md` and `progress.md` before selecting `Build` vs `Plan`.
+- **Keeping post-Reflect disposition explicit**: Bare `/niko` at `REFLECT COMPLETE` must ask `rework` vs `archive` (or advance the L4 milestone at Step 2a), not auto-archive. Mitigation: Keep `Reflect -> Archive` out of Step 6's generic boundary-crossing rule and require an explicit disposition in Step 3a.
+- **Routing L4 revisions through fresh Preflight**: Revising `milestones.md` writes `PLAN - COMPLETE` while an old `PASS` in `.preflight-status` may still exist on disk. Mitigation: Key Step 2's `Not started` branch on `activeContext.md` being at `PREFLIGHT - COMPLETE (PASS / PASS WITH ADVISORY)` with no revision request, and route `PLAN - COMPLETE` in Step 6 to `Preflight` regardless of any prior `.preflight-status`.
 - **Level 1 archive edge case at Step 3a**: Pure Level 1 tasks have no `level1-archive.md`, whereas Level 1 reworks of earlier L2+ cycles do use `/niko-archive`. Mitigation: Preserve the `progress.md` check (`milestones.md` exists or `progress.md` records an earlier cycle classified above Level 1) in Step 3a when routing `Archive`.
 - **Avoiding merge conflicts with open PR #148 (`nk-operator`)**: PR #148 modifies `rulesets/niko/skills/nk-operator/**` and `rulesets/niko/README.md`. Mitigation: Keep all edits scoped to `rulesets/niko/skills/niko/**`, `rulesets/niko/skills/niko-creative/SKILL.md`, and `rulesets/niko/niko/memory-bank/active/preflight-status.mdc`.
 
 ## Pre-Mortem
 
-- **Planner re-enters after `Preflight FAIL (blocking)` via `/niko <guidance>` in a fresh context window but misses the preflight findings**: Because `niko-preflight` writes its findings only to `memory-bank/active/.preflight-status` (not `tasks.md`), a fresh window running `level2-plan.md` / `level3-plan.md` / `level4-plan.md` would miss the findings unless Step 1 of those plan files reads `.preflight-status` (and `.qa-validation-status`) when present. Addressed in Implementation Plan Unit 3.2.
-- **Level 4 `Preflight FAIL (blocking)` bounces off `level4-plan.md` Step 2**: Because the first L4 plan pass creates `milestones.md` before spawning Preflight, re-entering `level4-plan.md` after `Preflight FAIL` would hit the `Confirm milestones.md does not exist` check and stop. Addressed in Implementation Plan Unit 1.2 and Unit 3.4.
+- **Planner re-enters after `Preflight FAIL (blocking)` via `/niko <guidance>` in a fresh context window but misses the preflight findings**: Because `niko-preflight` writes its findings only to `memory-bank/active/.preflight-status` (not `tasks.md`), a fresh window running `level2-plan.md` / `level3-plan.md` / `level4-plan.md` would miss the findings unless Step 1 of those plan files reads `.preflight-status` when present. Addressed in Implementation Plan Unit 3.2.
+- **Level 4 `Preflight FAIL (blocking)` or operator milestone revision bounces off `level4-plan.md` Step 2 or skips fresh Preflight**: Addressed in Implementation Plan Unit 1.2, Unit 1.5, and Unit 3.4.
 
 ## Status
 

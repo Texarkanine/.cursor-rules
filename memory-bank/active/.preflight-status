@@ -1,0 +1,13 @@
+FAIL (fixable)
+
+## Findings
+
+- **Fixable — Disposition is not implicit.** Unit 2.1 says a subsequent `/niko` executes the gated target, including Archive. Unit 1.3 and `niko/SKILL.md` Step 3a require a choice between rework and archive. After standalone Reflect, bare `/niko` must ask for that choice; only an explicit disposition selects a branch. For a completed L4 sub-run, Step 2a advances the milestone instead. Exclude these completion routes from the generic resume rule.
+- **Fixable — Choose the QA retry before loading its target.** Unit 1.5 delegates `QA - COMPLETE (FAIL)` to the workflow, but both retry edges have that same phase and `qa-validation-status.mdc` stores only `FAIL`. `niko-qa/SKILL.md` records the required rerun in the findings. Have Step 6 read the latest QA finding in `tasks.md` / `progress.md` to distinguish Build (fixable) from Plan (rearchitect). Loading the status in Plan per Unit 3.2 is too late to select the edge.
+- **Fixable — Route L4 by the current phase.** Unit 1.2 makes a passing `.preflight-status` sufficient for classification even when the operator requests milestone changes. After revision, `level4-plan.md` writes `PLAN - COMPLETE` before spawning Preflight; the previous result can still be present, or no result may exist on the first pass. Give revision requests precedence, send `PLAN - COMPLETE` to Preflight regardless of the old result, and classify the first milestone only after the current plan passes review. Preserve Step 2a's between-milestone path.
+
+## Advisory
+
+- **Give each invocation one gate to cross.** Snapshot the parked phase and result at entry. Let Step 6 authorize only the selected outgoing transition from that snapshot. Once the target starts, follow ordinary workflow stops, even if the same phase and result recur. This avoids repeating turn-detection logic across three workflows and prevents one `/niko` from approving a second review in the same turn.
+
+All three units change canonical rule or skill wording only. No TDD swap or strike applied. The fixes fit the planned files and need no operator decision.

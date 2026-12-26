@@ -4,11 +4,11 @@
 **Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Mapped all touchpoints for [#149](https://github.com/Texarkanine/.cursor-rules/issues/149) across `rulesets/niko/` and verified zero overlap with open PR #148 (`nk-operator`).
-- Authored Level 2 implementation plan in `memory-bank/active/tasks.md` covering:
-  1. `rulesets/niko/skills/niko/SKILL.md` (State Machine chart/legend, Step 2 L4 preflight-failure awareness, Step 3a inline disposition and direct archive execution, Step 3c conflicting-new-task vs. in-task-guidance distinction, Step 6 boundary-crossing resume).
-  2. `level2-workflow.md`, `level3-workflow.md`, and `level4-workflow.md` (distinguishing arriving at a dashed `🧑‍💻` transition at the end of a phase in the current turn from resuming via `/niko` when already parked at that completed phase).
-  3. Supporting phase files (`niko-creative/SKILL.md`, `level2-plan.md`, `level3-plan.md`, `level4-plan.md`, `level2-build.md`, `level3-build.md`, `preflight-status.mdc`) so parked status and re-planning inputs are consistent end-to-end.
+- Incorporated all three `FAIL (fixable)` findings and the single-gate-per-invocation advisory from the first Preflight pass into `memory-bank/active/tasks.md`:
+  1. Excluded `Reflect -> Archive` from Step 6's generic boundary-crossing rule so post-Reflect completion stays governed by Step 2a (L4 sub-run) or Step 3a (explicit `rework` vs `archive` disposition, asking when bare `/niko` is invoked).
+  2. Updated Step 6 to read the latest QA findings in `tasks.md` and `progress.md` when `activeContext.md` is `QA - COMPLETE (FAIL)` so `Build` (fixable) vs `Plan` (rearchitect) is selected before loading the target phase.
+  3. Updated Step 2 and Step 6 L4 routing so milestone revision requests take precedence over a prior passing preflight, `PLAN - COMPLETE` always routes to a fresh `Preflight` regardless of any stale `.preflight-status`, and `Not started` requires `activeContext.md` at `PREFLIGHT - COMPLETE (PASS / PASS WITH ADVISORY)` with no revision request (or no `progress.md` between milestones).
+  4. Added the entry-snapshot rule in Step 6 so each `/niko` invocation crosses at most one parked gate at entry, and ordinary workflow stops apply once the target phase begins executing.
 
 ## Next Step
-- Commit plan and spawn Level 2 Preflight subagent (`Run the /niko-preflight skill`).
+- Commit revised plan and spawn Level 2 Preflight subagent (`Run the /niko-preflight skill`).
