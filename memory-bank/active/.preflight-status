@@ -1,0 +1,44 @@
+FAIL (fixable)
+
+Checked the Level 2 plan against the canonical files under `rules/` and `rulesets/`, issue #146, and the two wave transcripts. The approach is sound and every requirement maps to a unit. Findings 1-6 need plan edits before build; each has a known fix and none needs a Director decision. No in-phase plan edits were made.
+
+Must change before build
+
+1. Unit 2 step 4 (`AckNotification`) conflicts with Unit 3 (`ci-check`). Unit 2 tells the Operator to acknowledge background-shell notifications while any Worker is still running. If the Operator waits for CI in a background shell while sibling Workers run, the CI-finished notification matches that rule and is dismissed, so the milestone stalls. A foreground wait instead blocks the Operator from handling siblings. The plan does not say which wait it uses. Fix: limit the acknowledge rule to shells the Operator is not waiting on, and state in `ci-check.md` that the wait runs in the background and its completion resumes Step 2 of that file.
+
+2. The `/niko-build` stall is only half removed. `nk-operator/SKILL.md`, Subagent Dispatch Contract item 1, still lists `Run the /niko-build skill` as the example "Next phase" dispatch. After Unit 2, no route in `wave-loop.md` sends a Worker there, so this line keeps teaching the behavior Requirement 2 removes. Fix: replace it with `Run the /niko skill` in Unit 2.
+
+3. The post-rebase rework loop in Unit 3 step 2 has no round cap. "Re-runs from Step 1" repeats without limit in both `basic` and `draft`, while LocalReview and `ci-check` stop after 2 rounds. Because `ci-check` rework also re-runs Steps 1-3, the plan must also say whether the LocalReview count restarts on that re-run. Fix: cap post-rebase rework at 2 rounds, log each round in the coordinator's `progress.md`, then escalate `BLOCKED`; state the LocalReview count rule.
+
+4. The approved-intent wording does not reach every rework dispatch (Requirement 6). Unit 2 adds it to the Dispatch Contract, and Unit 3 adds it to the new loops. The existing LocalReview rework dispatches in Step 1.3 of `basic-workflow.md` and `draft-workflow.md` are not listed. Fix: add both sites to Unit 3.
+
+5. Re-running `basic` Step 2 after archive can overwrite the first reflection. For a Level 1 cycle, Step 2.1 writes `reflection-<milestone-id>.md` in the coordinator. A post-archive Level 1 rework writes the same filename again, and the capstone archive loses the original cycle. Fix: when that file already exists, append the rework cycle to it.
+
+6. The `ci-check` stop paths are incomplete.
+   - Escalation records nothing. The milestone stays `- [ ]`, and `wave-loop.md` Step 4.1 excludes only an unresolved `DEFERRED`, so the Operator can select it again. Fix: log the escalation in the coordinator's `progress.md` as a disposition that Step 4.1 excludes until the Director resolves it.
+   - The wait has no end condition for checks that never register or never finish (for example a run waiting for approval, or a pull request with merge conflicts, where GitHub does not start `pull_request` workflows). Fix: escalate with the observed state when checks do not register or finish in a bounded time.
+   - "No CI configured" is judged from workflow files only. External apps also report checks. Fix: also look at checks on earlier pull requests or on `<base>`.
+
+Advisory
+
+7. Flowcharts: Unit 3 adds two rework edges (OpenPR to rework, `ci-check` to rework) but does not list the Mermaid charts in `basic-workflow.md` and `draft-workflow.md`. Update them in the same unit and compile them, as Constraint 3 requires.
+
+8. The intent-clarification bullet is keyed on `memory-bank/active/` being absent. That is also true after `basic` archives. Key it on the Worker having stopped at `/niko` Step 5, and fall back to a fresh Worker when the agent ID can no longer be resumed.
+
+9. `AckNotification` was not in the tool catalog available to this session, and neither wave transcript contains a call to it. The brief names it, so keep it, but lead with the action ("end the turn without narrating") so the instruction still works on a harness without that tool.
+
+10. `ci-check` re-runs `OpenPR` on an existing pull request. `/gh-open-pr` supports that; a custom `OpenPR` skill might not. Add it to the compatibility examples in `nk-operator/SKILL.md` Step 2.2.
+
+11. Unit 2 step 1 cites Dispatch Contract item 3 but gives no edit for it, and the Pre-Mortem relies on "forbidding custom prompt suffixes", which no step schedules. Add the edit or drop both mentions.
+
+12. `--no-gpg-sign` also appears in `basic-workflow.md` Step 2.2 and `landing/wave-branch.md` step 2. The brief covers only `gh-open-pr`. The same machine-specific reasoning applies, and Unit 3 already edits the first line, so the operator may want to widen the scope.
+
+Checks passed
+
+- TDD plan encoding: all three units are prompt or documentation prose, so no tests are owed. No change-detector tests were scheduled.
+- Conventions: canonical paths only; `landing/ci-check.md` matches its siblings; `REUSE.toml` globs already cover it.
+- Baseline: `make test` passes (both ruleset checks, 139 unit tests).
+
+Radical innovation (advisory, not applied)
+
+Give rework one definition. The plan leaves three separate rework loops (LocalReview, post-rebase failure, CI failure), each with its own dispatch wording, cap, and escalation; findings 3, 4, 5, and part of 6 are gaps between those copies. Sketch: a new `references/rework.md` that takes a trigger name, the findings, and a return step. It owns the round count and log line, the Worker dispatch with approved-intent wording, driving the Worker to completion, the append-safe reflection harvest, and the `BLOCKED` record. LocalReview, OpenPR, and `ci-check` each become one line: "Run `rework.md` with <trigger>, then return to Step 1." A later trigger, such as Director review comments, would then need one line. Cost: one more file for the Operator to load, and edits to the existing LocalReview text in both workflows.

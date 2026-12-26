@@ -1,13 +1,16 @@
 # Active Context
 
 ## Current Task: nk-operator-feedback-1
-**Phase:** PLAN - COMPLETE
+**Phase:** PLAN - COMPLETE (revised after Preflight FAIL (fixable))
 
 ## What Was Done
-- Created the Level 2 implementation plan in `memory-bank/active/tasks.md` covering three prose/policy units:
-  1. `rules/gh-open-pr/SKILL.md`: remove `--no-gpg-sign`, halt before push/PR creation on post-rebase test failure, and prefer `feat`/`fix`/`chore` in PR titles.
-  2. `rulesets/niko/skills/nk-operator/SKILL.md` and `references/wave-loop.md`: forbid opening PRs during `/niko`, pass approved-intent wording on rework, add `ci-check` to `Landing` options, preserve already-prepared coordinator branches off `<base>`, use `AckNotification` on intermediate background-shell notifications, `resume` the same Worker on Intent Clarification before `memory-bank/active/` exists, and remove the bogus `L2/L3 PREFLIGHT - COMPLETE -> Run the /niko-build skill` breakpoint.
-  3. `rulesets/niko/skills/nk-operator/references/landing/ci-check.md`, `references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`, and `rulesets/niko/README.md`: implement [#146](https://github.com/Texarkanine/.cursor-rules/issues/146) opt-in `ci-check` Landing mode, handle post-rebase test failures in `OpenPR`, and key `basic` Step 2.2 worker archiving on active reflection presence.
+- Incorporated all 6 must-fix findings and advisories from Preflight (`fe103bff-92a9-4e15-9ce0-4878abbc4382`) into `memory-bank/active/tasks.md`:
+  1. Scoped quiet background-notification handling (harness-agnostic: no tool or XML tag names) to intermediate shells inside still-running Worker subagents so `ci-check`'s background CI wait notification resumes `ci-check.md` Step 2.
+  2. Replaced `Run the /niko-build skill` with `Run the /niko skill` in `nk-operator/SKILL.md` Subagent Dispatch Contract item 1.
+  3. Capped `OpenPR` post-rebase rework at 2 rounds (`OpenPR rework round N/2`) with a fresh `LocalReview` round counter per rework cycle and `BLOCKED` escalation.
+  4. Added `"Treat the rework findings as approved intent"` to existing `LocalReview` rework dispatches in `basic-workflow.md` and `draft-workflow.md` Step 1.3.
+  5. Made coordinator reflection harvesting append-safe when `reflection-<milestone-id>.md` already exists.
+  6. Completed `ci-check.md` stop paths (`BLOCKED` logged in `progress.md` and excluded in `wave-loop.md` Step 4.1, bounded registration/completion wait, and external-app CI detection via `<base>` / prior PR checks), plus updated Mermaid flowcharts in `basic-workflow.md` and `draft-workflow.md`, keyed Intent Clarification `resume` on stopping at `/niko` Step 5, and removed `--no-gpg-sign` from `basic-workflow.md` and `wave-branch.md`.
 
 ## Next Step
-- Commit plan and spawn `/niko-preflight` subagent.
+- Commit revised plan (`chore: saving work before preflight phase`) and re-run `/niko-preflight` subagent.

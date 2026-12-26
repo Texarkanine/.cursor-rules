@@ -41,7 +41,7 @@ Workers run `/niko` through `Reflect` (or Level 1 completion) in a single window
    - Replace Step 3.1 with: *"If the coordinator checkout is on `<base>`, create and switch to `chore/wave-<task-id>`; otherwise stay on the current branch."*
 6. **Subagent Dispatch Contract & PR hygiene paper cuts (`nk-operator/SKILL.md`, `references/wave-loop.md`, `rules/gh-open-pr/SKILL.md`):**
    - In `nk-operator/SKILL.md` and `references/wave-loop.md`: replace *"instead of opening a pull request"* in the initial kickoff prompt so workers are explicitly told not to open a pull request during `/niko` (PR creation belongs to Step 6 DoD), and include `"Treat the rework findings as approved intent"` on rework dispatches.
-   - In `references/wave-loop.md`: instruct the Operator to end intermediate background-shell `<system_notification>` turns (while a Worker is still running) with `AckNotification` instead of narrating each shell completion to the Director.
+   - In `references/wave-loop.md`: instruct the Operator to acknowledge and end the turn without narrating when an intermediate background-shell notification arrives from a still-running Worker subagent.
    - In `rules/gh-open-pr/SKILL.md`: remove the machine-specific `--no-gpg-sign` flag from line 15, require stopping before push/PR creation if the post-rebase test suite fails in Pre-flight 3.3, and state in Step 4 that PR titles follow `feat`, `fix`, or `chore` by default unless the repository establishes an alternate Conventional Commit type.
 
 ## Constraints
@@ -55,7 +55,7 @@ Workers run `/niko` through `Reflect` (or Level 1 completion) in a single window
 1. Default `draft` and `basic` (`Landing: none`) behavior remains polling-free: the Operator may hand the Director a pull request without waiting for CI.
 2. With the new CI-check option selected on `basic`, the Operator waits for CI, reworks fixable in-scope CI failures in the worker's worktree and re-checks until green, escalates out-of-scope CI failures with diagnosis, treats no-CI repos as passing, and leaves the ready PR open for the Director ([#146](https://github.com/Texarkanine/.cursor-rules/issues/146)).
 3. `serial-merge` and `auto-merge` remain merge modes.
-4. `wave-loop.md` no longer lists `L2/L3 PREFLIGHT - COMPLETE → Run the /niko-build skill` as a breakpoint, specifies `resume` for Intent Clarification before `memory-bank/active/` exists, and specifies `AckNotification` for intermediate background notifications.
+4. `wave-loop.md` no longer lists `L2/L3 PREFLIGHT - COMPLETE → Run the /niko-build skill` as a breakpoint, specifies resuming the Worker for Intent Clarification when stopped at `/niko` Step 5, and specifies ending intermediate Worker background-shell notification turns without narrating to the Director.
 5. `nk-operator/SKILL.md` Step 3.1 keeps the current branch when the coordinator checkout is already off `<base>`, and the dispatch prompts forbid opening a PR during `/niko` and pass approved-intent wording on rework.
 6. `rules/gh-open-pr/SKILL.md` omits `--no-gpg-sign`, stops before push/PR creation when post-rebase tests fail, and defaults PR titles to `feat`/`fix`/`chore`.
 7. `make test` passes with zero errors.
