@@ -132,3 +132,14 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - `FAIL (fixable)`: Build must rerun. `niko/SKILL.md` Step 2 state 2 must let `archive` and `rework` through when the final milestone's sub-run is complete. Plan does not need to rerun.
 * Insights
     - A milestone stays `- [ ]` until Step 2a runs, so "unchecked milestones remain" is still true when the final sub-run completes. Any Step 2 test that uses it must account for the milestone that just finished.
+
+## 2026-12-26 - BUILD (RUN 3) - COMPLETE
+
+* Work completed
+    - Updated `niko/SKILL.md` Step 2 state 2 so post-completion `archive` or `rework` dispositions are exempted when the single remaining unchecked milestone's sub-run is complete, allowing them to advance through Step 2a to Step 3a.
+    - Clarified in `niko/SKILL.md` Step 2 and Step 3c that revisions or feedback for the current plan or phase are in-task guidance, not premature post-completion `rework` dispositions.
+    - Restored the explicit `(except Reflect -> Archive, which is handled via /niko Step 2a or Step 3a, or /niko-archive)` clause in `level2-workflow.md` and `level3-workflow.md`.
+* Decisions made
+    - Framed the premature disposition check specifically around "post-completion `archive` or `rework` disposition" so in-task phrasing like "rework the plan to use X" is unambiguously treated as guidance.
+* Insights
+    - Distinguishing post-completion disposition (`archive` / `rework` of a finished task) from in-phase plan revision avoids false-positive stops on natural English guidance.

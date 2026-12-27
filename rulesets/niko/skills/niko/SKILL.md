@@ -133,7 +133,7 @@ Read
 Determine which state applies:
 
 1. **All done**: every milestone in `milestones.md` is already `- [x]` and no sub-run is in progress (`tasks.md`, `activeContext.md`, and `progress.md` are absent). → Step 3a
-2. **Conflicting input**: user input provided alongside `/niko` introduces a user story outside `projectbrief.md`, or asks to archive, abandon, or rework while unchecked milestones or an active sub-run remain. → ⚠️ Warn the operator that work is in-progress (or milestones remain) and confirm how to proceed before modifying any files. STOP and wait.
+2. **Conflicting input**: user input provided alongside `/niko` introduces a user story outside `projectbrief.md`, asks to abandon the project, or passes a post-completion `archive` or `rework` disposition when the final milestone is not yet complete (either more than one unchecked `- [ ]` milestone remains in `milestones.md`, or the single remaining milestone's sub-run is not yet complete). Revisions to the current plan or phase are in-task guidance, not conflicting input. → ⚠️ Warn the operator that work is in-progress (or milestones remain) and confirm how to proceed before modifying any files. STOP and wait.
 3. Otherwise, if the operator provided in-task guidance or milestone-plan revisions alongside `/niko` (other than a final-milestone `rework` or `archive` disposition that Step 3a will consume after Step 2a checks off the last milestone), record the guidance in `memory-bank/active/projectbrief.md` and, when not entering Step 2a, in `memory-bank/active/activeContext.md` (plus `memory-bank/active/creative/` and `memory-bank/active/tasks.md` if resolving an open question), then evaluate:
    - **Complete**: `activeContext.md` shows `REFLECT COMPLETE`, or the sub-run's complexity (from `progress.md`) is Level 1 and `.qa-validation-status` shows `PASS`. → Step 2a
    - **Not started**: unchecked `- [ ]` milestones remain in `milestones.md`, and either `progress.md` does not exist or the `**Complexity:**` field in `progress.md` is `Level 4` with `activeContext.md` at `PREFLIGHT - COMPLETE (PASS)` or `PREFLIGHT - COMPLETE (PASS WITH ADVISORY)` and no milestone-plan revision requested alongside `/niko`. → Step 7
@@ -182,7 +182,7 @@ The previous task is complete but not yet archived. If the operator already spec
 
 ### Step 3c: Check for Conflicting Input
 
-A standalone task is incomplete. Evaluate any input provided alongside the `/niko` invocation against `memory-bank/active/projectbrief.md`. Input is conflicting if it introduces a user story outside `projectbrief.md` or asks to archive, abandon, or rework unfinished work; otherwise it is in-task guidance:
+A standalone task is incomplete. Evaluate any input provided alongside the `/niko` invocation against `memory-bank/active/projectbrief.md`. Input is conflicting if it introduces a user story outside `projectbrief.md`, asks to abandon the task, or passes a post-completion `archive` or `rework` disposition on unfinished work (revisions or feedback for the current plan or phase are in-task guidance):
 
 1. **Conflicting input** → ⚠️ Warn the operator that work is in-progress (and must be completed before archiving/reworking, or explicitly abandoned before starting new work). STOP and wait.
 2. **No input or in-task guidance** → If guidance was provided, record it in `memory-bank/active/projectbrief.md` and `memory-bank/active/activeContext.md` (and in the relevant `memory-bank/active/creative/` document and `memory-bank/active/tasks.md` if resolving an open question). → Step 6
