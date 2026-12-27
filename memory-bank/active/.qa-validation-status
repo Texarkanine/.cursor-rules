@@ -1,0 +1,10 @@
+PASS
+
+Scope: Level 1 rework build (2b6f19d) against the `## Rework` section of projectbrief.md. All 8 items are implemented. `make test` passes (139 unit tests). No Mermaid chart changed in this cycle, and no file under `.cursor/` or `.claude/` changed on the branch.
+
+Advisories (non-blocking):
+
+1. `basic-workflow.md` and `draft-workflow.md` Step 3 with `rules/gh-open-pr/SKILL.md` Pre-flight 3.3: the "when retrying after a post-rebase check failure" condition is not visible to a fresh Worker window, and the Step 3 dispatch template does not pass it. It matters when the Director resolves `BLOCKED (OpenPR)` with a no-code recheck: the count is already 0, so the Worker can skip the tests and push. Fix: add the retry fact to that dispatch. This is the advisory most worth taking.
+2. `wave-loop.md` Step 4.1, `DEFERRED` or `BLOCKED (mid-niko)`: the dispatch omits `<ticket-or-task-id>`. A Worker that deferred before `memory-bank/active/` existed restarts Fresh with guidance only. It recovers through the Step 5.2 intent-clarification resume, at the cost of an extra round trip. The brief specified this wording.
+3. `wave-loop.md` Step 5.2 sends every finished `ci-check` wait to `ci-check.md` Step 2, which has no outcome for a wait that timed out with checks still pending. The Step 1 timeout bullet covers it only if the Operator re-reads the whole file.
+4. PR #148 review comments outside the rework brief, with no recorded disposition: recheck the head SHA before the ready handoff (`ci-check.md` Step 2), push-only checks on the PR head (`ci-check.md` Step 1), resuming Step 7.3 after the capstone archive clears the active files (`wave-loop.md`), and a coordinator on the default branch when `<base>` is another branch (`nk-operator/SKILL.md` Step 3.1). Answer them on the PR.

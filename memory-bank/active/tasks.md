@@ -24,4 +24,13 @@
 
 ## Status
 - [x] Build complete (`make test` 139 tests OK, `git diff --check` clean)
-- [ ] QA
+- [x] QA — PASS
+
+## QA Results
+
+All 8 rework items are implemented. Four non-blocking advisories are in `memory-bank/active/.qa-validation-status`:
+
+1. The `OpenPR` dispatch does not tell a fresh Worker that it is a retry, so `/gh-open-pr` can skip the test suite on a no-code recheck after `BLOCKED (OpenPR)`.
+2. The `DEFERRED` / `BLOCKED (mid-niko)` guidance dispatch omits `<ticket-or-task-id>`.
+3. `ci-check.md` Step 2 has no outcome for a background wait that timed out with checks pending.
+4. Four PR #148 review comments outside the rework brief have no recorded disposition.

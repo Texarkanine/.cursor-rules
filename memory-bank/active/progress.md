@@ -164,7 +164,11 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - With [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) on `main`, `/niko` is now the single worker entrypoint across all mid-workflow and pre-build guidance dispatches in `/nk-operator`.
 
+## 2026-12-26 - QA (REWORK) - COMPLETE
 
-
-
-
+* Work completed
+    - Checked the rework diff (`rules/` and `rulesets/`) against the `## Rework` section of `projectbrief.md`, the `/niko` state machine, and the PR #148 review comments. Re-ran `make test` (139 unit tests pass).
+* Decisions made
+    - Result: `PASS`. All 8 rework items are implemented. Four non-blocking advisories are in `memory-bank/active/.qa-validation-status`.
+* Insights
+    - A condition such as "when retrying" is not visible to a fresh Worker window. The dispatch prompt has to carry it.
