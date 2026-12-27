@@ -21,7 +21,7 @@ No new executable behavior. All modified files are prose/policy prompt artifacts
 
 ## Implementation Plan
 
-### 1. Update `/niko` entrypoint routing, Step 2, Step 3a, Step 3c, and Step 6 — prose/policy
+### 1. [x] Update `/niko` entrypoint routing, Step 2, Step 3a, Step 3c, and Step 6 — prose/policy
 
 - Files: `rulesets/niko/skills/niko/SKILL.md`
 - No tests: prose/policy artifact
