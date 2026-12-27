@@ -114,17 +114,41 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA - Run 2 FAIL (fixable), Build must rerun
+- [x] QA - Run 3 PASS (advisories only)
 
 ## QA Findings
 
+### Run 3
+
+Run 3 result: `PASS`. Build run 3 fixes the run 2 blocking finding and the first two run 2 advisories. No new blocking issues.
+
+#### Run 2 Findings Rechecked
+
+- **Blocking finding 1 is fixed.** In `niko/SKILL.md` Step 2, state 2 now stops on a post-completion `archive` or `rework` only when more than one milestone is unchecked or the one remaining milestone's sub-run is not complete. When the final sub-run completes, `/niko archive` and `/niko rework <findings>` pass state 2. State 3 does not record them as guidance. The task is **Complete**, so the route goes to Step 2a, which checks off the milestone, and then to Step 3a, which uses the disposition. For a nonfinal milestone, the same request still stops. A completed `Rework:` milestone (all others `- [x]`) also passes, which is correct.
+- **The "rework unfinished work" advisory is fixed.** Steps 2 and 3c now stop only on a *post-completion* `archive` or `rework` disposition, and both say that revisions to the current plan or phase are in-task guidance. `/niko rework the plan to use approach B` at `PREFLIGHT - COMPLETE (FAIL (blocking))` now goes to Step 6.
+- **The `Reflect -> Archive` exclusion is back** in `level2-workflow.md` and `level3-workflow.md`, with the same wording in both.
+
+#### Advisory
+
+- **State 2 in Step 2 is a dense sentence.** It has three triggers, a nested two-way condition, and a guidance carve-out. It routes correctly, but a later edit could break it. A future simplification could name the **Complete** test below it instead of saying "sub-run is not yet complete". This does not block.
+- **Carried, still open:** `/niko abandon` has no way forward after confirmation, and this existed before the task. The first L4 sub-run can inherit the L4 plan's phase from `activeContext.md`. Some closing messages name only `/niko-archive`.
+- **Carried, still deferred:** `rulesets/niko/README.md` (lines 140 and 142) still has the old legend text: "initiated by operator with explicit command" and "Dashed edge ... (STOP and wait)". PR #148 is still open and edits this file. Update the README after that PR lands.
+
+#### Verified
+
+- `make test` passed: symlink check, README link check, and 139 unit tests. `git diff --check` is clean for `rulesets/` and `rules/`.
+- No files under `.cursor/` or `.claude/` changed. Build run 3 changed only `niko/SKILL.md`, `level2-workflow.md`, and `level3-workflow.md`, and none of them are in PR #148. The Spawn phase-mapping lines and the inline operator-consent paragraph were not changed.
+- Routes were checked by reading them. No live `/niko` run was performed.
+
+### Run 2
+
 Run 2 result: `FAIL (fixable)`. Build must rerun to fix finding 1. Plan does not need to rerun: the plan already describes the correct behavior.
 
-### Blocking
+#### Blocking
 
 1. **`/niko archive` or `/niko rework` is refused when the final Level 4 milestone completes (Regression).** In `niko/SKILL.md` Step 2, state 2 (Conflicting input) now stops on a request to archive, abandon, or rework "while unchecked milestones or an active sub-run remain". When the final milestone finishes, its checkbox is still `- [ ]`, because Step 2a checks it off later. State 2 is evaluated first, so the request goes to `Warn` and never reaches Step 2a or Step 3a. It also contradicts state 3, which exempts "a final-milestone `rework` or `archive` disposition that Step 3a will consume after Step 2a". This breaks acceptance criterion 5 and Use-Case 3 for Level 4. The files do not change on a stop, so repeating the command stops again. Build run 2 introduced this while fixing run 1 finding 2. Fix: in state 2, exempt `archive` and `rework` when the sub-run is complete and its milestone is the only unchecked one.
 
-### Advisory
+#### Advisory
 
 - **"Rework unfinished work" can catch valid guidance.** Steps 2 and 3c stop when input asks to rework unfinished work. `/niko rework the plan to use approach B` at `PREFLIGHT - COMPLETE (FAIL (blocking))` is in-task guidance under acceptance criterion 1, but it matches that wording. The same applies to "rework the milestones" at L4 `review plan`. Fix it with finding 1: limit the stop to the post-completion `rework` disposition, and say that changes to the current plan or phase are guidance.
 - **The Level 2 and 3 workflows lost the `Reflect -> Archive` exclusion.** Plan Unit 2.1 requires it. The shortened sentence now introduces a list that includes `Reflect -> Archive`, so it reads as if Step 6 crosses that transition too. Step 2 and Step 3 route `REFLECT COMPLETE` before Step 6, so behavior is still correct. A short "except `Reflect -> Archive`" restores it without repeating the parked-state list.
@@ -132,13 +156,13 @@ Run 2 result: `FAIL (fixable)`. Build must rerun to fix finding 1. Plan does not
 - **`rulesets/niko/README.md` does not describe the new behavior.** Its legend says dashed edges stop and wait, and it does not mention `/niko <guidance>`, `/niko archive`, or `/niko rework`. The existing text is not wrong. The plan left this file out because open PR #148 edits it, so update it after that PR lands.
 - **Carried from run 1, still open:** the first L4 sub-run can inherit the L4 plan's phase from `activeContext.md`, and some closing messages name only `/niko-archive`. Neither blocks.
 
-### Run 1 Findings Rechecked
+#### Run 1 Findings Rechecked
 
 - Finding 1 (interrupted Level 4 plan) is fixed. `level4-plan.md` Step 2 now continues when `activeContext.md` does not yet show `PLAN - COMPLETE`.
 - Finding 2 (archive or abandon treated as guidance) is fixed for standalone tasks and for nonfinal milestones. The fix caused run 2 finding 1.
 - The low-confidence recommendation is fixed. `niko-creative` Step 5 writes it under `**Low-Confidence Result**`, and Step 6 reads it there.
 
-### Verified
+#### Verified
 
 - `make test` passed: symlink check, README link check, and 139 unit tests. `git diff --check` is clean for `rulesets/` and `rules/`.
 - No files under `.cursor/` or `.claude/` changed. None of the changed `rulesets/` files are in PR #148.

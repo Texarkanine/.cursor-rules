@@ -143,3 +143,12 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Framed the premature disposition check specifically around "post-completion `archive` or `rework` disposition" so in-task phrasing like "rework the plan to use X" is unambiguously treated as guidance.
 * Insights
     - Distinguishing post-completion disposition (`archive` / `rework` of a finished task) from in-phase plan revision avoids false-positive stops on natural English guidance.
+
+## 2026-12-26 - QA - COMPLETE (RUN 3)
+
+* Work completed
+    - Rechecked the run 2 findings against the build run 3 changes in `niko/SKILL.md`, `level2-workflow.md`, and `level3-workflow.md`. `make test` and `git diff --check` pass. Recorded `PASS` in `memory-bank/active/.qa-validation-status`; findings are in `memory-bank/active/tasks.md`.
+* Decisions made
+    - `PASS`: the final-milestone `archive` and `rework` route now reaches Step 2a and then Step 3a. In-plan "rework" wording is guidance. The `Reflect -> Archive` exclusion is back. The remaining items are advisories: Step 2 state 2 is dense, `/niko abandon` has no way forward (this existed before the task), and the README update waits for PR #148.
+* Insights
+    - A rule that gates on "the final milestone is not yet complete" must count the milestone that just finished but is not yet checked off. Otherwise the gate blocks the disposition that comes next.
