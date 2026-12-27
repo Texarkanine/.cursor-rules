@@ -17,7 +17,7 @@ Read:
 ## Step 2: Verify Prerequisites
 
 - Confirm `memory-bank/active/projectbrief.md` exists with the user story and requirements. If it's missing or too vague to decompose, ask the operator for clarification before continuing.
-- If `memory-bank/active/milestones.md` already exists: revise it in place only when re-planning before the first sub-run is classified (when `.preflight-status` starts with `FAIL` or the operator requested milestone-plan revisions in `activeContext.md` / `projectbrief.md`). Otherwise, a plan has already run for this task - re-entry routing applies; stop and inform the operator which milestone is next.
+- If `memory-bank/active/milestones.md` already exists: continue or revise it in place only when `progress.md` is Level 4 and the initial L4 plan is not yet approved (`activeContext.md` does not yet show `PLAN - COMPLETE` or later, `.preflight-status` starts with `FAIL`, or the operator requested milestone-plan revisions in `activeContext.md` / `projectbrief.md`). Otherwise, a plan has already run for this task - re-entry routing applies; stop and inform the operator which milestone is next.
 
 ## Step 3: Generate Milestone List
 

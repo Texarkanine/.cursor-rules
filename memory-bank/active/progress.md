@@ -112,3 +112,14 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - `FAIL (fixable)`: Build must rerun. Let `level4-plan.md` Step 2 continue an interrupted L4 plan, and make Steps 2 and 3c stop on a request to archive, abandon, or rework unfinished work. Plan does not need to rerun.
 * Insights
     - Step 2 is reached only when `milestones.md` exists, so any L4 state it sends to `Plan` must also be accepted by the `milestones.md` check in `level4-plan.md` Step 2.
+
+## 2026-12-26 - BUILD (RUN 2) - COMPLETE
+
+* Work completed
+    - Updated `level4-plan.md` Step 2 to allow continuing in place when `progress.md` is Level 4 and `activeContext.md` does not yet show `PLAN - COMPLETE` or later.
+    - Updated `niko/SKILL.md` Step 2 and Step 3c (and flowchart edge labels) so requests to archive, abandon, or rework unfinished work stop and confirm with the operator.
+    - Updated `niko-creative/SKILL.md` Step 5 and `niko/SKILL.md` Step 6 to store and read the low-confidence recommendation under `**Low-Confidence Result**`, and removed duplicate parked-state lists from `level2-workflow.md`, `level3-workflow.md`, and `level4-workflow.md`.
+* Decisions made
+    - Broadened the conflict edge label to `Conflicting input` so it accurately covers both unrelated new-task requests and premature archive/abandon/rework requests on unfinished work.
+* Insights
+    - Delegating parked-state enumeration solely to `niko/SKILL.md` Step 6 while keeping the arrive-versus-resume rule in the level workflows eliminates a multi-file drift surface.

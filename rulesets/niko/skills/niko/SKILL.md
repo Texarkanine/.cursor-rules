@@ -73,10 +73,10 @@ flowchart TD
     S5["Step 5:<br>Clarify Intent"] --> Classify
 
     S2 -->|"In-progress"| Resume
-    S2 -->|"Conflicting<br>new task"| Warn
+    S2 -->|"Conflicting<br>input"| Warn
     S3c -->|"No input or<br>in-task guidance"| Resume
 
-    S3c -->|"Conflicting<br>new task"| Warn
+    S3c -->|"Conflicting<br>input"| Warn
 
     
     
@@ -133,7 +133,7 @@ Read
 Determine which state applies:
 
 1. **All done**: every milestone in `milestones.md` is already `- [x]` and no sub-run is in progress (`tasks.md`, `activeContext.md`, and `progress.md` are absent). → Step 3a
-2. **Conflicting new task**: user input provided alongside `/niko` introduces a user story outside `projectbrief.md` while unchecked milestones or an active sub-run remain. → ⚠️ Warn the operator that work is in-progress and must be archived or explicitly abandoned before starting new work. STOP and wait before modifying any files.
+2. **Conflicting input**: user input provided alongside `/niko` introduces a user story outside `projectbrief.md`, or asks to archive, abandon, or rework while unchecked milestones or an active sub-run remain. → ⚠️ Warn the operator that work is in-progress (or milestones remain) and confirm how to proceed before modifying any files. STOP and wait.
 3. Otherwise, if the operator provided in-task guidance or milestone-plan revisions alongside `/niko` (other than a final-milestone `rework` or `archive` disposition that Step 3a will consume after Step 2a checks off the last milestone), record the guidance in `memory-bank/active/projectbrief.md` and, when not entering Step 2a, in `memory-bank/active/activeContext.md` (plus `memory-bank/active/creative/` and `memory-bank/active/tasks.md` if resolving an open question), then evaluate:
    - **Complete**: `activeContext.md` shows `REFLECT COMPLETE`, or the sub-run's complexity (from `progress.md`) is Level 1 and `.qa-validation-status` shows `PASS`. → Step 2a
    - **Not started**: unchecked `- [ ]` milestones remain in `milestones.md`, and either `progress.md` does not exist or the `**Complexity:**` field in `progress.md` is `Level 4` with `activeContext.md` at `PREFLIGHT - COMPLETE (PASS)` or `PREFLIGHT - COMPLETE (PASS WITH ADVISORY)` and no milestone-plan revision requested alongside `/niko`. → Step 7
@@ -182,9 +182,9 @@ The previous task is complete but not yet archived. If the operator already spec
 
 ### Step 3c: Check for Conflicting Input
 
-A standalone task is incomplete. Evaluate any input provided alongside the `/niko` invocation against `memory-bank/active/projectbrief.md`. Input is a conflicting new task if it introduces a user story outside `projectbrief.md`; otherwise it is in-task guidance:
+A standalone task is incomplete. Evaluate any input provided alongside the `/niko` invocation against `memory-bank/active/projectbrief.md`. Input is conflicting if it introduces a user story outside `projectbrief.md` or asks to archive, abandon, or rework unfinished work; otherwise it is in-task guidance:
 
-1. **Conflicting new task** → ⚠️ Warn the operator that work is in-progress. The current task must be archived or explicitly abandoned before starting new work. STOP and wait.
+1. **Conflicting input** → ⚠️ Warn the operator that work is in-progress (and must be completed before archiving/reworking, or explicitly abandoned before starting new work). STOP and wait.
 2. **No input or in-task guidance** → If guidance was provided, record it in `memory-bank/active/projectbrief.md` and `memory-bank/active/activeContext.md` (and in the relevant `memory-bank/active/creative/` document and `memory-bank/active/tasks.md` if resolving an open question). → Step 6
 
 ## Step 4: Check for User Input
@@ -212,7 +212,7 @@ Load the appropriate level-specific workflow and execute the target phase for th
 
 - Phase not marked `COMPLETE` (for example `IN-PROGRESS` or a mid-phase `/nk-save` checkpoint) → resume that phase in place.
 - `COMPLEXITY-ANALYSIS - COMPLETE` → `Build` (Level 1) or `Plan` (Level 2, 3, 4).
-- `CREATIVE - COMPLETE` (or `Plan` paused on a Low Confidence open question) → `Plan` (when resumed via bare `/niko` with no new guidance, treat the creative document's `Recommendation` as the operator's direction, or ask the operator if none is recorded).
+- `CREATIVE - COMPLETE` (or `Plan` paused on a Low Confidence open question) → `Plan` (when resumed via bare `/niko` with no new guidance, treat the recommendation recorded in the creative document's `**Low-Confidence Result**` as the operator's direction, or ask the operator if none is recorded).
 - `PLAN - COMPLETE` → `Preflight` (regardless of any prior `.preflight-status`).
 - `PREFLIGHT - COMPLETE` → read the first line of `.preflight-status`: `FAIL (fixable)` or `FAIL (blocking)` routes to `Plan` (when `FAIL (blocking)` is resumed via bare `/niko` with no new guidance, treat the recommendation in `.preflight-status` as the operator's direction); `PASS` or `PASS WITH ADVISORY` routes to `Build` (Level 2 or Level 3) or `Plan` (Level 4 when entered via Step 2 with operator milestone-plan revisions).
 - `BUILD - COMPLETE` → `QA`.

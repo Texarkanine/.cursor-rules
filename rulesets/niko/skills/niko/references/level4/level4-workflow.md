@@ -32,7 +32,7 @@ graph TD
 Outbound edges from a 🐈 sub-agent are taken by the parent once the sub-agent completes.
 A node with no outbound solid edges is a **terminal node**.
 
-When Preflight completes in the current turn, STOP and wait for the operator (`review plan` on `PASS / PASS WITH ADVISORY`, or operator guidance on `FAIL (blocking)`). On a subsequent `/niko` turn, `/niko` either advances into the next milestone (when Preflight passed and no milestone-plan revision was requested) or crosses into Level 4 `Plan` (followed by a fresh `Preflight`) to revise `milestones.md`. After the initial plan is reviewed, `/niko` manages the milestone lifecycle: checking off completed sub-runs, cleaning inter-run state, classifying the next milestone, and routing to the capstone archive when all milestones are done.
+When Preflight completes in the current turn, STOP and wait for the operator (`review plan` on `PASS / PASS WITH ADVISORY`, or operator guidance on `FAIL (blocking)`). When `/niko` resumes a task already parked at one of those boundaries at turn entry, that invocation supplies the operator input to advance or re-plan. After the initial plan is reviewed, `/niko` manages the milestone lifecycle: checking off completed sub-runs, cleaning inter-run state, classifying the next milestone, and routing to the capstone archive when all milestones are done.
 
 ## Phase Mappings
 

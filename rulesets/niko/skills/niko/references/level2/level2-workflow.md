@@ -33,7 +33,7 @@ graph TD
 Outbound edges from a 🐈 sub-agent are taken by the parent once the sub-agent completes.
 A node with no outbound solid edges is a **terminal node**.
 
-The following phase transitions require operator input. When a phase completes in the current turn and reaches one of these transitions, STOP and wait! You're done for now. When `/niko` Step 6 resumes a task that was already parked at `Preflight FAIL (blocking)` or `QA FAIL (rearchitect)` at turn entry, that entry invocation supplies the operator input — cross the single parked transition and execute `Plan` (`Reflect -> Archive` is handled via `/niko` Step 2a or Step 3a disposition, or `/niko-archive`):
+The following phase transitions require operator input. When a phase completes in the current turn and reaches one of these transitions, STOP and wait! You're done for now. When `/niko` Step 6 resumes a task already parked at an in-progress boundary at turn entry, that entry invocation supplies the operator input to cross the selected transition and execute its target phase:
 
 - Reflect -> Archive
 - Preflight FAIL (blocking) -> Plan

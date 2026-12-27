@@ -55,7 +55,7 @@ After the creative phase type completes its exploration, the result will be in o
 
 ## Step 5: Document the Decision
 
-**Within a workflow**: Create `memory-bank/active/creative/creative-[question-name].md`. The format is defined by the specific creative phase type that was loaded in Step 3 - follow its documentation instructions. Update `memory-bank/active/tasks.md`: mark this open question as explored, note the decision (or note that it's unresolved), and link to the creative document.
+**Within a workflow**: Create `memory-bank/active/creative/creative-[question-name].md`. The format is defined by the specific creative phase type that was loaded in Step 3 - follow its documentation instructions (for a low-confidence result, include any best-guess recommendation under `**Low-Confidence Result**`). Update `memory-bank/active/tasks.md`: mark this open question as explored, note the decision (or note that it's unresolved), and link to the creative document.
 
 **Standalone**: Present the exploration results directly to the operator in the output format below. If a memory bank exists, also write the creative document to `memory-bank/active/creative/` for future reference.
 
