@@ -103,3 +103,12 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Applied the two Run 4 Preflight wording advisories in `rulesets/niko/skills/niko/SKILL.md` Step 6 (resuming any phase not marked `COMPLETE` in place, and using the creative document's `Recommendation` on bare `/niko` after `CREATIVE - COMPLETE`).
 * Insights
     - Keeping all edits in `rulesets/niko/skills/niko/**`, `rulesets/niko/skills/niko-creative/SKILL.md`, `preflight-status.mdc`, and `milestones.mdc` leaves zero file overlap with open PR #148.
+
+## 2026-12-26 - QA - COMPLETE
+
+* Work completed
+    - Reviewed the 12 changed files against the plan and brief, and traced the `/niko` routes by reading them. `make test` and `git diff --check` pass. Recorded `FAIL` in `memory-bank/active/.qa-validation-status`; findings are in `memory-bank/active/tasks.md`.
+* Decisions made
+    - `FAIL (fixable)`: Build must rerun. Let `level4-plan.md` Step 2 continue an interrupted L4 plan, and make Steps 2 and 3c stop on a request to archive, abandon, or rework unfinished work. Plan does not need to rerun.
+* Insights
+    - Step 2 is reached only when `milestones.md` exists, so any L4 state it sends to `Plan` must also be accepted by the `milestones.md` check in `level4-plan.md` Step 2.

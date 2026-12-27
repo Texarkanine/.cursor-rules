@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: niko-single-entrypoint-boundaries
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (FAIL)
 
 ## What Was Done
 - Implemented all three units of the validated plan across 12 canonical files under `rulesets/niko/`:
