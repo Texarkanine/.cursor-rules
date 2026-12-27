@@ -50,3 +50,12 @@ When `activeContext.md` shows `REFLECT COMPLETE` (or Level 1 QA `PASS`, or Level
    - Keep full-file `- memory-bank/active/progress.md` and `- memory-bank/active/.preflight-status` (if present) in Step 1 of `level2-plan.md`, `level3-plan.md`, and `level4-plan.md`.
    - Keep the inline `**Operator consent by invocation:**` paragraph in `rulesets/niko/skills/niko/SKILL.md` alongside the existing copies in `level{1..4}-workflow.md`.
 
+## Rework (PR #150 Review Feedback)
+
+1. **Fix `rulesets/niko/skills/niko/SKILL.md` Step 2 item 3 (Items 1 & 4 — `discussion_r5063776737`, `discussion_r5063784604`):**
+   - Separate the conditional guidance write from the state evaluation so that bare `/niko` (with no guidance) also evaluates `Complete`, `Not started`, and `In-progress`.
+2. **Fix `rulesets/niko/skills/niko/references/level4/level4-workflow.md` line 35 (Item 3 — `discussion_r5063784600`):**
+   - Move `PASS`, `PASS WITH ADVISORY`, and `FAIL (blocking)` out of the parenthetical into the `When Preflight completes...` condition so `FAIL (fixable)` is clearly excluded from the stop rule and returns directly to `Plan`.
+3. **Dismiss and reply on PR #150 in `/style-orwell-6` for Items 2 & 5 (`discussion_r5063784596`, `discussion_r5063784609`):**
+   - Do not modify `level4-plan.md:L20` (Item 2) or `SKILL.md:L218` (Item 5); post a short `/style-orwell-6` reply on each of those two review threads explaining why.
+

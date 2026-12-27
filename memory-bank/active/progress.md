@@ -200,3 +200,12 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - PASS. The only advisory was a trailing blank line in the Build progress entry. The canonical changes passed `git diff --check`.
 * Insights
     - The operator symbol identifies who starts the phase. The disposition check determines whether this invocation can start it.
+
+## 2026-12-26 - REWORK (RUN 2) - INITIATED
+
+* Work completed
+    - Initiated rework on `niko-single-entrypoint-boundaries` (current cycle classified at Level 1; initial cycle classified at Level 2).
+* Decisions made
+    - Fix PR #150 Items 1 & 4 (`discussion_r5063776737`, `discussion_r5063784604`) in `rulesets/niko/skills/niko/SKILL.md:L138`: move `"Then evaluate:"` outside the conditional guidance write so bare `/niko` also evaluates `Complete`, `Not started`, and `In-progress` in Step 2.
+    - Fix PR #150 Item 3 (`discussion_r5063784600`) in `rulesets/niko/skills/niko/references/level4/level4-workflow.md:L35`: state that Preflight stops and waits on `PASS`, `PASS WITH ADVISORY`, or `FAIL (blocking)` while `FAIL (fixable)` returns directly to `Plan`.
+    - Dismiss PR #150 Item 2 (`discussion_r5063784596` on `level4-plan.md:L20`) and Item 5 (`discussion_r5063784609` on `SKILL.md:L218`), and post short `/style-orwell-6` replies on PR #150 explaining why they will not be changed.
