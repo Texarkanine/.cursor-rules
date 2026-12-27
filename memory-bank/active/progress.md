@@ -147,8 +147,18 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
 ## 2026-12-26 - QA - COMPLETE (RUN 3)
 
 * Work completed
-    - Rechecked the run 2 findings against the build run 3 changes in `niko/SKILL.md`, `level2-workflow.md`, and `level3-workflow.md`. `make test` and `git diff --check` pass. Recorded `PASS` in `memory-bank/active/.qa-validation-status`; findings are in `memory-bank/active/tasks.md`.
+    - Rechecked the run 2 blocking finding and advisories against the build run 3 changes, and traced the final-milestone and in-task revision routes through `niko/SKILL.md` and the level workflows. `make test` and `git diff --check` pass. Recorded `PASS` in `memory-bank/active/.qa-validation-status`; findings are in `memory-bank/active/tasks.md`.
 * Decisions made
-    - `PASS`: the final-milestone `archive` and `rework` route now reaches Step 2a and then Step 3a. In-plan "rework" wording is guidance. The `Reflect -> Archive` exclusion is back. The remaining items are advisories: Step 2 state 2 is dense, `/niko abandon` has no way forward (this existed before the task), and the README update waits for PR #148.
+    - `PASS`: proceed to `/niko-reflect`. Three non-blocking advisories remain.
 * Insights
-    - A rule that gates on "the final milestone is not yet complete" must count the milestone that just finished but is not yet checked off. Otherwise the gate blocks the disposition that comes next.
+    - Exempting the single remaining unchecked milestone when its sub-run is complete lets Step 2a flip the checkbox before Step 3a runs, so `/niko archive` and `/niko rework` work in one invocation at the end of a Level 4 task.
+
+## 2026-12-26 - REFLECT - COMPLETE
+
+* Work completed
+    - Authored reflection document `memory-bank/active/reflection/reflection-niko-single-entrypoint-boundaries.md`.
+    - Reconciled persistent memory bank files (`productContext.md`, `systemPatterns.md`, `techContext.md`) — all skipped with receipts.
+* Decisions made
+    - Recorded follow-up items (updating `rulesets/niko/README.md` after PR #148 merges and the `**Next Phase:**` activeContext field idea) in the reflection.
+* Insights
+    - Glob-attached rules in `rulesets/niko/niko/memory-bank/active/*.mdc` gate runtime edits to their active files and must be updated alongside workflow prompts that add new write/revision paths.

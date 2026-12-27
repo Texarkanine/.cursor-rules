@@ -1,0 +1,1 @@
+choose-verification-model stores catalog scores to 2 decimal places. dependabot-janitor uses stock git/gh only (no git wt or Co-authored-by), keeps triage in SKILL.md, loads references/execute.md when asked, and commits groups before git push -u and gh pr create.
