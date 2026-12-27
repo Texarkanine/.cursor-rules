@@ -1,0 +1,1 @@
+Niko workflow flowcharts label 🧑‍💻 nodes with the actual phase command (e.g. /niko-archive, /niko-plan, /niko-build) rather than generic action prose; both the phase command and /niko are valid operator entrypoints.

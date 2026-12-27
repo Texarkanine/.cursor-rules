@@ -1,0 +1,1 @@
+Glob-attached rules in rulesets/niko/niko/memory-bank/active/*.mdc (e.g. milestones.mdc) gate edits to active files; update their Lifecycle table when adding a workflow write/revision path.

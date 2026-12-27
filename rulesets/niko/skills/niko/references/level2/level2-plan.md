@@ -9,6 +9,8 @@ Read:
 - `memory-bank/active/projectbrief.md`
 - `memory-bank/systemPatterns.md`
 - `memory-bank/active/activeContext.md`
+- `memory-bank/active/progress.md`
+- `memory-bank/active/.preflight-status` (if present)
 - `memory-bank/techContext.md`
 - `.cursor/rules/shared/always-tdd.mdc`
 
