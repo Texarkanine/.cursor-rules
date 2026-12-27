@@ -37,3 +37,16 @@ When `activeContext.md` shows `REFLECT COMPLETE` (or Level 1 QA `PASS`, or Level
 3. Invoking bare `/niko` when parked at a `🧑‍💻` boundary (such as Level 3 `PREFLIGHT - COMPLETE (PASS)`) advances into the next phase (`Build`) instead of bouncing off and asking the caller to run `/niko-build` or `/niko-plan`.
 4. Turns that arrive at a dashed `🧑‍💻` boundary during phase execution still stop and wait for the next operator turn.
 5. Invoking `/niko` with `rework <findings>` or `archive` when `activeContext.md` shows `REFLECT COMPLETE` executes rework initiation (Step 3b → Step 7) or the archive phase directly without an extra prompt turn.
+
+## Rework
+
+1. **Restore `Archive[/"🧑‍💻 /niko-archive"/]` in `rulesets/niko/skills/niko/SKILL.md`:**
+   - In the `End States` subgraph of `rulesets/niko/skills/niko/SKILL.md`, change `Archive("Archive Task")` back to `Archive[/"🧑‍💻 /niko-archive"/]` so the flowchart shows the actual `/niko-archive` command (matching `level2-workflow.md`, `level3-workflow.md`, and `level4-workflow.md`), and include `- 🧑‍💻 = Phase initiated by operator (/niko or explicit phase command)` in the chart legend.
+   - Keep `🧑‍💻 /niko-archive` out of `How to Navigate` item 5's `"mean stop — do not continue"` list and keep Step 3a executing the archive when the `Archive` branch is taken via `/niko archive` (while bare `/niko` still stops at `S3a` to ask **rework** or **archive?**, allowing the operator to run `/niko-archive` or `/niko archive` next).
+2. **Drop `niko/SKILL.md` step numbers from `level2-workflow.md` and `level3-workflow.md`:**
+   - In `rulesets/niko/skills/niko/references/level2/level2-workflow.md` and `rulesets/niko/skills/niko/references/level3/level3-workflow.md`, remove the `Step 6` and `Step 2a or Step 3a` step-number references so the prose states the boundary rule without coupling to `niko/SKILL.md`'s step numbering:
+     `When /niko resumes a task already parked at an in-progress boundary at turn entry, that entry invocation supplies the operator input to cross the selected transition and execute its target phase (except Reflect -> Archive):`
+3. **Keep as-is:**
+   - Keep full-file `- memory-bank/active/progress.md` and `- memory-bank/active/.preflight-status` (if present) in Step 1 of `level2-plan.md`, `level3-plan.md`, and `level4-plan.md`.
+   - Keep the inline `**Operator consent by invocation:**` paragraph in `rulesets/niko/skills/niko/SKILL.md` alongside the existing copies in `level{1..4}-workflow.md`.
+

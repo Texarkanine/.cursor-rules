@@ -162,3 +162,13 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Recorded follow-up items (updating `rulesets/niko/README.md` after PR #148 merges and the `**Next Phase:**` activeContext field idea) in the reflection.
 * Insights
     - Glob-attached rules in `rulesets/niko/niko/memory-bank/active/*.mdc` gate runtime edits to their active files and must be updated alongside workflow prompts that add new write/revision paths.
+
+## 2026-12-26 - REWORK - INITIATED
+
+* Work completed
+    - Initiated rework on `niko-single-entrypoint-boundaries` (pre-rework cycle classified at Level 2).
+* Decisions made
+    - Restore `Archive[/"🧑‍💻 /niko-archive"/]` (and the `🧑‍💻 = Phase initiated by operator (/niko or explicit phase command)` legend entry) in `rulesets/niko/skills/niko/SKILL.md` so the flowchart displays the actual `/niko-archive` command while keeping both `/niko-archive` and `/niko` working.
+    - Remove the `Step 6` and `Step 2a or Step 3a` step-number references from `rulesets/niko/skills/niko/references/level2/level2-workflow.md` and `rulesets/niko/skills/niko/references/level3/level3-workflow.md` to avoid cross-file step-number drift.
+    - Keep full-file `progress.md` and `.preflight-status` (if present) in `level{2,3,4}-plan.md` Step 1, and keep the inline `**Operator consent by invocation:**` paragraph in `niko/SKILL.md`.
+
