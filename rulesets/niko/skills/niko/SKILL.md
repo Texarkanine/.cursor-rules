@@ -83,7 +83,7 @@ flowchart TD
     S4 -->|"No input"| Done
 
     subgraph "End States" 
-        Archive("Archive Task")
+        Archive[/"🧑‍💻 /niko-archive"/]
         Warn("⚠️ STOP:<br>Work in-progress")
         Resume("Step 6:<br>Resume Workflow")
         Classify("Step 7:<br>Classify Complexity")
@@ -92,6 +92,7 @@ flowchart TD
 ```
 
 > Legend:
+> - 🧑‍💻 = Phase initiated by operator (`/niko` or explicit phase command)
 > - Solid edge = Transition does not require operator input
 > - Dashed edge = Transition requires operator input (supplied alongside `/niko` or asked of the operator)
 

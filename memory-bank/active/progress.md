@@ -181,4 +181,16 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
 * Insights
     - The earlier Level 2 cycle remains recorded in `progress.md`, so Level 1 Wrap-Up will hand off to `/niko-archive` when complete.
 
+## 2026-12-26 - BUILD (REWORK) - COMPLETE
+
+* Work completed
+    - Restored `Archive[/"🧑‍💻 /niko-archive"/]` and added the `🧑‍💻` legend entry in `rulesets/niko/skills/niko/SKILL.md`.
+    - Removed `Step 6` and `Step 2a or Step 3a` step-number references from `rulesets/niko/skills/niko/references/level2/level2-workflow.md` and `rulesets/niko/skills/niko/references/level3/level3-workflow.md`.
+    - Verified `make test` and `git diff --check` pass.
+* Decisions made
+    - Kept `🧑‍💻 /niko-archive` out of `How to Navigate` item 5's stop list so `/niko archive` executes the archive phase while the flowchart shows `/niko-archive`.
+* Insights
+    - Keeping the actual command name on `🧑‍💻` nodes across all flowcharts lets both direct `/niko-archive` and `/niko archive` stay discoverable without blocking inline execution.
+
+
 

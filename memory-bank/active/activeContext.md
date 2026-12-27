@@ -1,10 +1,12 @@
 # Active Context
 
 ## Current Task: niko-single-entrypoint-boundaries
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Initiated rework on `niko-single-entrypoint-boundaries` and classified the rework cycle as Level 1 (Quick Bug Fix): two small, self-contained prose edits in `rulesets/niko/skills/niko/`.
+- Restored `Archive[/"🧑‍💻 /niko-archive"/]` and added the `🧑‍💻 = Phase initiated by operator (/niko or explicit phase command)` legend line in `rulesets/niko/skills/niko/SKILL.md`.
+- Removed `Step 6` and `Step 2a or Step 3a` step-number references from `level2-workflow.md` and `level3-workflow.md`.
+- Verified `make test` and `git --no-pager diff --check` pass.
 
 ## Next Step
-- Load the Level 1 workflow and execute the Level 1 Build Phase.
+- Run Level 1 QA Phase (`/niko-qa` subagent).
