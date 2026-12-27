@@ -25,14 +25,14 @@ graph TD
 > Legend:
 > - 🐱 = Phase executed autonomously
 > - 🐈 = Phase executed autonomously in a sub-agent
-> - 🧑‍💻 = Phase initiated by operator with explicit command
+> - 🧑‍💻 = Phase initiated by operator (`/niko` or explicit phase command)
 > - Solid edge = Transition does not require operator input
-> - Dashed edge = Transition requires operator input (STOP and wait)
+> - Dashed edge = Transition requires operator input (STOP and wait when reached; crossed when resuming via `/niko`)
 
 Outbound edges from a 🐈 sub-agent are taken by the parent once the sub-agent completes.
 A node with no outbound solid edges is a **terminal node**.
 
-After the initial plan is reviewed, `/niko` manages the milestone lifecycle: checking off completed sub-runs, cleaning inter-run state, classifying the next milestone, and routing to the capstone archive when all milestones are done.
+When Preflight completes in the current turn, STOP and wait for the operator (`review plan` on `PASS / PASS WITH ADVISORY`, or operator guidance on `FAIL (blocking)`). On a subsequent `/niko` turn, `/niko` either advances into the next milestone (when Preflight passed and no milestone-plan revision was requested) or crosses into Level 4 `Plan` (followed by a fresh `Preflight`) to revise `milestones.md`. After the initial plan is reviewed, `/niko` manages the milestone lifecycle: checking off completed sub-runs, cleaning inter-run state, classifying the next milestone, and routing to the capstone archive when all milestones are done.
 
 ## Phase Mappings
 

@@ -59,7 +59,7 @@ No new executable behavior. All modified files are prose/policy prompt artifacts
      - `QA - COMPLETE (FAIL)`: for Level 1, always `Build`; for Level 2 or Level 3, read the latest QA findings in `tasks.md` and `progress.md` to determine whether QA recorded a build rerun (`FAIL (fixable)` → `Build`) or a plan revision (`FAIL (rearchitect)` → `Plan`).
      - Note that completed tasks (`REFLECT COMPLETE` or Level 1 QA `PASS`) are routed by Step 2a or Step 3a, never Step 6.
 
-### 2. Distinguish arriving at vs. resuming across in-progress `🧑‍💻` boundaries in level workflows — prose/policy
+### 2. [x] Distinguish arriving at vs. resuming across in-progress `🧑‍💻` boundaries in level workflows — prose/policy
 
 - Files: `rulesets/niko/skills/niko/references/level2/level2-workflow.md`, `rulesets/niko/skills/niko/references/level3/level3-workflow.md`, `rulesets/niko/skills/niko/references/level4/level4-workflow.md`
 - No tests: prose/policy artifact
