@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: niko-single-entrypoint-boundaries
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
 - Restored `Archive[/"🧑‍💻 /niko-archive"/]` and added the `🧑‍💻 = Phase initiated by operator (/niko or explicit phase command)` legend line in `rulesets/niko/skills/niko/SKILL.md`.

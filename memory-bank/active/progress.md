@@ -192,5 +192,11 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
 * Insights
     - Keeping the actual command name on `🧑‍💻` nodes across all flowcharts lets both direct `/niko-archive` and `/niko archive` stay discoverable without blocking inline execution.
 
+## 2026-12-26 - QA (REWORK) - COMPLETE
 
-
+* Work completed
+    - Traced the archive and re-entry paths against the rework brief. Verified the preserved plan inputs, consent text, and Spawn instructions. `make test` passed both repository checks and all 139 tests.
+* Decisions made
+    - PASS. The only advisory was a trailing blank line in the Build progress entry. The canonical changes passed `git diff --check`.
+* Insights
+    - The operator symbol identifies who starts the phase. The disposition check determines whether this invocation can start it.

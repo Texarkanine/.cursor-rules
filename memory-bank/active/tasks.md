@@ -18,3 +18,10 @@
 ## Status
 
 - [x] Build complete
+- [x] QA complete — PASS
+
+## QA Findings
+
+- The diagram names `/niko-archive` and explains operator initiation. Only `Done` and `⚠️ STOP` halt navigation. On a completed task, bare `/niko` asks for disposition and `/niko archive` executes it directly.
+- Both Level 2 and Level 3 workflows drop the step numbers, preserve the stop on arrival and resume on re-entry, and exclude `Reflect -> Archive` from automatic resume. The plan inputs, consent paragraphs, and nine Spawn instructions remain intact.
+- Advisory: `git diff --check 35066ce..661b763` flags a trailing blank line only in `progress.md`. This does not affect the prompts. The canonical diff is clean and `make test` passed.

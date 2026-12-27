@@ -29,12 +29,14 @@ The 3-unit structure held throughout, while Preflight (4 runs) and QA (3 runs) s
 - Mechanical verification (`make test` covering ruleset symlinks, README links, and 139 unit tests, plus `git diff --check`) passed on every pass.
 - QA Run 1 caught that an interrupted Level 4 plan (`milestones.md` already written before `PLAN - COMPLETE`) needed permission in `level4-plan.md` Step 2 to continue in place, and that `/niko abandon` or `/niko archive` on unfinished work needed to stop at Steps 2/3c.
 - QA Run 2 caught that checking for `archive`/`rework` while "unchecked milestones remain" in Step 2 blocked `/niko archive` when the final milestone had just finished (since its checkbox stays `- [ ]` until Step 2a runs). Build Run 3 exempted the single remaining completed milestone and passed QA Run 3 cleanly.
+- A follow-up Level 1 rework cycle restored `Archive[/"🧑‍💻 /niko-archive"/]` (and the `🧑‍💻` legend line) in `niko/SKILL.md` so the flowchart displays the actual `/niko-archive` command, and removed the `Step 6` / `Step 2a or Step 3a` step numbers from `level2-workflow.md` and `level3-workflow.md` to avoid cross-file step-number coupling. Passed QA cleanly.
 
 ## Insights
 
 ### Technical
 - Glob-attached rules in `rulesets/niko/niko/memory-bank/active/*.mdc` (such as `milestones.mdc`) act as runtime gates when an agent opens the matching active file to edit it; adding a revision or rework write path in a workflow prompt requires updating the matching `.mdc` lifecycle table.
 - In Level 4 re-entry (`Step 2`), a completed sub-run's milestone remains `- [ ]` in `milestones.md` until `Step 2a` checks it off, so any condition in `Step 2` that tests whether the project is finished must account for the single remaining `- [ ]` milestone whose sub-run is already `Complete`.
+- Niko flowcharts should keep the actual slash command on `🧑‍💻` nodes (`[/"🧑‍💻 /niko-archive"/]`, `[/"🧑‍💻 /niko-plan"/]`, `[/"🧑‍💻 /niko-build"/]`) rather than generic action labels, since both the explicit phase command and `/niko` are valid operator entrypoints.
 
 ### Process
 - Keeping the enumerated parked-state routing table in one place (`niko/SKILL.md` Step 6) while stating only the arrive-versus-resume rule in `level2-workflow.md`, `level3-workflow.md`, and `level4-workflow.md` prevented cross-file drift across the level workflows.
