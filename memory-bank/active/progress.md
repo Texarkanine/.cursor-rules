@@ -218,3 +218,15 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Level 1 applies because the changes are two isolated wording fixes in `rulesets/niko/skills/niko/` plus two PR comment replies.
 * Insights
     - The initial Level 2 cycle remains in `progress.md`, so Level 1 Wrap-Up will hand off to `/niko-archive`.
+
+## 2026-12-26 - BUILD (REWORK RUN 2) - COMPLETE
+
+* Work completed
+    - Updated `rulesets/niko/skills/niko/SKILL.md:L138` so `"Then evaluate:"` runs unconditionally after the optional guidance write in Step 2 item 3.
+    - Updated `rulesets/niko/skills/niko/references/level4/level4-workflow.md:L35` so only `PASS`, `PASS WITH ADVISORY`, and `FAIL (blocking)` stop while `FAIL (fixable)` returns directly to `Plan`.
+    - Posted `/style-orwell-6` replies on PR #150 for the two dismissed findings (`discussion_r5063902479`, `discussion_r5063902527`).
+    - Verified `make test` and `git diff --check` pass.
+* Decisions made
+    - Named Step 2 item 3 `**No input or in-task guidance**` to match Step 3c item 2 and separated `Then evaluate:` into its own sentence.
+* Insights
+    - Moving qualifying conditions out of parentheticals and out of `if`-clauses eliminates control-flow ambiguity in prompt state machines.
