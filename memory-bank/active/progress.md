@@ -135,6 +135,15 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - Site-aware `BLOCKED (<site>)` routing and pull-request-only CI signal detection are the two load-bearing invariants for `Landing: ci-check`.
 
+## 2026-12-26 - REWORK INITIATED
+
+* Work completed
+    - Initiated rework on `nk-operator-feedback-1` (pre-rework task complexity: Level 2) after rebasing onto `origin/main` ([PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) / [#149](https://github.com/Texarkanine/.cursor-rules/issues/149)) and evaluating PR #148 review feedback.
+* Decisions made
+    - Address the valid PR #148 review findings and operator feedback: use `/niko` as the universal worker entrypoint across `/nk-operator`, drive rework workers through `wave-loop.md` Step 5.2 (including post-archive `/niko` Step 5 `resume`), route completed background `ci-check` waits in `wave-loop.md` Step 5.2, reset `LocalReview round N/2` on Director-guided rework, simplify `ci-check.md` Step 1 to use GitHub's check rollup instead of `.github/workflows/` filter/recent-PR heuristics, avoid re-appending unchanged reflections or synthesizing reflections for Level 1 reworks after Level 2+ cycles, re-run post-rebase tests on `/gh-open-pr` retry, and apply the `rulesets/niko/README.md` legend update deferred from [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150).
+* Insights
+    - With [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) merged, `/niko` advances across in-progress boundaries and accepts in-task guidance and inline dispositions, allowing `/nk-operator` to drop `/niko-plan` special cases.
+
 
 
 

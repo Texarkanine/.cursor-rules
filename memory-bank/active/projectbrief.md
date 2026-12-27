@@ -59,3 +59,26 @@ Workers run `/niko` through `Reflect` (or Level 1 completion) in a single window
 5. `nk-operator/SKILL.md` Step 3.1 keeps the current branch when the coordinator checkout is already off `<base>`, and the dispatch prompts forbid opening a PR during `/niko` and pass approved-intent wording on rework.
 6. `rules/gh-open-pr/SKILL.md` omits `--no-gpg-sign`, stops before push/PR creation when post-rebase tests fail, and defaults PR titles to `feat`/`fix`/`chore`.
 7. `make test` passes with zero errors.
+
+## Rework
+
+Address [PR #148](https://github.com/Texarkanine/.cursor-rules/pull/148) review findings, operator feedback, and the `rulesets/niko/README.md` legend update deferred from [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) ([#149](https://github.com/Texarkanine/.cursor-rules/issues/149)):
+
+1. **Universal `/niko` worker entrypoint (`nk-operator/SKILL.md`, `references/wave-loop.md`):**
+   - Remove `Run the /niko-plan skill` from `nk-operator/SKILL.md` Dispatch Contract item 1 (`Next phase`).
+   - In `wave-loop.md` Step 4.1 (`Resumed with guidance` for `DEFERRED` and `BLOCKED (mid-niko)`) and Step 5.2 (`Blocking breakpoint`), always dispatch `Run the /niko skill` with the guidance rather than branching on `/niko-plan` or whether `memory-bank/active/` exists yet.
+2. **Rework Worker stop handling (`references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`, `references/landing/ci-check.md`, `references/wave-loop.md`):**
+   - Specify that driving a rework Worker back to `/niko` completion follows `wave-loop.md` Step 5.2 (including resuming the same Worker if a post-archive rework enters `/niko` Fresh and stops at Step 5 `Clarify Intent`), and include `<ticket-or-task-id>` in `OpenPR` post-rebase rework dispatches.
+3. **Background `ci-check` completion routing (`references/wave-loop.md` Step 5.2):**
+   - Add a Step 5.2 bullet routing a completed background `ci-check` wait to re-read `ci-check.md` and continue at **Step 2** for that milestone.
+4. **Reset `LocalReview round N/2` on Director-guided rework (`references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`):**
+   - Add Director-guided rework to the `LocalReview round N/2` reset list (`post-rebase, CI, or Director-guided rework pass`).
+5. **Simplify `ci-check.md` Step 1 to use GitHub's check rollup (`references/landing/ci-check.md`):**
+   - Remove the `.github/workflows/` trigger/filter-matching and `recent pull requests` heuristic from `ci-check.md` Step 1.
+   - Instead, query `<pr>`'s checks via GitHub (`gh pr checks <pr>` / `statusCheckRollup`, allowing a brief moment for post-push check registration if initially empty) and any required status checks on `<base>`: if checks register on `<pr>` or are required on `<base>`, wait for them to complete on `<pr>`'s head SHA; if none register and none are required, treat `<pr>` as having no CI checks configured and proceed to **Step 4**.
+6. **Do not re-append unchanged reflections or synthesize reflections for Level 1 reworks (`references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`):**
+   - In `Harvest Reflections`, copy/append `memory-bank/active/reflection/reflection-*.md` only when the completed cycle wrote or updated it, and synthesize `reflection-<milestone-id>.md` from `memory-bank/active/` only when no reflection file for that milestone exists in the coordinator's `memory-bank/active/reflection/` yet.
+7. **Re-run post-rebase test suite on `/gh-open-pr` retry (`rules/gh-open-pr/SKILL.md`):**
+   - In `rules/gh-open-pr/SKILL.md` Pre-flight Step 3.3, require the project's test suite to run and pass before pushing when retrying after a post-rebase check failure even if `HEAD..origin/<base>` is `0`.
+8. **Sync `rulesets/niko/README.md` legend with [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150):**
+   - Update the `🧑‍💻` and `Dashed edge` legend lines in `rulesets/niko/README.md` to match `level2-workflow.md`, `level3-workflow.md`, and `level4-workflow.md`.
