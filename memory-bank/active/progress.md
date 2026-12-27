@@ -2,7 +2,7 @@
 
 Make `/niko` honor its single-entrypoint contract across in-progress boundaries, `🧑‍💻` transitions, and disposition handling (#149).
 
-**Complexity:** Level 2
+**Complexity:** Level 1
 
 ## 2026-12-26 - COMPLEXITY-ANALYSIS - COMPLETE
 
@@ -171,4 +171,14 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Restore `Archive[/"🧑‍💻 /niko-archive"/]` (and the `🧑‍💻 = Phase initiated by operator (/niko or explicit phase command)` legend entry) in `rulesets/niko/skills/niko/SKILL.md` so the flowchart displays the actual `/niko-archive` command while keeping both `/niko-archive` and `/niko` working.
     - Remove the `Step 6` and `Step 2a or Step 3a` step-number references from `rulesets/niko/skills/niko/references/level2/level2-workflow.md` and `rulesets/niko/skills/niko/references/level3/level3-workflow.md` to avoid cross-file step-number drift.
     - Keep full-file `progress.md` and `.preflight-status` (if present) in `level{2,3,4}-plan.md` Step 1, and keep the inline `**Operator consent by invocation:**` paragraph in `niko/SKILL.md`.
+
+## 2026-12-26 - COMPLEXITY-ANALYSIS (REWORK) - COMPLETE
+
+* Work completed
+    - Classified rework cycle as Level 1 (Quick Bug Fix) and initialized `activeContext.md` and `tasks.md`.
+* Decisions made
+    - Level 1 is appropriate because the rework consists of two small, settled wording/diagram fixes within `rulesets/niko/skills/niko/`.
+* Insights
+    - The earlier Level 2 cycle remains recorded in `progress.md`, so Level 1 Wrap-Up will hand off to `/niko-archive` when complete.
+
 
