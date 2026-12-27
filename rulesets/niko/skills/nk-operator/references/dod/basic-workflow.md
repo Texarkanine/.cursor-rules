@@ -39,7 +39,7 @@ flowchart LR
 | `Landing` | `none` | `none`, `ci-check`, `auto-merge`, `serial-merge`, `wave-branch`, or any landing skill |
 
 - If a configured skill is not installed in the harness environment, stop and ask the Director. Do not skip a configured slot.
-- Record each `LocalReview` round (`LocalReview round N/2`) in the coordinator's `memory-bank/active/progress.md`. `LocalReview` round counts reset on each new post-rebase or CI rework pass, whereas `OpenPR rework round N/2` and `CI rework round N/2` are per-milestone cumulative totals.
+- Record each `LocalReview` round (`LocalReview round N/2`) in the coordinator's `memory-bank/active/progress.md`. `LocalReview` round counts reset on each new post-rebase, CI, or Director-guided rework pass, whereas `OpenPR rework round N/2` and `CI rework round N/2` are per-milestone cumulative totals.
 
 ## Phase Execution
 
@@ -56,14 +56,14 @@ Otherwise, execute up to **1 initial audit + 2 rework rounds**:
    - **`/<judge-skill>`:** Spawn a fresh Worker window in the worktree (`Run the /<judge-skill> skill`) on the review output.
 3. **Act on Findings:**
    - **No surviving findings:** Log `LocalReview clean` in the coordinator's `progress.md` and go to **Step 2**.
-   - **Surviving findings and `round <= 2`:** Log `LocalReview round N/2` in the coordinator's `progress.md`. Spawn a fresh Worker window in the worktree (`Run the /niko skill` with `rework`, `"Treat the rework findings as approved intent"`, and the surviving findings or report path), drive the worker back to `/niko` completion, and repeat from **Step 1.1**.
+   - **Surviving findings and `round <= 2`:** Log `LocalReview round N/2` in the coordinator's `progress.md`. Spawn a fresh Worker window in the worktree (`Run the /niko skill` with `rework`, `"Treat the rework findings as approved intent"`, and the surviving findings or report path), drive the worker to `/niko` completion via `wave-loop.md` **Step 5.2**, and repeat from **Step 1.1**.
    - **Surviving findings after 2 rework rounds:** 🛑 Log `BLOCKED (LocalReview)` in the coordinator's `progress.md`, leave the milestone `- [ ]` in `memory-bank/active/milestones.md`, escalate to the Director with the remaining findings and a recommendation, and return to `wave-loop.md` **Step 4**.
 
 ### Step 2: Archive
 
 1. **Harvest Reflections:**
-   - When `memory-bank/active/reflection/reflection-*.md` exists in the worker's worktree, copy those file(s) into the coordinator's `memory-bank/active/reflection/` (if a file with the same name already exists in the coordinator's `memory-bank/active/reflection/`, append the new cycle's reflection content to it rather than overwriting it).
-   - Otherwise, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction` (if `reflection-<milestone-id>.md` already exists in the coordinator's `memory-bank/active/reflection/`, append the new cycle's sections to it rather than overwriting it).
+   - When the completed cycle wrote or updated `memory-bank/active/reflection/reflection-*.md` in the worker's worktree, copy those file(s) into the coordinator's `memory-bank/active/reflection/` (if a file with the same name already exists in the coordinator's `memory-bank/active/reflection/`, append the new cycle's reflection content to it rather than overwriting it).
+   - Otherwise, if no reflection file for this milestone exists in the coordinator's `memory-bank/active/reflection/` yet, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction`. (If the coordinator already has a reflection file for this milestone from an earlier cycle and the completed rework cycle was Level 1, leave the existing reflection file as-is.)
 2. **Archive Worker Worktree:**
    - **When `memory-bank/active/reflection/` in the worker's worktree contains a reflection file (or `memory-bank/active/milestones.md` exists):** Spawn a fresh Worker window in the milestone's worktree:
      ~~~text
@@ -84,7 +84,7 @@ Run the /<OpenPR-skill> skill (non-draft)
 ~~~
 
 - **If `/<OpenPR-skill>` halts because post-rebase checks failed on `origin/<base>`:**
-  - **Cumulative `OpenPR rework round <= 2`:** Log `OpenPR rework round N/2` in the coordinator's `progress.md`. Spawn a fresh Worker window in the worktree (`Run the /niko skill` with `rework`, `"Treat the rework findings as approved intent"`, and the post-rebase failure), drive the worker back to `/niko` completion, and repeat from **Step 1** (with a reset `LocalReview` round counter).
+  - **Cumulative `OpenPR rework round <= 2`:** Log `OpenPR rework round N/2` in the coordinator's `progress.md`. Spawn a fresh Worker window in the worktree (`Run the /niko skill for <ticket-or-task-id>. rework. Treat the rework findings as approved intent.` with the post-rebase failure), drive the worker to `/niko` completion via `wave-loop.md` **Step 5.2**, and repeat from **Step 1** (with a reset `LocalReview` round counter).
   - **After 2 cumulative `OpenPR` rework rounds:** 🛑 Log `BLOCKED (OpenPR)` in the coordinator's `progress.md`, leave the milestone `- [ ]` in `memory-bank/active/milestones.md`, escalate to the Director with the failure details, and return to `wave-loop.md` **Step 4**.
 
 ### Step 4: Landing

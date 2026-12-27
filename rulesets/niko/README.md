@@ -137,9 +137,9 @@ In case you want the "Long Version" but for just a single complexity level:
 > Legend:
 > - 🐱 = Phase executed autonomously
 > - 🐈 = Phase executed autonomously in a sub-agent
-> - 🧑‍💻 = Phase initiated by operator with explicit command
+> - 🧑‍💻 = Phase initiated by operator (`/niko` or explicit phase command)
 > - Solid edge = Transition does not require operator input
-> - Dashed edge = Transition requires operator input (STOP and wait)
+> - Dashed edge = Transition requires operator input (STOP and wait when reached; crossed when resuming via `/niko`)
 
 Outbound edges from a 🐈 sub-agent are taken by the parent once the sub-agent completes.
 A node with no outbound solid edges is a **terminal node**.

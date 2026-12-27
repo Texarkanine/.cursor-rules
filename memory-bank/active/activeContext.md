@@ -1,10 +1,11 @@
 # Active Context
 
 ## Current Task: nk-operator-feedback-1 (Rework)
-**Phase:** COMPLEXITY-ANALYSIS - COMPLETE
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Classified rework cycle as Level 1 (Quick Bug Fix): targeted surgical prose edits to `rules/gh-open-pr/SKILL.md`, `rulesets/niko/skills/nk-operator/**`, and `rulesets/niko/README.md` addressing PR #148 review findings, operator feedback, and the [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) README legend update.
+- Applied all 8 rework items across `rulesets/niko/skills/nk-operator/SKILL.md`, `references/wave-loop.md`, `references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`, `references/landing/ci-check.md`, `rules/gh-open-pr/SKILL.md`, and `rulesets/niko/README.md`.
+- Verified `make test` (symlink check, README link check, and 139 unit tests pass) and `git diff --check`.
 
 ## Next Step
-- Load the Level 1 workflow (`.cursor/skills/shared/niko/references/level1/level1-workflow.md`) and execute the Build phase.
+- Run the Level 1 QA phase via a `/niko-qa` subagent.

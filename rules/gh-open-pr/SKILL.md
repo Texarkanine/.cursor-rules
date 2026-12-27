@@ -17,7 +17,7 @@ Run all `git` commands with `git --no-pager`.
 3. Fetch and rebase onto `origin/<base>` (where `<base>` defaults to the repository's default branch unless specified by the caller):
    1. Run `git --no-pager fetch origin <base>`.
    2. Check `git --no-pager rev-list --count HEAD..origin/<base>`.
-   3. If the count is greater than `0`, run `git --no-pager rebase origin/<base>`. Resolve any conflicts under Test-Driven Development, complete the rebase, and run the project's test suite. 🛑 If any check fails after rebase, stop before pushing or creating/updating the pull request and report the failure to the caller.
+   3. If the count is greater than `0`, run `git --no-pager rebase origin/<base>`, resolve any conflicts under Test-Driven Development, and complete the rebase. Whenever a rebase was performed (or when retrying `/gh-open-pr` after a post-rebase check failure), run the project's test suite. 🛑 If any check fails, stop before pushing or creating/updating the pull request and report the failure to the caller.
 
 ## Information Gathering and Template Resolution
 

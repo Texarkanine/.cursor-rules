@@ -153,6 +153,17 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
 * Insights
     - All changes in this rework pass are prose/policy edits out of scope of `.cursor/rules/shared/always-tdd.mdc`.
 
+## 2026-12-26 - BUILD (REWORK) - COMPLETE
+
+* Work completed
+    - Updated `nk-operator/SKILL.md`, `references/wave-loop.md`, `references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`, `references/landing/ci-check.md`, `rules/gh-open-pr/SKILL.md`, and `rulesets/niko/README.md` per the rework brief.
+    - Verified `make test` (139 unit tests pass) and `git diff --check`.
+* Decisions made
+    - Replaced `ci-check.md` Step 1's `.github/workflows/` filter/recent-PR heuristics with GitHub's own check rollup (`gh pr checks <pr>` / `statusCheckRollup`) and required status checks on `<base>`.
+    - Left existing coordinator reflections untouched when a Level 1 rework follows an earlier Level 2+ cycle.
+* Insights
+    - With [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) on `main`, `/niko` is now the single worker entrypoint across all mid-workflow and pre-build guidance dispatches in `/nk-operator`.
+
 
 
 

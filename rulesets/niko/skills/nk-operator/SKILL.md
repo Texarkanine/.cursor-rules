@@ -21,7 +21,7 @@ description: Niko Memory Bank System - Parallel Multi-Task & Playbill Operator
 
 1. **Open the prompt with the skill invocation:**
    - Initial kickoff: `Run the /niko skill for <ticket-or-task-id>`
-   - Next phase: `Run the /niko skill`, `Run the /niko-plan skill`, `Run the /niko-archive skill`
+   - Next phase: `Run the /niko skill`, `Run the /niko-archive skill`
    - DoD slot skill: `Run the /gh-open-pr skill (draft)`, `Run the /gh-open-pr skill (non-draft)`, `Run the /code-review skill`, `Run the /slobac-audit skill on <test-dir> — context window: 200k tokens`
 2. **Include only what the worker cannot discover for itself:**
    - **Worktree boundary:** `Work strictly in <worktree-path> on branch <branch> (base branch: <base>); never edit <coordinator-path>.`
