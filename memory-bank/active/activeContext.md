@@ -4,11 +4,9 @@
 **Phase:** PLAN - COMPLETE
 
 ## What Was Done
-- Incorporated all three `FAIL (fixable)` findings and the advisories from the second Preflight pass into `memory-bank/active/tasks.md`:
-  1. Added `rulesets/niko/niko/memory-bank/active/milestones.mdc` to Unit 3 to permit L4 Plan phase revisions before the first sub-run is classified and `/niko` Step 3b rework appends.
-  2. Added `S2 -->|"Conflicting<br>new task"| Warn` to the `/niko` flowchart and Step 2 so unrelated new-task input during an active L4 project stops with a warning.
-  3. Completed the Step 6 phase map by adding `QA - COMPLETE (PASS)` → `Reflect` (L2/L3) and Level 1 `QA - COMPLETE (FAIL)` → `Build`.
-  4. Added the concrete new-task test in Step 3c, the bare `/niko` fallback on `FAIL (blocking)` in Step 6, and the inline operator-consent paragraph in `niko/SKILL.md`.
+- Incorporated both `FAIL (fixable)` findings from the third Preflight pass into `memory-bank/active/tasks.md`:
+  1. Updated Unit 1.4 (`Step 3a: Determine Disposition`) and its matching Challenge/Mitigation so `Archive` loads `.cursor/skills/shared/niko-archive/SKILL.md` whenever `milestones.md` exists or **any** cycle in `progress.md` (including the current cycle) was classified above Level 1, reserving direct cleanup for tasks whose entire history is Level 1.
+  2. Updated Unit 1.3 (`Step 2: Assess L4 Sub-run`) so conflicting new-task input and in-task guidance are evaluated before `Complete`, `Not started`, or `In-progress` (after `All done`), routing conflicting requests to `Warn` before Step 2a mutates files and persisting guidance for the next milestone in `projectbrief.md` across Step 2a cleanup.
 
 ## Next Step
 - Commit revised plan and spawn Level 2 Preflight subagent (`Run the /niko-preflight skill`).

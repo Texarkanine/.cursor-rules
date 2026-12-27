@@ -64,3 +64,23 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Added the inline operator-consent paragraph to `rulesets/niko/skills/niko/SKILL.md` since Step 3a and Step 3b prescribe git commits.
 * Insights
     - Defining "conflicting new task" as input that introduces a user story outside `projectbrief.md` gives both Step 2 and Step 3c a single deterministic classifier.
+
+## 2026-12-26 - PREFLIGHT - COMPLETE (RUN 3)
+
+* Work completed
+    - Verified that revision 2 addresses the previous three findings. Recorded `FAIL (fixable)` in `memory-bank/active/.preflight-status`.
+* Decisions made
+    - Return to Plan for two routing fixes: include the current cycle in Step 3a's archive decision and handle input before advancing a completed nonfinal L4 milestone. No TDD edits were needed.
+* Insights
+    - Level 1 Wrap-Up can assume the current cycle is Level 1; Step 3a cannot. A complete sub-run can still belong to an unfinished project, and Step 2a deletes the outgoing sub-run's context.
+
+## 2026-12-26 - PLAN (REVISION 3) - COMPLETE
+
+* Work completed
+    - Updated Unit 1.4 (`Step 3a`) in `memory-bank/active/tasks.md` to check whether **any** cycle in `progress.md` (including the current cycle) was classified above Level 1 before loading `niko-archive/SKILL.md`.
+    - Updated Unit 1.3 (`Step 2`) in `memory-bank/active/tasks.md` to evaluate conflicting new-task input and record accepted guidance in `projectbrief.md` before `Complete` advances a nonfinal milestone via Step 2a.
+* Decisions made
+    - Matched `niko-archive/SKILL.md` Step 2's exact condition (`milestones.md` exists or any cycle in `progress.md` was classified above Level 1) in Step 3a.
+    - Placed the Step 2 input check immediately after `All done` so nonfinal completed sub-runs also reject unrelated tasks and preserve next-milestone guidance in `projectbrief.md` across Step 2a cleanup.
+* Insights
+    - `projectbrief.md` is the durable bridge across Step 2a sub-run cleanup because Step 2a preserves `milestones.md`, `projectbrief.md`, and `reflection/` while deleting `activeContext.md`.
