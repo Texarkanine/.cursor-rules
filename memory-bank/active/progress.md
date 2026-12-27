@@ -123,3 +123,12 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Broadened the conflict edge label to `Conflicting input` so it accurately covers both unrelated new-task requests and premature archive/abandon/rework requests on unfinished work.
 * Insights
     - Delegating parked-state enumeration solely to `niko/SKILL.md` Step 6 while keeping the arrive-versus-resume rule in the level workflows eliminates a multi-file drift surface.
+
+## 2026-12-26 - QA - COMPLETE (RUN 2)
+
+* Work completed
+    - Rechecked the run 1 findings and reviewed the build run 2 changes against the plan and brief. `make test` and `git diff --check` pass. Recorded `FAIL` in `memory-bank/active/.qa-validation-status`; findings are in `memory-bank/active/tasks.md`.
+* Decisions made
+    - `FAIL (fixable)`: Build must rerun. `niko/SKILL.md` Step 2 state 2 must let `archive` and `rework` through when the final milestone's sub-run is complete. Plan does not need to rerun.
+* Insights
+    - A milestone stays `- [ ]` until Step 2a runs, so "unchecked milestones remain" is still true when the final sub-run completes. Any Step 2 test that uses it must account for the milestone that just finished.

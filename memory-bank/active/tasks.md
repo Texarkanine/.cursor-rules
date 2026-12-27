@@ -114,26 +114,32 @@ No new technology - validation not required.
 - [x] Pre-Mortem complete
 - [x] Preflight
 - [x] Build
-- [ ] QA - FAIL (fixable), Build must rerun
+- [ ] QA - Run 2 FAIL (fixable), Build must rerun
 
 ## QA Findings
 
-Result: `FAIL (fixable)`. Build must rerun to fix findings 1 and 2. The plan structure stands; Plan does not need to rerun.
+Run 2 result: `FAIL (fixable)`. Build must rerun to fix finding 1. Plan does not need to rerun: the plan already describes the correct behavior.
 
 ### Blocking
 
-1. **An interrupted Level 4 plan cannot be resumed with bare `/niko` (Completeness).** `niko/SKILL.md` Step 2 lists `COMPLEXITY-ANALYSIS - COMPLETE` and `PLAN - IN-PROGRESS` as In-progress, and Step 6 sends both to `Plan`. Step 2 runs only when `milestones.md` exists. `level4-plan.md` Step 2 then allows revision only when `.preflight-status` starts with `FAIL` or the operator requested revisions; otherwise it stops. An L4 plan interrupted after it wrote `milestones.md` but before it wrote `PLAN - COMPLETE` meets neither condition, so every bare `/niko` stops at the same place. Fix: in `level4-plan.md` Step 2, also allow continuing in place when `progress.md` is Level 4 and `activeContext.md` does not yet show `PLAN - COMPLETE` or later.
-2. **A request to archive or abandon unfinished work is treated as guidance to continue (Regression).** Step 3c has two outcomes: a new user story is a conflict, and all other input is in-task guidance. `/niko abandon this` or `/niko archive` on an unfinished task is not a new user story, so it is recorded in the brief and Step 6 runs the next phase, possibly `Build`. The warning in the same step tells the operator to archive or abandon the task, so this input is likely. Before this change, any input here stopped. Step 2 has the same gap for unfinished L4 work, including `rework` after a nonfinal milestone. Fix: in Step 3c and Step 2, stop and confirm with the operator when the input asks to archive, abandon, or rework work that is not at a disposition point.
+1. **`/niko archive` or `/niko rework` is refused when the final Level 4 milestone completes (Regression).** In `niko/SKILL.md` Step 2, state 2 (Conflicting input) now stops on a request to archive, abandon, or rework "while unchecked milestones or an active sub-run remain". When the final milestone finishes, its checkbox is still `- [ ]`, because Step 2a checks it off later. State 2 is evaluated first, so the request goes to `Warn` and never reaches Step 2a or Step 3a. It also contradicts state 3, which exempts "a final-milestone `rework` or `archive` disposition that Step 3a will consume after Step 2a". This breaks acceptance criterion 5 and Use-Case 3 for Level 4. The files do not change on a stop, so repeating the command stops again. Build run 2 introduced this while fixing run 1 finding 2. Fix: in state 2, exempt `archive` and `rework` when the sub-run is complete and its milestone is the only unchecked one.
 
 ### Advisory
 
-- **Step 6 names a field that creative documents do not have.** It reads the creative document's `Recommendation`, but that field exists only in the chat printout in `niko-creative/SKILL.md` Step 6. The creative templates record `**Low-Confidence Result**`. In a fresh window, bare `/niko` after a low-confidence result will therefore usually ask the operator. That fallback is safe, so this does not block. Fix it in the same pass by having `niko-creative` save the recommendation in the document.
-- **The first L4 sub-run can inherit the L4 plan's phase.** `complexity-analysis.md` Step 4 preserves the existing `activeContext.md`. If a Level 2 or 3 sub-run is interrupted during `Plan`, Step 6 can read the old `PREFLIGHT - COMPLETE (PASS)` and choose `Build`. The build prerequisite for a missing or incomplete plan should catch it. Preflight run 4 reported this too.
-- **The level workflows restate Step 6.** The new paragraphs in the Level 2, 3, and 4 workflows repeat the routing that Step 6 owns, and could drift from it. The arrive-versus-resume distinction is needed there; the list of parked states is not.
-- **Some closing messages still name `/niko-archive`.** `level1-workflow.md`, `level2-reflect.md`, and `level3-reflect.md` do not mention that `/niko archive` now works. The existing text is still correct.
+- **"Rework unfinished work" can catch valid guidance.** Steps 2 and 3c stop when input asks to rework unfinished work. `/niko rework the plan to use approach B` at `PREFLIGHT - COMPLETE (FAIL (blocking))` is in-task guidance under acceptance criterion 1, but it matches that wording. The same applies to "rework the milestones" at L4 `review plan`. Fix it with finding 1: limit the stop to the post-completion `rework` disposition, and say that changes to the current plan or phase are guidance.
+- **The Level 2 and 3 workflows lost the `Reflect -> Archive` exclusion.** Plan Unit 2.1 requires it. The shortened sentence now introduces a list that includes `Reflect -> Archive`, so it reads as if Step 6 crosses that transition too. Step 2 and Step 3 route `REFLECT COMPLETE` before Step 6, so behavior is still correct. A short "except `Reflect -> Archive`" restores it without repeating the parked-state list.
+- **`/niko abandon` has no way forward.** Step 3c tells the operator that work must be "explicitly abandoned", but no step says what to do once the operator confirms. The gap existed before this task.
+- **`rulesets/niko/README.md` does not describe the new behavior.** Its legend says dashed edges stop and wait, and it does not mention `/niko <guidance>`, `/niko archive`, or `/niko rework`. The existing text is not wrong. The plan left this file out because open PR #148 edits it, so update it after that PR lands.
+- **Carried from run 1, still open:** the first L4 sub-run can inherit the L4 plan's phase from `activeContext.md`, and some closing messages name only `/niko-archive`. Neither blocks.
+
+### Run 1 Findings Rechecked
+
+- Finding 1 (interrupted Level 4 plan) is fixed. `level4-plan.md` Step 2 now continues when `activeContext.md` does not yet show `PLAN - COMPLETE`.
+- Finding 2 (archive or abandon treated as guidance) is fixed for standalone tasks and for nonfinal milestones. The fix caused run 2 finding 1.
+- The low-confidence recommendation is fixed. `niko-creative` Step 5 writes it under `**Low-Confidence Result**`, and Step 6 reads it there.
 
 ### Verified
 
-- `make test` passed: symlink check, README link check, and 139 unit tests. `git diff --check` is clean.
-- No files under `.cursor/` or `.claude/` changed. The consent paragraph matches the other copies word for word.
-- By reading the routes, acceptance criteria 1 to 5 hold for the standalone cases they name. No live `/niko` run was performed.
+- `make test` passed: symlink check, README link check, and 139 unit tests. `git diff --check` is clean for `rulesets/` and `rules/`.
+- No files under `.cursor/` or `.claude/` changed. None of the changed `rulesets/` files are in PR #148.
+- Routes were checked by reading them. No live `/niko` run was performed.
