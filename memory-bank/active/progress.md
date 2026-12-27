@@ -234,6 +234,15 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
 ## 2026-12-26 - QA (REWORK RUN 2) - COMPLETE
 
 * Work completed
+    - Verified both routing fixes (`SKILL.md:L138` and `level4-workflow.md:L35`), the two PR #150 dismissal replies (`discussion_r5063902479`, `discussion_r5063902527`), `make test` (139 unit tests + ruleset checks), and `git diff --check`.
+* Decisions made
+    - `PASS` (recorded in `memory-bank/active/.qa-validation-status`).
+* Insights
+    - Separating conditional guidance writes from unconditional state evaluation makes both bare and guided `/niko` deterministic at Step 2.
+
+## 2026-12-26 - QA (REWORK RUN 2) - COMPLETE
+
+* Work completed
     - Traced bare and guided entry through Step 2 and checked all four Preflight outcomes against the Level 4 diagram. Verified both dismissal replies on [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) and confirmed the two dismissed sites did not change. Both repository checks, all 139 tests, and `git diff --check` passed.
 * Decisions made
     - PASS. One citation advisory in `tasks.md` does not require a Build rerun.
