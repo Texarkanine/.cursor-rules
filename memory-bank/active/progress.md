@@ -2,7 +2,7 @@
 
 Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#146](https://github.com/Texarkanine/.cursor-rules/issues/146)) to `/nk-operator` and `/gh-open-pr`.
 
-**Complexity:** Level 2
+**Complexity:** Level 1
 
 ## 2026-12-26 - COMPLEXITY ANALYSIS - COMPLETE
 
@@ -143,6 +143,15 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
     - Address the valid PR #148 review findings and operator feedback: use `/niko` as the universal worker entrypoint across `/nk-operator`, drive rework workers through `wave-loop.md` Step 5.2 (including post-archive `/niko` Step 5 `resume`), route completed background `ci-check` waits in `wave-loop.md` Step 5.2, reset `LocalReview round N/2` on Director-guided rework, simplify `ci-check.md` Step 1 to use GitHub's check rollup instead of `.github/workflows/` filter/recent-PR heuristics, avoid re-appending unchanged reflections or synthesizing reflections for Level 1 reworks after Level 2+ cycles, re-run post-rebase tests on `/gh-open-pr` retry, and apply the `rulesets/niko/README.md` legend update deferred from [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150).
 * Insights
     - With [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) merged, `/niko` advances across in-progress boundaries and accepts in-task guidance and inline dispositions, allowing `/nk-operator` to drop `/niko-plan` special cases.
+
+## 2026-12-26 - COMPLEXITY ANALYSIS (REWORK) - COMPLETE
+
+* Work completed
+    - Classified rework cycle as Level 1 (Quick Bug Fix) and populated `activeContext.md` and `tasks.md` stub.
+* Decisions made
+    - Run Level 1 Build and QA for the surgical rework pass (pre-rework Level 2 recorded above for whole-task archive routing).
+* Insights
+    - All changes in this rework pass are prose/policy edits out of scope of `.cursor/rules/shared/always-tdd.mdc`.
 
 
 
