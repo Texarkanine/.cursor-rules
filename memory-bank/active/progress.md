@@ -230,3 +230,12 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Named Step 2 item 3 `**No input or in-task guidance**` to match Step 3c item 2 and separated `Then evaluate:` into its own sentence.
 * Insights
     - Moving qualifying conditions out of parentheticals and out of `if`-clauses eliminates control-flow ambiguity in prompt state machines.
+
+## 2026-12-26 - QA (REWORK RUN 2) - COMPLETE
+
+* Work completed
+    - Traced bare and guided entry through Step 2 and checked all four Preflight outcomes against the Level 4 diagram. Verified both dismissal replies on [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) and confirmed the two dismissed sites did not change. Both repository checks, all 139 tests, and `git diff --check` passed.
+* Decisions made
+    - PASS. One citation advisory in `tasks.md` does not require a Build rerun.
+* Insights
+    - `complexity-analysis.md` Step 1 selects the classification target. The `milestones.mdc` lifecycle table specifies the permitted sub-run levels.

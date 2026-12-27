@@ -18,4 +18,10 @@
 ## Status
 
 - [x] Build complete
-- [ ] QA complete
+- [x] QA complete
+
+## QA Results
+
+PASS. Bare and guided `/niko` both evaluate all three Level 4 sub-run states. The Preflight stop rule matches the diagram: only `FAIL (fixable)` returns directly to Plan. Both [Item 2](https://github.com/Texarkanine/.cursor-rules/pull/150#discussion_r5063902479) and [Item 5](https://github.com/Texarkanine/.cursor-rules/pull/150#discussion_r5063902527) received replies, and neither dismissed site changed. `make test` passed both repository checks and all 139 tests. `git diff --check` passed for the rework.
+
+- Advisory: The Item 2 reply cites `complexity-analysis.md` Step 1 as a level guard. It selects the milestone but does not cap the level. The `milestones.mdc` lifecycle table explicitly limits sub-runs to L1–L3. This citation issue does not affect routing or require a Build rerun.

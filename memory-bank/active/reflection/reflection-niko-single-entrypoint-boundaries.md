@@ -30,6 +30,7 @@ The 3-unit structure held throughout, while Preflight (4 runs) and QA (3 runs) s
 - QA Run 1 caught that an interrupted Level 4 plan (`milestones.md` already written before `PLAN - COMPLETE`) needed permission in `level4-plan.md` Step 2 to continue in place, and that `/niko abandon` or `/niko archive` on unfinished work needed to stop at Steps 2/3c.
 - QA Run 2 caught that checking for `archive`/`rework` while "unchecked milestones remain" in Step 2 blocked `/niko archive` when the final milestone had just finished (since its checkbox stays `- [ ]` until Step 2a runs). Build Run 3 exempted the single remaining completed milestone and passed QA Run 3 cleanly.
 - A follow-up Level 1 rework cycle restored `Archive[/"🧑‍💻 /niko-archive"/]` (and the `🧑‍💻` legend line) in `niko/SKILL.md` so the flowchart displays the actual `/niko-archive` command, and removed the `Step 6` / `Step 2a or Step 3a` step numbers from `level2-workflow.md` and `level3-workflow.md` to avoid cross-file step-number coupling. Passed QA cleanly.
+- A second Level 1 rework cycle addressed PR #150 review comments by separating the conditional guidance write from the unconditional state evaluation in `niko/SKILL.md` Step 2 item 3 (`**No input or in-task guidance** ... Then evaluate:`) and moving `PASS`, `PASS WITH ADVISORY`, and `FAIL (blocking)` out of the parenthetical in `level4-workflow.md` so `FAIL (fixable)` unambiguously returns directly to `Plan`. Passed QA cleanly.
 
 ## Insights
 

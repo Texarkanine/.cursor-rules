@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: niko-single-entrypoint-boundaries
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
 - Updated `rulesets/niko/skills/niko/SKILL.md:L138` so Step 2 item 3 (`**No input or in-task guidance**`) evaluates `Complete`, `Not started`, and `In-progress` unconditionally after the optional guidance write.
