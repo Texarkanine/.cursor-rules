@@ -60,10 +60,11 @@ If a milestone fails these, split, merge, or rewrite it before sub-runs begin.
 
 | Event | Who | Action |
 |-------|-----|--------|
-| L4 Plan phase | `.cursor/skills/shared/niko/references/level4/level4-plan.md` | Creates `memory-bank/active/milestones.md` |
+| L4 Plan phase | `.cursor/skills/shared/niko/references/level4/level4-plan.md` | Creates or revises `memory-bank/active/milestones.md` (before the first sub-run is classified) |
 | `/niko` re-entry - sub-run complete | `/niko` Step 2a (Advance L4 Milestone) | Checks off the completed milestone (`- [ ]` → `- [x]`) |
 | `/niko` re-entry - unchecked remain | `/niko` Step 2a → Step 7 (Classify) | Classifies first unchecked as L1/L2/L3, initiates sub-run |
 | `/niko` re-entry - all `- [x]` | `/niko` Step 2a | Routes to capstone archive |
+| `/niko` rework initiation | `/niko` Step 3b (Clear Stale State) | Appends a `Rework:` milestone and Done/Risks block when rework is initiated on a completed L4 task |
 | Capstone archive | `.cursor/skills/shared/niko/references/level4/level4-archive.md` | Deletes `memory-bank/active/milestones.md` |
 
 🚨 **Do not create or modify `memory-bank/active/milestones.md` outside of these lifecycle events.** Its presence is a binary signal for `/niko`. A manual create will send the next `/niko` into L4 routing.

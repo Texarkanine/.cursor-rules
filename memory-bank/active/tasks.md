@@ -69,7 +69,7 @@ No new executable behavior. All modified files are prose/policy prompt artifacts
    - When `/niko` Step 6 resumes a task that was already parked at an in-progress boundary at turn entry (`Preflight FAIL (blocking) -> Plan`, `QA FAIL (rearchitect) -> Plan`, and in Level 3 `Creative (Low Confidence) -> Plan` and `Preflight PASS / PASS WITH ADVISORY -> Build`), that entry invocation crosses the single parked transition and executes the target phase (`Plan` or `Build`). Exclude `Reflect -> Archive` from generic Step 6 resume, as post-Reflect completion is routed through `/niko` Step 2a (L4 sub-run) or Step 3a (explicit `rework` vs `archive` disposition) or direct `/niko-archive`.
 2. In `level4-workflow.md`, update the Legend and post-diagram prose so that completing Level 4 Preflight during the current turn stops and waits (`review plan` on `PASS / PASS WITH ADVISORY`, or operator guidance on `FAIL (blocking)`), while a subsequent `/niko` turn advances into the next milestone (when Preflight passed and no plan revision was requested) or crosses into Level 4 `Plan` (followed by a fresh `Preflight`) when Preflight failed or the operator requested milestone-plan revisions.
 
-### 3. Align boundary status and re-entry prerequisites in phase skills, references, and rules — prose/policy
+### 3. [x] Align boundary status and re-entry prerequisites in phase skills, references, and rules — prose/policy
 
 - Files: `rulesets/niko/skills/niko-creative/SKILL.md`, `rulesets/niko/skills/niko/references/level2/level2-plan.md`, `rulesets/niko/skills/niko/references/level3/level3-plan.md`, `rulesets/niko/skills/niko/references/level4/level4-plan.md`, `rulesets/niko/skills/niko/references/level2/level2-build.md`, `rulesets/niko/skills/niko/references/level3/level3-build.md`, `rulesets/niko/niko/memory-bank/active/preflight-status.mdc`, `rulesets/niko/niko/memory-bank/active/milestones.mdc`
 - No tests: prose/policy artifact
@@ -113,5 +113,5 @@ No new technology - validation not required.
 - [x] Technology validation complete
 - [x] Pre-Mortem complete
 - [x] Preflight
-- [ ] Build
+- [x] Build
 - [ ] QA

@@ -10,12 +10,14 @@ Read:
 - `memory-bank/systemPatterns.md`
 - `memory-bank/techContext.md`
 - `memory-bank/active/activeContext.md`
+- `memory-bank/active/progress.md`
+- `memory-bank/active/.preflight-status` (if present)
 - `.cursor/rules/shared/niko/memory-bank/active/milestones.mdc` (milestone format and quality criteria)
 
 ## Step 2: Verify Prerequisites
 
 - Confirm `memory-bank/active/projectbrief.md` exists with the user story and requirements. If it's missing or too vague to decompose, ask the operator for clarification before continuing.
-- Confirm `memory-bank/active/milestones.md` does **not** exist. If it does, a plan has already run for this task - re-entry routing applies. Stop and inform the operator which milestone is next.
+- If `memory-bank/active/milestones.md` already exists: revise it in place only when re-planning before the first sub-run is classified (when `.preflight-status` starts with `FAIL` or the operator requested milestone-plan revisions in `activeContext.md` / `projectbrief.md`). Otherwise, a plan has already run for this task - re-entry routing applies; stop and inform the operator which milestone is next.
 
 ## Step 3: Generate Milestone List
 

@@ -93,3 +93,13 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - The plan is acceptable as written. No TDD edits were needed. Four wording and edge-case advisories and one follow-up design idea are recorded for the operator.
 * Insights
     - `/nk-save` writes free-form phases such as `BUILD - implementing step 3`, so a phase map keyed on the literal `IN-PROGRESS` does not name every resumable state.
+
+## 2026-12-26 - BUILD - COMPLETE
+
+* Work completed
+    - Implemented Units 1, 2, and 3 across 12 canonical files in `rulesets/niko/`.
+    - Verified `make test` (symlink checks, README link checks, 139 unittest tests) and `git diff --check` pass cleanly.
+* Decisions made
+    - Applied the two Run 4 Preflight wording advisories in `rulesets/niko/skills/niko/SKILL.md` Step 6 (resuming any phase not marked `COMPLETE` in place, and using the creative document's `Recommendation` on bare `/niko` after `CREATIVE - COMPLETE`).
+* Insights
+    - Keeping all edits in `rulesets/niko/skills/niko/**`, `rulesets/niko/skills/niko-creative/SKILL.md`, `preflight-status.mdc`, and `milestones.mdc` leaves zero file overlap with open PR #148.
