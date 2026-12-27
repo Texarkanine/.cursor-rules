@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: niko-single-entrypoint-boundaries
-**Phase:** PLAN - COMPLETE
+**Phase:** PREFLIGHT - COMPLETE (PASS WITH ADVISORY)
 
 ## What Was Done
 - Incorporated both `FAIL (fixable)` findings from the third Preflight pass into `memory-bank/active/tasks.md`:

@@ -84,3 +84,12 @@ Make `/niko` honor its single-entrypoint contract across in-progress boundaries,
     - Placed the Step 2 input check immediately after `All done` so nonfinal completed sub-runs also reject unrelated tasks and preserve next-milestone guidance in `projectbrief.md` across Step 2a cleanup.
 * Insights
     - `projectbrief.md` is the durable bridge across Step 2a sub-run cleanup because Step 2a preserves `milestones.md`, `projectbrief.md`, and `reflection/` while deleting `activeContext.md`.
+
+## 2026-12-26 - PREFLIGHT - COMPLETE (RUN 4)
+
+* Work completed
+    - Verified that revision 3 resolves both findings from run 3, and checked all three units against the target files. Recorded `PASS WITH ADVISORY` in `memory-bank/active/.preflight-status`.
+* Decisions made
+    - The plan is acceptable as written. No TDD edits were needed. Four wording and edge-case advisories and one follow-up design idea are recorded for the operator.
+* Insights
+    - `/nk-save` writes free-form phases such as `BUILD - implementing step 3`, so a phase map keyed on the literal `IN-PROGRESS` does not name every resumable state.
