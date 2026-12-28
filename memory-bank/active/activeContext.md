@@ -1,11 +1,11 @@
 # Active Context
 
 ## Current Task: nk-operator-feedback-1 (Rework)
-**Phase:** QA - COMPLETE (PASS)
+**Phase:** BUILD - COMPLETE
 
 ## What Was Done
-- Applied all 8 rework items across `rulesets/niko/skills/nk-operator/SKILL.md`, `references/wave-loop.md`, `references/dod/basic-workflow.md`, `references/dod/draft-workflow.md`, `references/landing/ci-check.md`, `rules/gh-open-pr/SKILL.md`, and `rulesets/niko/README.md`.
-- Verified `make test` (symlink check, README link check, and 139 unit tests pass) and `git diff --check`.
+- Updated `nk-operator/SKILL.md` line 24 (`or` between the two `Next phase` examples) and line 25 (`or` before the final `DoD slot skill` example).
+- Audited the full diff and addressed all three prose advisories from the previous QA pass (`wave-loop.md` Step 4.1 `<ticket-or-task-id>` and `OpenPR` retry context, `wave-loop.md` Step 5.2 background `ci-check` lead-in, `basic-workflow.md` / `draft-workflow.md` tightened `Harvest Reflections` wording, and `ci-check.md` Step 2 stuck/unregistered outcome + Step 3 bolding cleanup).
 
 ## Next Step
-- Run the Level 1 QA phase via a `/niko-qa` subagent.
+- Run `/niko-qa` subagent to verify the updated build.

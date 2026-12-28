@@ -15,22 +15,13 @@
 8. **Deferred README legend (`rulesets/niko/README.md`):** [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150) deferred updating the `🧑‍💻` and `Dashed edge` legend lines in `rulesets/niko/README.md` to avoid conflicting with PR #148.
 
 ### What Changed & Files Affected
-- `rulesets/niko/skills/nk-operator/SKILL.md`: Removed `Run the /niko-plan skill` from Dispatch Contract item 1 (`Next phase`).
-- `rulesets/niko/skills/nk-operator/references/wave-loop.md`: Routed both `DEFERRED` and `BLOCKED (mid-niko)` guidance dispatches (and Step 5.2 `Blocking breakpoint` resolutions) through `Run the /niko skill`; added the `Background ci-check wait complete` routing bullet to Step 5.2; routed Director-guided DoD rework through Step 5.2 with `<ticket-or-task-id>` and a reset `LocalReview` counter; broadened Step 5 `Intent clarification` `resume` to cover rework intent.
-- `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md` & `draft-workflow.md`: Reset `LocalReview round N/2` on Director-guided rework; routed rework completion through `wave-loop.md` Step 5.2 and included `<ticket-or-task-id>` in `OpenPR` rework dispatches; updated `Harvest Reflections` to copy/append only when the completed cycle wrote/updated `reflection-*.md` and synthesize `reflection-<milestone-id>.md` only when no reflection file for the milestone exists in the coordinator's `memory-bank/active/reflection/` yet.
-- `rulesets/niko/skills/nk-operator/references/landing/ci-check.md`: Simplified Step 1 to inspect `<pr>`'s checks via GitHub (`gh pr checks <pr>` / `statusCheckRollup`, allowing a brief moment for post-push registration if initially empty) and required status checks on `<base>`; routed Step 3 rework completion through `wave-loop.md` Step 5.2.
+- `rulesets/niko/skills/nk-operator/SKILL.md`: Removed `Run the /niko-plan skill` from Dispatch Contract item 1 (`Next phase: Run the /niko skill or Run the /niko-archive skill`) and added `or` before the final example on `DoD slot skill`.
+- `rulesets/niko/skills/nk-operator/references/wave-loop.md`: Routed both `DEFERRED` and `BLOCKED (mid-niko)` guidance dispatches (including `<ticket-or-task-id>` and `"Treat the task definition and Director guidance as approved intent"`) and Step 5.2 `Blocking breakpoint` resolutions through `Run the /niko skill`; handled Operator-awaited background `ci-check` wait completion in the Step 5.2 lead-in before the Worker-window `memory-bank/active/` inspection; routed Director-guided DoD rework through Step 5.2 with `<ticket-or-task-id>`, a reset `LocalReview` counter, and explicit retry context when re-running `OpenPR` without code changes; broadened Step 5 `Intent clarification` `resume` to cover rework intent.
+- `rulesets/niko/skills/nk-operator/references/dod/basic-workflow.md` & `draft-workflow.md`: Reset `LocalReview round N/2` on Director-guided rework; routed rework completion through `wave-loop.md` Step 5.2 and included `<ticket-or-task-id>` in `OpenPR` rework dispatches; updated `Harvest Reflections` to copy/append only when the completed cycle wrote/updated `reflection-*.md` and synthesize `reflection-<milestone-id>.md` only when no reflection file for the milestone exists in the coordinator's `memory-bank/active/reflection/` yet (leaving existing reflections as-is).
+- `rulesets/niko/skills/nk-operator/references/landing/ci-check.md`: Simplified Step 1 to inspect `<pr>`'s checks via GitHub (`gh pr checks <pr>` / `statusCheckRollup`, allowing a brief moment for post-push registration if initially empty) and required status checks on `<base>`; placed all three check outcomes (passing, failing, stuck/unregistered) in Step 2; routed Step 3 rework completion through `wave-loop.md` Step 5.2 and cleaned up step bolding.
 - `rules/gh-open-pr/SKILL.md`: Required Pre-flight Step 3.3 to run and pass the project's test suite whenever a rebase was performed or when retrying `/gh-open-pr` after a post-rebase check failure.
 - `rulesets/niko/README.md`: Updated the `🧑‍💻` and `Dashed edge` legend lines to match [PR #150](https://github.com/Texarkanine/.cursor-rules/pull/150).
 
 ## Status
 - [x] Build complete (`make test` 139 tests OK, `git diff --check` clean)
-- [x] QA — PASS
-
-## QA Results
-
-All 8 rework items are implemented. Four non-blocking advisories are in `memory-bank/active/.qa-validation-status`:
-
-1. The `OpenPR` dispatch does not tell a fresh Worker that it is a retry, so `/gh-open-pr` can skip the test suite on a no-code recheck after `BLOCKED (OpenPR)`.
-2. The `DEFERRED` / `BLOCKED (mid-niko)` guidance dispatch omits `<ticket-or-task-id>`.
-3. `ci-check.md` Step 2 has no outcome for a background wait that timed out with checks pending.
-4. Four PR #148 review comments outside the rework brief have no recorded disposition.
+- [ ] QA

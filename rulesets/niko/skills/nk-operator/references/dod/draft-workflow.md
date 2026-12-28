@@ -59,7 +59,7 @@ Otherwise, execute up to **1 initial audit + 2 rework rounds**:
 ### Step 2: Harvest Reflections
 
 1. When the completed cycle wrote or updated `memory-bank/active/reflection/reflection-*.md` in the worker's worktree, copy those file(s) into the coordinator's `memory-bank/active/reflection/` (if a file with the same name already exists in the coordinator's `memory-bank/active/reflection/`, append the new cycle's reflection content to it rather than overwriting it).
-2. Otherwise, if no reflection file for this milestone exists in the coordinator's `memory-bank/active/reflection/` yet, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction`. (If the coordinator already has a reflection file for this milestone from an earlier cycle and the completed rework cycle was Level 1, leave the existing reflection file as-is.)
+2. Otherwise, if no reflection file for this milestone exists in the coordinator's `memory-bank/active/reflection/` yet, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction`; if one already exists, leave it as-is.
 3. Leave `memory-bank/active/` intact in the worker's worktree.
 
 ### Step 3: Open Pull Request

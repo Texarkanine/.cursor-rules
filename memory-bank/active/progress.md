@@ -172,3 +172,13 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
     - Result: `PASS`. All 8 rework items are implemented. Four non-blocking advisories are in `memory-bank/active/.qa-validation-status`.
 * Insights
     - A condition such as "when retrying" is not visible to a fresh Worker window. The dispatch prompt has to carry it.
+
+## 2026-12-28 - BUILD (REWORK PASS 2) - COMPLETE
+
+* Work completed
+    - Added `or` to the `Next phase` and `DoD slot skill` example lists in `nk-operator/SKILL.md` lines 24–25.
+    - Audited the full diff and applied the three QA prose advisories (`wave-loop.md` Step 4.1 `<ticket-or-task-id>` and `OpenPR` retry context, Step 5.2 background `ci-check` lead-in before Worker `memory-bank/active/` inspection, tightened `Harvest Reflections` wording in `basic-workflow.md` / `draft-workflow.md`, and `ci-check.md` Step 2 stuck-check outcome + Step 3 bolding).
+* Decisions made
+    - Separate the Operator-awaited background `ci-check` completion from the Worker-window `memory-bank/active/` inspection in `wave-loop.md` Step 5.2 since `basic` archives `memory-bank/active/` before `ci-check` runs.
+* Insights
+    - Trimming a 3-item comma-separated list to 2 items without adding `or` makes an alternatives list read like a sequence; always re-read modified sentences as a fresh reader.

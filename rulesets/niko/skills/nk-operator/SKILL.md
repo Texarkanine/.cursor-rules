@@ -21,8 +21,8 @@ description: Niko Memory Bank System - Parallel Multi-Task & Playbill Operator
 
 1. **Open the prompt with the skill invocation:**
    - Initial kickoff: `Run the /niko skill for <ticket-or-task-id>`
-   - Next phase: `Run the /niko skill`, `Run the /niko-archive skill`
-   - DoD slot skill: `Run the /gh-open-pr skill (draft)`, `Run the /gh-open-pr skill (non-draft)`, `Run the /code-review skill`, `Run the /slobac-audit skill on <test-dir> — context window: 200k tokens`
+   - Next phase: `Run the /niko skill` or `Run the /niko-archive skill`
+   - DoD slot skill: `Run the /gh-open-pr skill (draft)`, `Run the /gh-open-pr skill (non-draft)`, `Run the /code-review skill`, or `Run the /slobac-audit skill on <test-dir> — context window: 200k tokens`
 2. **Include only what the worker cannot discover for itself:**
    - **Worktree boundary:** `Work strictly in <worktree-path> on branch <branch> (base branch: <base>); never edit <coordinator-path>.`
    - **Initial kickoff intent:** Pass the external ticket/task identifier (plus any handling color from the Director), `"Treat the task definition as approved intent"`, and `"If investigation shows the issue is already resolved on <base> or invalid, stop before building and report CLOSE_CANDIDATE or DEFERRED with evidence. Do not open a pull request during /niko."`

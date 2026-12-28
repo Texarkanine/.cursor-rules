@@ -63,7 +63,7 @@ Otherwise, execute up to **1 initial audit + 2 rework rounds**:
 
 1. **Harvest Reflections:**
    - When the completed cycle wrote or updated `memory-bank/active/reflection/reflection-*.md` in the worker's worktree, copy those file(s) into the coordinator's `memory-bank/active/reflection/` (if a file with the same name already exists in the coordinator's `memory-bank/active/reflection/`, append the new cycle's reflection content to it rather than overwriting it).
-   - Otherwise, if no reflection file for this milestone exists in the coordinator's `memory-bank/active/reflection/` yet, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction`. (If the coordinator already has a reflection file for this milestone from an earlier cycle and the completed rework cycle was Level 1, leave the existing reflection file as-is.)
+   - Otherwise, if no reflection file for this milestone exists in the coordinator's `memory-bank/active/reflection/` yet, write `memory-bank/active/reflection/reflection-<milestone-id>.md` in the coordinator's `memory-bank/active/reflection/` from the worker's `memory-bank/active/` files using sections `## What Was Built`, `## Key Decisions`, and `## Friction`; if one already exists, leave it as-is.
 2. **Archive Worker Worktree:**
    - **When `memory-bank/active/reflection/` in the worker's worktree contains a reflection file (or `memory-bank/active/milestones.md` exists):** Spawn a fresh Worker window in the milestone's worktree:
      ~~~text
