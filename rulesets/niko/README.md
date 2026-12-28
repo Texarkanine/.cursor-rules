@@ -137,9 +137,9 @@ In case you want the "Long Version" but for just a single complexity level:
 > Legend:
 > - 🐱 = Phase executed autonomously
 > - 🐈 = Phase executed autonomously in a sub-agent
-> - 🧑‍💻 = Phase initiated by operator with explicit command
+> - 🧑‍💻 = Phase initiated by operator (`/niko` or explicit phase command)
 > - Solid edge = Transition does not require operator input
-> - Dashed edge = Transition requires operator input (STOP and wait)
+> - Dashed edge = Transition requires operator input (STOP and wait when reached; crossed when resuming via `/niko`)
 
 Outbound edges from a 🐈 sub-agent are taken by the parent once the sub-agent completes.
 A node with no outbound solid edges is a **terminal node**.
@@ -381,7 +381,7 @@ A read-only, memory-bank-aware Q&A session. Loads the persistent context (and re
 
 [`/nk-operator`](./skills/nk-operator/SKILL.md)
 
-Use `/nk-operator` to run a batch of issues or a multi-milestone effort across isolated git worktrees. An `Operator` session tracks the wave in `memory-bank/active/milestones.md`, dispatches fresh `Worker` context windows across natural Niko breakpoints, and drives each milestone through a [**Playbill**](./skills/nk-operator/assets/playbill-skill-template.md) — a Definition of Done workflow ([`draft`](./skills/nk-operator/references/dod/draft-workflow.md) or [`basic`](./skills/nk-operator/references/dod/basic-workflow.md)) paired with optional slot overrides (`LocalReview`, `LocalReviewJudge`, `OpenPR`, and `Landing`: `none`, [`auto-merge`](./skills/nk-operator/references/landing/auto-merge.md), [`serial-merge`](./skills/nk-operator/references/landing/serial-merge.md), or [`wave-branch`](./skills/nk-operator/references/landing/wave-branch.md)).
+Use `/nk-operator` to run a batch of issues or a multi-milestone effort across isolated git worktrees. An `Operator` session tracks the wave in `memory-bank/active/milestones.md`, dispatches fresh `Worker` context windows across natural Niko breakpoints, and drives each milestone through a [**Playbill**](./skills/nk-operator/assets/playbill-skill-template.md) — a Definition of Done workflow ([`draft`](./skills/nk-operator/references/dod/draft-workflow.md) or [`basic`](./skills/nk-operator/references/dod/basic-workflow.md)) paired with optional slot overrides (`LocalReview`, `LocalReviewJudge`, `OpenPR`, and `Landing`: `none`, [`ci-check`](./skills/nk-operator/references/landing/ci-check.md), [`auto-merge`](./skills/nk-operator/references/landing/auto-merge.md), [`serial-merge`](./skills/nk-operator/references/landing/serial-merge.md), or [`wave-branch`](./skills/nk-operator/references/landing/wave-branch.md)).
 
 ### Tips & Tricks
 

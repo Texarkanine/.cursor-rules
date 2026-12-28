@@ -1,0 +1,9 @@
+PASS
+
+Scope: Level 1 rework build, pass 2 (2ee91de), plus the full rework diff (a7bb888..HEAD under `rules/` and `rulesets/`), checked against the `## Rework` section of projectbrief.md. All 8 rework items are implemented. The previous QA's advisories 1–3 are fixed: `wave-loop.md` Step 4.1 tells the Operator to pass the post-rebase retry fact to the Worker, the `DEFERRED` / `BLOCKED (mid-niko)` dispatch carries `<ticket-or-task-id>`, and `ci-check.md` Step 2 now handles checks that are stuck or never register. The `or` fixes in `nk-operator/SKILL.md` lines 24–25 make both lists read as alternatives. `make test` passes (139 unit tests), `git diff --check` is clean, no Mermaid chart changed, no file under `.cursor/` or `.claude/` changed, and the README legend matches the level 2–4 workflow legends word for word.
+
+Advisories (non-blocking):
+
+1. PR #148 review comments outside the rework brief still have no recorded disposition: re-check the head SHA before the ready handoff, push-only checks on the PR head, resuming Step 7.3 after the capstone archive, and a coordinator on the default branch when `<base>` is a different branch. Answer them on the PR. This carries over from the previous QA.
+2. Brief item 3 asked for a Step 5.2 *bullet* for completed background `ci-check` waits. The build put that routing in the Step 5.2 lead-in, before the Worker `memory-bank/active/` inspection, and recorded why (`basic` has already archived `memory-bank/active/` by the time `ci-check` runs). The intent is met, and the placement is arguably more correct.
+3. The `LocalReview` rework dispatch in `basic-workflow.md` / `draft-workflow.md` Step 1.3 still omits `<ticket-or-task-id>`, unlike the OpenPR, CI, and Director-guided rework dispatches. The brief did not require it, and it does no harm because the Worker's `memory-bank/active/` still exists at that point. It is a consistency gap only.

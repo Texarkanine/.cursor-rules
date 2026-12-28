@@ -1,0 +1,1 @@
+verifier catalog scores round to 2 decimals. dependabot-janitor: stock git+gh only, no hardcoded Co-authored-by; execution in references/execute.md on explicit ask, rubric in SKILL.md; commit groups, git push -u, then gh pr create --base --title --body-file.

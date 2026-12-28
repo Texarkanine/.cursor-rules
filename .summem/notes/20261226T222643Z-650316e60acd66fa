@@ -1,0 +1,1 @@
+nk-operator: dispatching /niko with new guidance to a Worker whose memory-bank/active holds an incomplete task hits /niko Step 3c (warn + STOP). Mid-workflow guidance must go via /niko-plan — <guidance>; bare /niko (no input) resumes.
