@@ -55,7 +55,7 @@ After the creative phase type completes its exploration, the result will be in o
 
 ## Step 5: Document the Decision
 
-**Within a workflow**: Create `memory-bank/active/creative/creative-[question-name].md`. The format is defined by the specific creative phase type that was loaded in Step 3 - follow its documentation instructions. Update `memory-bank/active/tasks.md`: mark this open question as explored, note the decision (or note that it's unresolved), and link to the creative document.
+**Within a workflow**: Create `memory-bank/active/creative/creative-[question-name].md`. The format is defined by the specific creative phase type that was loaded in Step 3 - follow its documentation instructions (for a low-confidence result, include any best-guess recommendation under `**Low-Confidence Result**`). Update `memory-bank/active/tasks.md`: mark this open question as explored, note the decision (or note that it's unresolved), and link to the creative document.
 
 **Standalone**: Present the exploration results directly to the operator in the output format below. If a memory bank exists, also write the creative document to `memory-bank/active/creative/` for future reference.
 
@@ -105,10 +105,8 @@ Documented in `memory-bank/active/creative/creative-[question-name].md`
 
 **Within a Niko Workflow:**
 
-Commit all changes (creative document + memory bank updates) with `chore: completed autonomous creative exploration`.
-
-- If the open question was successfully resolved, load the appropriate complexity level-specific Niko workflow file, then use its Phase Mappings to resume the Plan phase.
-- If the open question could not be successfully resolved, wait for operator input. You're done for now.
+- If the open question was successfully resolved, commit all changes (creative document + memory bank updates) with `chore: completed autonomous creative exploration`, load the appropriate complexity level-specific Niko workflow file, and use its Phase Mappings to resume the Plan phase.
+- If the open question could not be successfully resolved, update `memory-bank/active/activeContext.md` so `**Phase:**` records `CREATIVE - COMPLETE (Low Confidence)`, commit all changes (creative document + memory bank updates) with `chore: completed autonomous creative exploration`, and wait for operator input. You're done for now.
 
 **Standalone Mode:**
 

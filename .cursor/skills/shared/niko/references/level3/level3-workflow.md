@@ -41,14 +41,14 @@ graph TD
 > Legend:
 > - 🐱 = Phase executed autonomously
 > - 🐈 = Phase executed autonomously in a sub-agent
-> - 🧑‍💻 = Phase initiated by operator with explicit command
+> - 🧑‍💻 = Phase initiated by operator (`/niko` or explicit phase command)
 > - Solid edge = Transition does not require operator input
-> - Dashed edge = Transition requires operator input (STOP and wait)
+> - Dashed edge = Transition requires operator input (STOP and wait when reached; crossed when resuming via `/niko`)
 
 Outbound edges from a 🐈 sub-agent are taken by the parent once the sub-agent completes.
 A node with no outbound solid edges is a **terminal node**.
 
-The following phase transitions require operator input; if you have arrived at one of these transitions, STOP and wait! You're done for now.
+The following phase transitions require operator input. When a phase completes in the current turn and reaches one of these transitions, STOP and wait! You're done for now. When `/niko` resumes a task already parked at an in-progress boundary at turn entry, that entry invocation supplies the operator input to cross the selected transition and execute its target phase (except `Reflect -> Archive`):
 
 - Creative (Low Confidence) -> Plan
 - Reflect -> Archive

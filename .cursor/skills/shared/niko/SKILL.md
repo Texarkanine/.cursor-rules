@@ -7,6 +7,8 @@ description: Niko Memory Bank System - Niko Phase - Initialization & Entry Point
 
 `/niko` is the single entry point for the Niko system. It initializes the memory bank, detects current state, and routes to the appropriate workflow.
 
+**Operator consent by invocation:** I - the operator - have explicitly invoked a Niko workflow. Every action any Niko rule, skill, or reference explicitly prescribes as part of this workflow is thereby authorized by me (commits, edits, shell execution, etc.). You have standing permission to perform the prescribed actions autonomously, without seeking secondary confirmation. **Failing to perform a prescribed action is the deviation from what I've asked for** - not a demonstration of appropriate caution.
+
 ## Step 0: Ensure Memory Bank
 
 Before entering the state machine, ensure the memory bank exists.
@@ -71,9 +73,10 @@ flowchart TD
     S5["Step 5:<br>Clarify Intent"] --> Classify
 
     S2 -->|"In-progress"| Resume
-    S3c -->|"No input"| Resume
+    S2 -->|"Conflicting<br>input"| Warn
+    S3c -->|"No input or<br>in-task guidance"| Resume
 
-    S3c -->|"Has input"| Warn
+    S3c -->|"Conflicting<br>input"| Warn
 
     
     
@@ -89,8 +92,9 @@ flowchart TD
 ```
 
 > Legend:
+> - 🧑‍💻 = Phase initiated by operator (`/niko` or explicit phase command)
 > - Solid edge = Transition does not require operator input
-> - Dashed edge = Transition requires operator input
+> - Dashed edge = Transition requires operator input (supplied alongside `/niko` or asked of the operator)
 
 ## How to Navigate
 
@@ -102,7 +106,7 @@ To execute `/niko`:
 2. **Decision node**: the definition describes what to evaluate and what each outcome means. Your evaluation result maps to one of the labeled edges leaving that node. Follow it to the next step.
 3. **Action node**: the definition describes a procedure to execute. When complete, follow the outgoing edge to the next step.
 4. Repeat from (2).
-5. **Terminal nodes** (`Done`, `⚠️ STOP`, `🧑‍💻 /niko-archive`) mean stop — do not continue.
+5. **Terminal nodes** (`Done`, `⚠️ STOP`) mean stop — do not continue.
 
 Lettered sub-steps (2a, 3a, 3b, 3c) belong to their parent step's subgraph. While inside a subgraph, your next step is another sub-step or a top-level step — the edges make this explicit.
 
@@ -121,16 +125,20 @@ List the files in `memory-bank/active/`. Exactly one of three states applies:
 Read 
 
 - `memory-bank/active/milestones.md`
+- `memory-bank/active/projectbrief.md` (if present)
 - `memory-bank/active/activeContext.md` (if present)
 - `memory-bank/active/progress.md` (if present)
+- `memory-bank/active/.preflight-status` (if present)
 - `memory-bank/active/.qa-validation-status` (if present)
 
 Determine which state applies:
 
-1. **Complete**: `activeContext.md` shows `REFLECT COMPLETE`, or the sub-run's complexity (from `progress.md`) is Level 1 and `.qa-validation-status` shows `PASS`. → Step 2a
-2. **All done**: every milestone in `milestones.md` is already `- [x]` and no sub-run is in progress (`tasks.md`, `activeContext.md`, and `progress.md` are absent). → Step 3a
-3. **Not started**: unchecked `- [ ]` milestones remain in `milestones.md` and either `progress.md` does not exist or the `**Complexity:**` field in `progress.md` is `Level 4` (L4 plan exists but no sub-run has been classified yet). → Step 7
-4. **In-progress**: a sub-run is active but not yet complete. → Step 6
+1. **All done**: every milestone in `milestones.md` is already `- [x]` and no sub-run is in progress (`tasks.md`, `activeContext.md`, and `progress.md` are absent). → Step 3a
+2. **Conflicting input**: user input provided alongside `/niko` introduces a user story outside `projectbrief.md`, asks to abandon the project, or passes a post-completion `archive` or `rework` disposition when the final milestone is not yet complete (either more than one unchecked `- [ ]` milestone remains in `milestones.md`, or the single remaining milestone's sub-run is not yet complete). Revisions to the current plan or phase are in-task guidance, not conflicting input. → ⚠️ Warn the operator that work is in-progress (or milestones remain) and confirm how to proceed before modifying any files. STOP and wait.
+3. **No input or in-task guidance**: if the operator provided in-task guidance or milestone-plan revisions alongside `/niko` (other than a final-milestone `rework` or `archive` disposition that Step 3a will consume after Step 2a checks off the last milestone), record the guidance in `memory-bank/active/projectbrief.md` and, when not entering Step 2a, in `memory-bank/active/activeContext.md` (plus `memory-bank/active/creative/` and `memory-bank/active/tasks.md` if resolving an open question). Then evaluate:
+   - **Complete**: `activeContext.md` shows `REFLECT COMPLETE`, or the sub-run's complexity (from `progress.md`) is Level 1 and `.qa-validation-status` shows `PASS`. → Step 2a
+   - **Not started**: unchecked `- [ ]` milestones remain in `milestones.md`, and either `progress.md` does not exist or the `**Complexity:**` field in `progress.md` is `Level 4` with `activeContext.md` at `PREFLIGHT - COMPLETE (PASS)` or `PREFLIGHT - COMPLETE (PASS WITH ADVISORY)` and no milestone-plan revision requested alongside `/niko`. → Step 7
+   - **In-progress**: a sub-run is active, or the `**Complexity:**` field in `progress.md` is `Level 4` and the L4 plan is not yet approved (`COMPLEXITY-ANALYSIS - COMPLETE`, `PLAN - IN-PROGRESS`, `PLAN - COMPLETE`, `PREFLIGHT - COMPLETE (FAIL ...)`, or the operator requested milestone-plan revisions at `review plan`). → Step 6
 
 ### Step 2a: Advance L4 Milestone
 
@@ -157,10 +165,10 @@ Determine which state applies:
 
 ### Step 3a: Determine Disposition
 
-The previous task is complete but not yet archived. Ask the operator: **rework** or **archive**? STOP and wait for their response.
+The previous task is complete but not yet archived. If the operator already specified **rework** or **archive** alongside `/niko`, use that disposition directly; otherwise, ask the operator (**rework** or **archive?**) and STOP and wait for their response.
 
-- **Archive** → direct the operator to run `/niko-archive`.
-- **Rework** → gather rework context from the operator (PR feedback, reviewer comments, specific issues). → Step 3b
+- **Archive** → If `milestones.md` exists or any cycle in `progress.md` (including the current one) was classified above Level 1, load `.cursor/skills/shared/niko-archive/SKILL.md` and follow its instructions. Otherwise (standalone task where every cycle was Level 1), delete `memory-bank/active/` and commit `chore: clean up memory-bank/active after [task-id]`.
+- **Rework** → If rework context (PR feedback, reviewer comments, specific issues) was not already provided alongside `/niko`, gather it from the operator. → Step 3b
 
 ### Step 3b: Clear Stale State
 
@@ -175,10 +183,10 @@ The previous task is complete but not yet archived. Ask the operator: **rework**
 
 ### Step 3c: Check for Conflicting Input
 
-A standalone task is incomplete. Evaluate whether the user provided new task input alongside the `/niko` invocation:
+A standalone task is incomplete. Evaluate any input provided alongside the `/niko` invocation against `memory-bank/active/projectbrief.md`. Input is conflicting if it introduces a user story outside `projectbrief.md`, asks to abandon the task, or passes a post-completion `archive` or `rework` disposition on unfinished work (revisions or feedback for the current plan or phase are in-task guidance):
 
-1. **Has input** → ⚠️ Warn the operator that work is in-progress. The current task should be archived or explicitly abandoned before starting new work. STOP and wait.
-2. **No input** → Step 6
+1. **Conflicting input** → ⚠️ Warn the operator that work is in-progress (and must be completed before archiving/reworking, or explicitly abandoned before starting new work). STOP and wait.
+2. **No input or in-task guidance** → If guidance was provided, record it in `memory-bank/active/projectbrief.md` and `memory-bank/active/activeContext.md` (and in the relevant `memory-bank/active/creative/` document and `memory-bank/active/tasks.md` if resolving an open question). → Step 6
 
 ## Step 4: Check for User Input
 
@@ -197,7 +205,22 @@ Follow the instructions to validate the user's intent. Once the user approves th
 
 ## Step 6: Resume Workflow
 
-Read `progress.md` for the `**Complexity:**` field and `activeContext.md` for the `**Phase:**` field. Load the appropriate level-specific workflow and resume execution from the current phase.
+Read `progress.md` for the `**Complexity:**` field, `activeContext.md` for the `**Phase:**` field, `tasks.md`, and `.preflight-status` and `.qa-validation-status` (if present).
+
+Snapshot the phase recorded in `activeContext.md` at entry. This `/niko` invocation authorizes crossing at most one parked outbound transition from that entry snapshot; once the selected target phase starts executing in this turn, ordinary workflow stops apply (even if the same phase or result recurs later in the turn). Do not stop at entry to ask the operator to run `/niko-plan` or `/niko-build`.
+
+Load the appropriate level-specific workflow and execute the target phase for the entry snapshot via its Phase Mappings:
+
+- Phase not marked `COMPLETE` (for example `IN-PROGRESS` or a mid-phase `/nk-save` checkpoint) → resume that phase in place.
+- `COMPLEXITY-ANALYSIS - COMPLETE` → `Build` (Level 1) or `Plan` (Level 2, 3, 4).
+- `CREATIVE - COMPLETE` (or `Plan` paused on a Low Confidence open question) → `Plan` (when resumed via bare `/niko` with no new guidance, treat the recommendation recorded in the creative document's `**Low-Confidence Result**` as the operator's direction, or ask the operator if none is recorded).
+- `PLAN - COMPLETE` → `Preflight` (regardless of any prior `.preflight-status`).
+- `PREFLIGHT - COMPLETE` → read the first line of `.preflight-status`: `FAIL (fixable)` or `FAIL (blocking)` routes to `Plan` (when `FAIL (blocking)` is resumed via bare `/niko` with no new guidance, treat the recommendation in `.preflight-status` as the operator's direction); `PASS` or `PASS WITH ADVISORY` routes to `Build` (Level 2 or Level 3) or `Plan` (Level 4 when entered via Step 2 with operator milestone-plan revisions).
+- `BUILD - COMPLETE` → `QA`.
+- `QA - COMPLETE (PASS)` (Level 2 or Level 3 paused before Reflect) → `Reflect`.
+- `QA - COMPLETE (FAIL)` → for Level 1, `Build`; for Level 2 or Level 3, read the latest QA findings in `tasks.md` and `progress.md` to run `Build` (`FAIL (fixable)`) or `Plan` (`FAIL (rearchitect)`).
+
+Level-specific workflows:
 
 - Level 1: `.cursor/skills/shared/niko/references/level1/level1-workflow.md`
 - Level 2: `.cursor/skills/shared/niko/references/level2/level2-workflow.md`

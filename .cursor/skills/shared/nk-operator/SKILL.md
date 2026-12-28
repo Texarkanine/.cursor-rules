@@ -21,19 +21,19 @@ description: Niko Memory Bank System - Parallel Multi-Task & Playbill Operator
 
 1. **Open the prompt with the skill invocation:**
    - Initial kickoff: `Run the /niko skill for <ticket-or-task-id>`
-   - Next phase: `Run the /niko-build skill`, `Run the /niko-plan skill`, `Run the /niko-archive skill`
-   - DoD slot skill: `Run the /gh-open-pr skill (draft)`, `Run the /gh-open-pr skill (non-draft)`, `Run the /code-review skill`, `Run the /slobac-audit skill on <test-dir> — context window: 200k tokens`
+   - Next phase: `Run the /niko skill` or `Run the /niko-archive skill`
+   - DoD slot skill: `Run the /gh-open-pr skill (draft)`, `Run the /gh-open-pr skill (non-draft)`, `Run the /code-review skill`, or `Run the /slobac-audit skill on <test-dir> — context window: 200k tokens`
 2. **Include only what the worker cannot discover for itself:**
    - **Worktree boundary:** `Work strictly in <worktree-path> on branch <branch> (base branch: <base>); never edit <coordinator-path>.`
-   - **Initial kickoff intent:** Pass the external ticket/task identifier (plus any handling color from the Director), `"Treat the task definition as approved intent"`, and `"If investigation shows the issue is already resolved on <base> or invalid, stop before building and report CLOSE_CANDIDATE or DEFERRED with evidence instead of opening a pull request."`
-   - **Rework disposition:** When invoking `/niko` on a completed worker for rework, state `rework` and pass the surviving findings or on-disk report path.
+   - **Initial kickoff intent:** Pass the external ticket/task identifier (plus any handling color from the Director), `"Treat the task definition as approved intent"`, and `"If investigation shows the issue is already resolved on <base> or invalid, stop before building and report CLOSE_CANDIDATE or DEFERRED with evidence. Do not open a pull request during /niko."`
+   - **Rework disposition:** When invoking `/niko` on a worker for rework, state `rework`, pass `"Treat the rework findings as approved intent"`, and include the surviving findings or on-disk report path.
    - **Slot spec:** Pass caller arguments required by the slot skill (`draft` or `non-draft` for `/gh-open-pr`; target path and context-window budget for `/slobac-audit`).
 3. **Omit everything else:** The worker has the same filesystem, git history, CLIs (`gh`, `acli`), and MCP tools as the Operator. Do not paste ticket bodies the worker can fetch for itself, do not list files to edit, and do not paste TDD instructions.
 4. **Select the subagent model deliberately:** Pick a model suited to the task and ensure an adequate context-window budget for multi-agent audit skills.
 
 ~~~text
 Work strictly in /path/to/worktree-issue-42 on branch feat/issue-42 (base branch: main); never edit /path/to/coordinator.
-Run the /niko skill for issue #42. Treat the issue description as approved intent. If investigation shows #42 is already resolved on main or invalid, stop before building and report CLOSE_CANDIDATE or DEFERRED with evidence.
+Run the /niko skill for issue #42. Treat the issue description as approved intent. If investigation shows #42 is already resolved on main or invalid, stop before building and report CLOSE_CANDIDATE or DEFERRED with evidence. Do not open a pull request during /niko.
 ~~~
 
 ## Playbill Resolution and Slot Catalog
@@ -48,7 +48,7 @@ A **Playbill** pairs a **DoD Workflow** with optional **Slot Overrides** (passed
 | `LocalReview` | `draft`, `basic` | `none` | `none`, `/code-review`, `/slobac-audit`, `/ponytail-review`, or any review skill |
 | `LocalReviewJudge` | `draft`, `basic` | `operator` | `operator`, `pass-through`, or any judge skill |
 | `OpenPR` | `draft`, `basic` | `/gh-open-pr` | `/gh-open-pr`, `/github-open-a-pull-request-gh` (draft workflows), or any PR skill |
-| `Landing` | `basic` | `none` | `none`, `auto-merge`, `serial-merge`, `wave-branch` (`.cursor/skills/shared/nk-operator/references/landing/<mode>.md`), or any `/<skill-name>` |
+| `Landing` | `basic` | `none` | `none`, `ci-check`, `auto-merge`, `serial-merge`, `wave-branch` (`.cursor/skills/shared/nk-operator/references/landing/<mode>.md`), or any `/<skill-name>` |
 
 ## Step 0: Ensure Memory Bank
 
@@ -89,11 +89,11 @@ flowchart TD
     S4 -->|"Yes (provision worktrees)"| S5["🐈 Step 5: Drive Worker Windows<br>Run the /niko skill through natural breakpoints"]:::win
     S5 --> Stopped{"🐱 Worker state at<br>natural stop?"}:::op
     Stopped -->|"In-flight breakpoint"| S5
-    Stopped -->|"CLOSE_CANDIDATE / DEFERRED"| S4
+    Stopped -->|"CLOSE_CANDIDATE /<br>BLOCKED / DEFERRED"| S4
     Stopped -->|"Complete<br>(L1 / L2 / L3 / L4)"| S6[["🔌 Step 6: Execute DoD Workflow<br>(resolved path in projectbrief.md)<br>+ mark [x]"]]:::dod
     S6 --> S4
 
-    S4 -.->|"Blocked on merge / DEFERRED"| Wait["🧑‍💻 Wait for prerequisite merge<br>or Director disposition"]:::dir
+    S4 -.->|"Blocked on merge /<br>BLOCKED / DEFERRED"| Wait["🧑‍💻 Wait for prerequisite merge<br>or Director disposition"]:::dir
     Wait -.-> S4
     S4 -->|"All [x]"| S7(["🐱 Step 7: Capstone Archive<br>(remove worktrees + run /niko-archive)"]):::op
 ```
@@ -139,13 +139,13 @@ List the files in `memory-bank/active/`. Exactly one of three states applies:
    - Place tasks that depend on another task's output as downstream nodes.
    - Group two issues into one milestone **only** when they modify the exact same lines inseparably.
 2. **Resolve Playbill and Verify Skills:**
-   - Resolve `Workflow` to its concrete `<workflow-path>`, read `<workflow-path>`'s `## Default Slot Mappings`, apply any Playbill `Slot Overrides`, and verify that `<workflow-path>` and every skill (`/<skill-name>`) in the effective slot table exist in the harness environment and support the workflow's required slot specs (for example, `basic` requires an `OpenPR` skill that supports `non-draft` pull requests, and `Landing: wave-branch` requires all milestones in the wave to be independent roots since milestones only merge into `<base>` at Step 7).
+   - Resolve `Workflow` to its concrete `<workflow-path>`, read `<workflow-path>`'s `## Default Slot Mappings`, apply any Playbill `Slot Overrides`, and verify that `<workflow-path>` and every skill (`/<skill-name>`) in the effective slot table exist in the harness environment and support the workflow's required slot specs (for example, `basic` and `Landing: ci-check` require an `OpenPR` skill that supports `non-draft` pull requests and updating an existing pull request, and `Landing: wave-branch` requires all milestones in the wave to be independent roots since milestones only merge into `<base>` at Step 7).
    - 🛑 If `<workflow-path>` or any configured skill is missing or incompatible with the wave/workflow, stop and ask the Director before creating branches or worktrees.
 3. **Confirm Preview with Director:** Present the wave preview (Milestones and DAG waves, Playbill `<workflow-path>` and effective `Slot Mappings`, and target `<base>` branch) and wait for Director confirmation.
 
 ## Step 3: Plan Milestones
 
-1. **Create or Switch to Coordinator Orchestration Branch:** Ensure the coordinator checkout is on an orchestration branch (`chore/wave-<task-id>`), not `<base>`.
+1. **Ensure Coordinator Branch:** If the coordinator checkout is on `<base>`, create and switch to `chore/wave-<task-id>`; otherwise stay on the current branch.
 2. **Write Coordinator Memory Bank Files:** Follow `.cursor/rules/shared/niko/memory-bank/active/milestones.mdc` and `.cursor/skills/shared/niko/references/level4/level4-plan.md`:
    - `memory-bank/active/projectbrief.md`: Record the wave scope, resolved `<workflow-path>` and effective `Slot Mappings`, and `<base>` branch.
    - `memory-bank/active/milestones.md`: Write `# Milestones: <task-id>` (matching `* Task ID: <task-id>` in `tasks.md`), `## Cross-milestone invariants & constraints`, `## Execution Order` (optional Mermaid DAG plus `- [ ] Operate worker on <task-or-ticket> through Playbill DoD` checkboxes — no checkboxes elsewhere in the file), and `## Per-milestone done and risks`. While vanilla `/niko` L4 forbids nesting L4 sub-milestones in the same checkout (the recursive base-case), `/nk-operator` isolates each milestone in its own worker git worktree with its own `<worktree-path>/memory-bank/active/` and therefore allows worker tasks to classify and run as Level 1, Level 2, Level 3, or Level 4.

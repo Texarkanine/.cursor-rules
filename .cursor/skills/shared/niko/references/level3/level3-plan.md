@@ -9,6 +9,8 @@ Read:
 - `memory-bank/active/projectbrief.md`
 - `memory-bank/systemPatterns.md`
 - `memory-bank/active/activeContext.md`
+- `memory-bank/active/progress.md`
+- `memory-bank/active/.preflight-status` (if present)
 - `memory-bank/techContext.md`
 - `.cursor/rules/shared/always-tdd.mdc`
 
@@ -57,7 +59,7 @@ The creative phase will:
 
 **High confidence**: Integrate the decision into the plan. The creative document in `memory-bank/active/creative/` is the record. Continue to the next open question or to Step 6 if all open questions have been investigated..
 
-**Low confidence**: The creative phase will surface findings to the operator and stop. When the operator provides direction, they will re-enter this plan phase by invoking the `niko-plan` skill. The creative document will contain the operator's decision, and Step 1 will pick it up.
+**Low confidence**: The creative phase will surface findings to the operator and stop. When the operator provides direction, they will re-enter this plan phase by invoking `/niko` (or the `niko-plan` skill). Step 1 will pick up the operator's decision from `activeContext.md`, `projectbrief.md`, or the creative document.
 
 Process open questions one at a time. After each creative phase completes, reassess: did the decision eliminate or create other open questions? Adjust the list before proceeding to the next one.
 
