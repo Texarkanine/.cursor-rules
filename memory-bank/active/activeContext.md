@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Task: nk-operator-feedback-1 (Rework)
-**Phase:** BUILD - COMPLETE
+**Phase:** QA - COMPLETE (PASS)
 
 ## What Was Done
 - Updated `nk-operator/SKILL.md` line 24 (`or` between the two `Next phase` examples) and line 25 (`or` before the final `DoD slot skill` example).

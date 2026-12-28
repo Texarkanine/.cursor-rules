@@ -182,3 +182,12 @@ Apply post-run feedback fixes and the opt-in CI check/rework Playbill option ([#
     - Separate the Operator-awaited background `ci-check` completion from the Worker-window `memory-bank/active/` inspection in `wave-loop.md` Step 5.2 since `basic` archives `memory-bank/active/` before `ci-check` runs.
 * Insights
     - Trimming a 3-item comma-separated list to 2 items without adding `or` makes an alternatives list read like a sequence; always re-read modified sentences as a fresh reader.
+
+## 2026-12-28 - QA (REWORK PASS 2) - COMPLETE
+
+* Work completed
+    - Checked the pass-2 build (2ee91de) and the full rework diff (`rules/` and `rulesets/`) against the `## Rework` section of `projectbrief.md` and the `/niko` Step 3c in-task-guidance rule. Re-ran `make test` (139 unit tests pass) and `git diff --check` (clean).
+* Decisions made
+    - Result: `PASS`. All 8 rework items are met, and the previous QA's advisories 1–3 are fixed. Three non-blocking advisories are in `memory-bank/active/.qa-validation-status`. The main one: PR #148 comments outside the brief still need a disposition on the PR.
+* Insights
+    - `draft` leaves `memory-bank/active/` in the Worker worktree, so an older reflection file is still there during a Level 1 rework. Keying Harvest Reflections on "wrote or updated this cycle" rather than "exists" is what stops the old reflection from being appended again.

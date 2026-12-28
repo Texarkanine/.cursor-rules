@@ -24,4 +24,4 @@
 
 ## Status
 - [x] Build complete (`make test` 139 tests OK, `git diff --check` clean)
-- [ ] QA
+- [x] QA — `PASS` (all 8 rework items met; previous QA advisories 1–3 fixed; 3 non-blocking advisories in `.qa-validation-status`)
